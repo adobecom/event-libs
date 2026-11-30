@@ -25,3 +25,82 @@
   align-items: center;
   justify-content: center;
 }
+
+/*
+ * Opt-in `card-hover` section style (section metadata `style: …, card-hover`) for Milo C2
+ * base-cards that open something (e.g. speaker cards linking to a bio modal): on hover or
+ * keyboard focus the card turns black with white text and a 4px outline, the photo eases from
+ * 105% to 100%, and a "+" icon fades in at the photo's top-right corner. No effect elsewhere.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card {
+  position: relative;
+  border-radius: 16px;
+  outline: 0 solid transparent;
+  transition: background-color 0.425s ease, outline-width 0.425s ease, outline-color 0.425s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .media {
+  position: relative;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .media::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  transition: opacity 0.425s ease;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23000'/%3E%3Cpath d='M11 6v10M6 11h10' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .media picture:not(.icon) img {
+  transform: scale(1.05);
+  transition: transform 0.51s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card :is(.foreground :is(h1, h2, h3, h4, h5, h6, p, a)) {
+  transition: color 0.425s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) {
+  background-color: #000;
+  outline: 4px solid #000;
+  outline-offset: 0;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) .media::after {
+  opacity: 1;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- hover/focus state deliberately follows the base state */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) .media picture:not(.icon) img {
+  transform: scale(1);
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- hover/focus state deliberately follows the base state */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) .foreground :is(h1, h2, h3, h4, h5, h6, p, a) {
+  color: #fff;
+}
+
+/* card-hover: the card's heading link (e.g. the speaker name) reads as the heading, not as a
+   small standalone link, and covers the whole card so the card is one click target. */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .foreground :is(h1, h2, h3, h4, h5, h6) a {
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+  text-decoration: none;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .foreground :is(h1, h2, h3, h4, h5, h6) a::after {
+  content: none;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .foreground :is(h1, h2, h3, h4, h5, h6) a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
