@@ -328,8 +328,9 @@ export async function openModalFromPageHashAfterFragment() {
 
 /**
  * Returns a function that swaps the box's content for one schedule message. Only the most recent
- * message's load may render, show the error state or settle: a load superseded by a newer message
- * is ignored, so its late failure can't wipe the newer content.
+ * message's load may render, show the error state or log: a load superseded by a newer message
+ * leaves the box alone, so its late failure can't wipe the newer content. Any settled load still
+ * calls onSettled, so init resolves no later than it did before.
  * @param {HTMLElement} el
  * @param {{ loadFragment: Function, createTag: Function, getPrefix: () => string,
  *   onSettled: () => void }} deps
@@ -367,7 +368,10 @@ export function createScheduleRenderer(el, {
 
     loadFragment(a)
       .then(async () => {
-        if (!isCurrent()) return;
+        if (!isCurrent()) {
+          onSettled();
+          return;
+        }
         el.removeAttribute('style');
         try {
           await openModalFromPageHashAfterFragment();
@@ -377,7 +381,10 @@ export function createScheduleRenderer(el, {
         onSettled();
       })
       .catch((error) => {
-        if (!isCurrent()) return;
+        if (!isCurrent()) {
+          onSettled();
+          return;
+        }
         logError('chrono-box-c2,fragment-load', `error loading fragment ${fragmentPath}`, error);
         el.removeAttribute('style');
         el.innerHTML = '<div class="error-message">Unable to load content. Please refresh the page.</div>';

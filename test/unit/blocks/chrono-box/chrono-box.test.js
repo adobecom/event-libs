@@ -283,6 +283,10 @@ describe('Chrono Box', () => {
 
         pending[0].resolve();
         await flush();
+        // The superseded load still settles init, as before, so the page isn't held up by the newer load.
+        expect(settled).to.equal(1);
+        expect(el.querySelector('a').getAttribute('href')).to.equal('/marquees/second');
+
         pending[1].resolve();
         await flush();
 
@@ -290,7 +294,6 @@ describe('Chrono Box', () => {
         expect(el.querySelector('.error-message')).to.equal(null);
         expect(el.classList.contains('error')).to.be.false;
         expect(fragmentLoadLogs()).to.deep.equal([]);
-        expect(settled).to.equal(1);
       });
 
       it('keeps the newer content when an older load fails after the newer one rendered', async () => {
@@ -305,7 +308,33 @@ describe('Chrono Box', () => {
         expect(shownPath()).to.equal('/marquees/second');
         expect(el.querySelector('.error-message')).to.equal(null);
         expect(fragmentLoadLogs()).to.deep.equal([]);
+      });
+
+      it('renders a single load and clears the reserved min-height', async () => {
+        render('/marquees/first');
+        expect(el.style.minHeight).to.not.equal('');
+
+        pending[0].resolve();
+        await flush();
+
+        expect(shownPath()).to.equal('/marquees/first');
+        expect(el.hasAttribute('style')).to.be.false;
         expect(settled).to.equal(1);
+      });
+
+      it('leaves the box empty when an empty schedule item supersedes a pending load', async () => {
+        render('/marquees/first');
+        render('');
+        expect(el.children.length).to.equal(0);
+        expect(el.hasAttribute('style')).to.be.false;
+
+        pending[0].reject(new Error('network'));
+        await flush();
+
+        expect(el.children.length).to.equal(0);
+        expect(el.classList.contains('error')).to.be.false;
+        expect(fragmentLoadLogs()).to.deep.equal([]);
+        expect(pending).to.have.length(1);
       });
 
       it('shows the error only for the current load and clears it on a later success', async () => {
