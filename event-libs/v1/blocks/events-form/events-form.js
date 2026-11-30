@@ -1,7 +1,7 @@
 import { deleteAttendeeFromEvent, getAndCreateAndAddAttendee, getAttendee, getEvent, getCampaign, registerForSessionTime } from '../../utils/esp-controller.js';
 import BlockMediator from '../../deps/block-mediator.min.js';
 import { signIn, decorateEvent } from '../../utils/decorate.js';
-import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage, getRsvpTokenAlreadyRegisteredMessage, getRsvpInvalidSubmissionMessage, getRsvpDeclinedMessage, getMultiSelectMoreSuffixMessage } from '../../utils/dictionary-manager.js';
+import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage, getRsvpTokenAlreadyRegisteredMessage, getRsvpInvalidSubmissionMessage, getRsvpDeclinedMessage, getMultiSelectMoreSuffixMessage, getRegistrationClosedMessage } from '../../utils/dictionary-manager.js';
 import { getEventConfig, LIBS, getMetadata, getSusiOptions, getValidCampaignIdFromUrl, resolveRoutedCampaignId, shouldForceGuestSignIn } from '../../utils/utils.js';
 import { FALLBACK_LOCALES, CAMPAIGN_ID_PATTERN, PHONE_FIELD_RE, PHONE_PATTERN, STANDARD_FIELD_MAX_LENGTHS } from '../../utils/constances.js';
 import { BASE_ATTENDEE_DATA_FILTER } from '../../utils/data-utils.js';
@@ -367,11 +367,21 @@ function getErrorMessage(error) {
   return typeof error === 'string' ? error : error?.message;
 }
 
+// ESP rejects submissions with 403 RegistrationClosed while the marketer has closed registration,
+// including for a form that was opened before the closure
+export function isRegistrationClosedError(status, error) {
+  return status === 403 && (error?.code === 'RegistrationClosed'
+    || getErrorMessage(error) === 'Registration is closed for this event');
+}
+
 export async function buildErrorMsg(parent, status, error) {
   const message = getErrorMessage(error);
 
   let errorMsg;
-  if (status === 400 && message === 'Event is full') {
+  if (isRegistrationClosedError(status, error)) {
+    await dictionaryManager.initialize();
+    errorMsg = getRegistrationClosedMessage(dictionaryManager);
+  } else if (status === 400 && message === 'Event is full') {
     const errorKey = await getFullMessageKey('event-full-error-msg', 'event-full-no-waitlist-error-msg');
     errorMsg = dictionaryManager.getValue(errorKey);
   } else if (status === 400 && message === 'Authorization token is not valid for attendeeId') {
@@ -505,6 +515,7 @@ function createButton({ type, label }, bp) {
         event.preventDefault();
         button.setAttribute('disabled', true);
         button.classList.add('submitting');
+        let closedByMarketer = false;
         const respJson = await submitForm(bp);
         if (!respJson) {
           button.removeAttribute('disabled');
@@ -531,6 +542,11 @@ function createButton({ type, label }, bp) {
             }
           }
 
+          if (isRegistrationClosedError(status, error)) {
+            button.textContent = getRegistrationClosedMessage(dictionaryManager);
+            closedByMarketer = true;
+          }
+
           if (status === 400) {
             BlockMediator.set('rsvpData', null);
           }
@@ -538,7 +554,12 @@ function createButton({ type, label }, bp) {
           buildErrorMsg(bp.form, status, error);
         }
 
-        button.removeAttribute('disabled');
+        // a closed registration cannot be retried, so the button stays disabled
+        if (closedByMarketer) {
+          button.setAttribute('disabled', true);
+        } else {
+          button.removeAttribute('disabled');
+        }
         button.classList.remove('submitting');
       }
     });

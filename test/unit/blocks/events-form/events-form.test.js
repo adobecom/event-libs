@@ -1197,6 +1197,24 @@ describe('Events Form', () => {
       expect(errorEl.textContent).to.equal('This registration link is no longer valid. It may have already been used or expired.');
     });
 
+    it('buildErrorMsg shows the closed message when ESP rejects with 403 RegistrationClosed (form opened before closure)', async () => {
+      stubFetchByUrl({ json: () => ({}), ok: true });
+      const form = document.createElement('form');
+      await buildErrorMsg(form, 403, { code: 'RegistrationClosed', message: 'Registration is closed for this event' });
+      const errorEl = form.querySelector('.error');
+      expect(errorEl).to.not.be.null;
+      expect(errorEl.textContent).to.equal('Registration is closed');
+    });
+
+    it('isRegistrationClosedError matches the 403 code or message only', async () => {
+      const { isRegistrationClosedError } = await import('../../../../event-libs/v1/blocks/events-form/events-form.js');
+      expect(isRegistrationClosedError(403, { code: 'RegistrationClosed' })).to.be.true;
+      expect(isRegistrationClosedError(403, { message: 'Registration is closed for this event' })).to.be.true;
+      expect(isRegistrationClosedError(403, { code: 'InviteOnlyEvent' })).to.be.false;
+      expect(isRegistrationClosedError(400, { code: 'RegistrationClosed' })).to.be.false;
+      expect(isRegistrationClosedError(403, undefined)).to.be.false;
+    });
+
     it('buildErrorMsg shows a generic "check your entries" message for a plain-text 400 that is not a confirmed capacity or token failure', async () => {
       stubFetchByUrl({ json: () => ({}), ok: true });
       const form = document.createElement('form');

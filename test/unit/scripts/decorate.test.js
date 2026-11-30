@@ -317,6 +317,103 @@ describe('updateRSVPButtonState', () => {
 
     wrapper.remove();
   });
+
+  describe('manual registration closure (MWPW-201377)', () => {
+    const closedEvent = (closeRegistration, overrides = {}) => ({
+      inviteOnly: false,
+      isFull: false,
+      allowWaitlisting: true,
+      attendeeCount: 0,
+      attendeeLimit: 100,
+      registrationDetails: { settings: { access: { closeRegistration } }, status: closeRegistration ? 'closed' : 'open' },
+      ...overrides,
+    });
+
+    function createRsvpBtn() {
+      const wrapper = document.createElement('p');
+      const anchor = document.createElement('a');
+      anchor.href = '#rsvp-form';
+      anchor.textContent = 'Register';
+      anchor.dataset.modalHash = '#rsvp-form';
+      wrapper.appendChild(anchor);
+      document.body.appendChild(wrapper);
+      return { wrapper, anchor, rsvpBtn: { el: anchor, originalText: 'Register' } };
+    }
+
+    it('disables the CTA with the closed text when registration is manually closed, with room left', async () => {
+      fetchStub = sinon.stub(window, 'fetch').resolves({
+        ok: true,
+        json: () => Promise.resolve(closedEvent(true)),
+      });
+      const { wrapper, anchor, rsvpBtn } = createRsvpBtn();
+
+      await updateRSVPButtonState(rsvpBtn);
+
+      expect(anchor.classList.contains('disabled')).to.be.true;
+      expect(anchor.textContent).to.equal('Registration is closed');
+
+      wrapper.remove();
+    });
+
+    it('shows the closed text instead of the waitlist CTA when closed and also full with a waitlist', async () => {
+      fetchStub = sinon.stub(window, 'fetch').resolves({
+        ok: true,
+        json: () => Promise.resolve(closedEvent(true, { isFull: true, allowWaitlisting: true })),
+      });
+      const { wrapper, anchor, rsvpBtn } = createRsvpBtn();
+
+      await updateRSVPButtonState(rsvpBtn);
+
+      expect(anchor.classList.contains('disabled')).to.be.true;
+      expect(anchor.textContent).to.equal('Registration is closed');
+
+      wrapper.remove();
+    });
+
+    it('leaves the CTA open when registration is not manually closed', async () => {
+      fetchStub = sinon.stub(window, 'fetch').resolves({
+        ok: true,
+        json: () => Promise.resolve(closedEvent(false)),
+      });
+      const { wrapper, anchor, rsvpBtn } = createRsvpBtn();
+
+      await updateRSVPButtonState(rsvpBtn);
+
+      expect(anchor.classList.contains('disabled')).to.be.false;
+      expect(anchor.textContent).to.equal('Register');
+
+      wrapper.remove();
+    });
+
+    it('keeps the registered state for an attendee who registered before the closure', async () => {
+      fetchStub = sinon.stub(window, 'fetch').resolves({
+        ok: true,
+        json: () => Promise.resolve(closedEvent(true)),
+      });
+      BlockMediator.set('rsvpData', { registrationStatus: 'registered' });
+      const { wrapper, anchor, rsvpBtn } = createRsvpBtn();
+
+      await updateRSVPButtonState(rsvpBtn);
+
+      expect(anchor.textContent).to.not.include('closed');
+
+      wrapper.remove();
+    });
+
+    it('treats an event without registrationDetails as open', async () => {
+      fetchStub = sinon.stub(window, 'fetch').resolves({
+        ok: true,
+        json: () => Promise.resolve({ inviteOnly: false, isFull: false, allowWaitlisting: true, attendeeCount: 0, attendeeLimit: 100 }),
+      });
+      const { wrapper, anchor, rsvpBtn } = createRsvpBtn();
+
+      await updateRSVPButtonState(rsvpBtn);
+
+      expect(anchor.classList.contains('disabled')).to.be.false;
+
+      wrapper.remove();
+    });
+  });
 });
 
 describe('updateAnalyticTag', () => {

@@ -237,6 +237,21 @@ export function getRsvpTokenAlreadyRegisteredMessage(manager) {
     : text;
 }
 
+export const REGISTRATION_CLOSED_MESSAGE_KEY = 'registration-closed-cta-text';
+
+/**
+ * Localized text shown on the RSVP CTA, and as the form error, when the event marketer has
+ * manually closed registration (registrationDetails.settings.access.closeRegistration).
+ * @param {DictionaryManager} manager - Initialized dictionary manager instance
+ * @returns {string}
+ */
+export function getRegistrationClosedMessage(manager) {
+  const text = manager.getValue(REGISTRATION_CLOSED_MESSAGE_KEY);
+  return text === REGISTRATION_CLOSED_MESSAGE_KEY
+    ? 'Registration is closed'
+    : text;
+}
+
 export const EVENT_WAITLIST_BANNER_MESSAGE_KEY = 'event-waitlist-banner-msg';
 
 /**

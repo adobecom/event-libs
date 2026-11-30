@@ -9,7 +9,7 @@ import {
 } from './constances.js';
 import BlockMediator from '../deps/block-mediator.min.js';
 import { getEvent, getCampaign } from './esp-controller.js';
-import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage } from './dictionary-manager.js';
+import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage, getRegistrationClosedMessage } from './dictionary-manager.js';
 import {
   getMetadata,
   setMetadata,
@@ -150,6 +150,14 @@ function setCtaState(targetState, rsvpBtn) { // eslint-disable-line no-unused-va
       rsvpBtn.el.textContent = closedText;
       checkRed.remove();
     },
+    registrationClosed: () => {
+      // manual closure by the event marketer: disabled like a full event, but with its own copy
+      const closedText = getRegistrationClosedMessage(dictionaryManager);
+      disableBtn();
+      updateAnalyticTag(rsvpBtn.el, closedText);
+      rsvpBtn.el.textContent = closedText;
+      checkRed.remove();
+    },
     inviteOnlyNoCampaign: () => {
       const text = getInviteOnlyNoCampaignMessage(dictionaryManager);
       hideBtn(text);
@@ -191,10 +199,13 @@ export async function updateRSVPButtonState(rsvpBtn) {
 
   const eventInfo = await getEvent(getMetadata('event-id'));
   let eventFull = false;
+  let registrationClosed = false;
   let waitlistEnabled = getMetadata('allow-wait-listing') === 'true';
 
   if (eventInfo.ok) {
-    const { isFull, allowWaitlisting, attendeeCount, attendeeLimit, inviteOnly } = eventInfo.data;
+    const { isFull, allowWaitlisting, attendeeCount, attendeeLimit, inviteOnly, registrationDetails } = eventInfo.data;
+    // set by the marketer regardless of capacity; the backend rejects submissions while it is on
+    registrationClosed = registrationDetails?.settings?.access?.closeRegistration === true;
     eventFull = isFull
       || (!allowWaitlisting && attendeeCount >= attendeeLimit);
     waitlistEnabled = allowWaitlisting;
@@ -220,7 +231,10 @@ export async function updateRSVPButtonState(rsvpBtn) {
 
   const rsvpData = BlockMediator.get('rsvpData');
   if (!rsvpData) {
-    if (eventFull) {
+    // an existing registration (below) keeps its own state: closing only stops new registrations
+    if (registrationClosed) {
+      setCtaState('registrationClosed', rsvpBtn);
+    } else if (eventFull) {
       if (waitlistEnabled) {
         setCtaState('toWaitlist', rsvpBtn);
       } else {
