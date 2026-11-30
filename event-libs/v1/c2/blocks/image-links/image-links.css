@@ -1,0 +1,157 @@
+/* C2 image-links: uncropped, linked logo grid (sponsor tiers, partner logos). */
+
+.image-links {
+  --il-gap: var(--s2a-spacing-xs, 8px);
+  --il-tile-bg: #f8f8f8; /* source tile colour */
+  --il-radius: var(--s2a-border-radius-md, 16px);
+  --il-columns: 2;
+  --il-ratio: 3 / 2;
+
+  width: 100%;
+}
+
+.image-links.large { --il-ratio: 4 / 3; }
+.image-links.small { --il-columns: 3; }
+
+.image-links .image-links-header {
+  text-align: center;
+
+  /* Engineering-owned gap between the title row and its logos (all viewports): the two belong
+     together, so this is not author spacing. Space above/below the block comes from section
+     metadata (MWPW-201396). */
+  margin-block-end: var(--s2a-spacing-md, 24px);
+}
+
+.image-links .image-links-header :is(h2, h3) {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.2;
+}
+
+.image-links .image-links-header > :first-child { margin-block-start: 0; }
+.image-links .image-links-header > :last-child { margin-block-end: 0; }
+
+.image-links .image-links-container {
+  display: grid;
+  grid-template-columns: repeat(var(--il-columns), minmax(0, 1fr));
+  gap: var(--il-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.image-links .image-links-item {
+  margin: 0;
+  min-width: 0;
+}
+
+.image-links .image-links-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: var(--il-ratio);
+  padding: 12%;
+  box-sizing: border-box;
+  background: var(--il-tile-bg);
+  border-radius: var(--il-radius);
+  transition: background-color 0.2s ease;
+}
+
+.image-links a.image-links-tile:hover { background-color: #efefef; }
+
+.image-links a.image-links-tile:focus-visible {
+  outline: 2px solid var(--s2a-color-focus-ring, #1473e6);
+  outline-offset: 2px;
+}
+
+.image-links .image-links-tile picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.image-links .image-links-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+
+  /* logos exported on white blend into the tile instead of showing a white box */
+  mix-blend-mode: multiply;
+}
+
+/* ticker: one auto-scrolling row */
+.image-links.ticker .image-links-viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.image-links.ticker .image-links-track {
+  display: flex;
+  gap: var(--il-gap);
+  width: max-content;
+  animation: image-links-scroll 40s linear infinite;
+}
+
+.image-links.ticker .image-links-container {
+  display: flex;
+  gap: var(--il-gap);
+}
+
+.image-links.ticker .image-links-item { width: 180px; }
+
+.image-links.ticker.is-paused .image-links-track,
+.image-links.ticker .image-links-viewport:hover .image-links-track,
+.image-links.ticker .image-links-viewport:focus-within .image-links-track {
+  animation-play-state: paused;
+}
+
+.image-links.ticker .image-links-toggle {
+  display: block;
+  margin: var(--s2a-spacing-sm, 16px) auto 0;
+  padding: 6px 16px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.image-links.ticker .image-links-toggle[hidden] { display: none; }
+
+@keyframes image-links-scroll {
+  from { transform: translateX(0); }
+
+  /* one list width plus one gap: the hidden copy starts exactly where the first one did */
+  to { transform: translateX(calc(-50% - var(--il-gap) / 2)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-links.ticker .image-links-viewport { mask-image: none; }
+
+  .image-links.ticker .image-links-track {
+    width: auto;
+    animation: none;
+  }
+
+  /* no motion: show the logos as a normal grid */
+  .image-links.ticker .image-links-container { display: grid; }
+
+  .image-links.ticker .image-links-container[aria-hidden='true'] { display: none; }
+  .image-links.ticker .image-links-item { width: auto; }
+}
+
+@media (width >= 600px) {
+  .image-links { --il-columns: 4; }
+  .image-links.large { --il-columns: 3; }
+  .image-links.small { --il-columns: 4; }
+}
+
+@media (width >= 1200px) {
+  .image-links { --il-columns: 5; }
+  .image-links.large { --il-columns: 4; }
+  .image-links.small { --il-columns: 6; }
+}

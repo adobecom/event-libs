@@ -18,6 +18,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `chrono-box` | Replace scheduled content with Milo fragments. Both use the shared Timing Framework; C1 additionally reapplies page theme rules after swaps. |
 | `grid-column` | Load a fragment from the authored anchor into a grid column. C1 warns but continues for a non-fragment link; C2 refuses links whose URL pathname lacks `/fragments/`, preventing recursive loading of session links. |
 | `mobile-rider` | Embed the MR SDK from a configuration table or recognized anchor. C1 supports concurrent-video selection/drawer; C2 supports a session information bar instead. |
+| `image-links` | Authored title row, then linked logo/image cells (image alt names the link). C1: small logos with single/odd layouts. C2: uncropped logos on tiles with `large`/`medium` (default)/`small` sizes and a `ticker` variant (one auto-scrolling row, pause/play button, static under reduced motion); vertical spacing around the block comes from section metadata. |
 
 ## C1-only blocks (`event-libs/v1/blocks/`)
 
@@ -32,7 +33,6 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `event-schema` | Inject Event JSON-LD from event/venue/photo metadata and remove the visible block. |
 | `event-subscription-form` | Campaign subscription form with email/consent handling and a confirmation view. |
 | `events-form` | Event RSVP/registration form, profile and consent handling, errors, and registration-dependent success views. |
-| `image-links` | Authored heading followed by linked-image cells; handles single/odd image layouts. |
 | `preview-bar` | Dismissible event/preview/status information, shown only with `previewMode` in the query string. |
 | `profile-cards` | Speaker/profile cards from `speakers` metadata or static rows; simple, blade, modal, and carousel variants. |
 | `promotional-content` | Load promotional fragments from `custom-attributes`' `promotionalItems`, with legacy `promotional-items` configuration fallback. |
