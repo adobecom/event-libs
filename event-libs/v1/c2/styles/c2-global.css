@@ -13,3 +13,15 @@
     padding-bottom: 0;
   }
 }
+
+/*
+ * Milo C2 base-card marks every link that is alone in its paragraph as `.standalone-link`
+ * (display: inline-block), including authored buttons (`.con-button`), which then lose the
+ * button's inline-flex centring: the label sits at the top of the pill. Restore the button
+ * layout for that combination only; plain standalone links are unchanged.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .base-card .con-button.standalone-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
