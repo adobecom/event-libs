@@ -1247,7 +1247,10 @@ describe('Events Form', () => {
       expect(isRegistrationClosedError(403, { code: 'RegistrationClosed' })).to.be.true;
       expect(isRegistrationClosedError(403, { message: 'Registration is closed for this event' })).to.be.true;
       expect(isRegistrationClosedError(403, { code: 'InviteOnlyEvent' })).to.be.false;
-      expect(isRegistrationClosedError(400, { code: 'RegistrationClosed' })).to.be.false;
+      // a machine-readable code wins over the status and message, like isEventFullError
+      expect(isRegistrationClosedError(403, { code: 'RegistrationClosed', message: 'anything' })).to.be.true;
+      expect(isRegistrationClosedError(403, { code: 'EventFull', message: 'Registration is closed for this event' })).to.be.false;
+      expect(isRegistrationClosedError(400, { message: 'Registration is closed for this event' })).to.be.false;
       expect(isRegistrationClosedError(403, undefined)).to.be.false;
     });
 
