@@ -93,3 +93,13 @@ npx wtr test/unit/features/timing-framework/worker.test.js --node-resolve --port
 Mock external services/SDKs in unit tests. Do not equate mocked Preact or player
 tests with browser verification. See [testing](docs/architecture/testing.md).
 Documentation-only changes need link/content checks, not the browser suite.
+
+## EMA POC (branch `ema-poc` only)
+
+The Experience Modernization Agent migrates Adobe Summit pages into `adobecom/da-events` (DA content under `/drafts/ema-poc/`). When no Milo or event-libs block fits a Summit pattern, the new block is built here.
+
+- Add POC blocks only under `event-libs/v1/blocks/summit-<name>/` (`summit-<name>.js` + `.css`) and register the name in `EVENT_BLOCKS` in `event-libs/v1/libs.js`. Don't change existing blocks or shared code without asking.
+- The `summit-` prefix keeps POC blocks from colliding with Milo block names, which load from Milo first.
+- Test on a migrated page: `https://main--da-events--adobecom.aem.page/drafts/ema-poc/na/<page>?eventlibs=ema-poc`.
+- Record each new block (purpose, authoring structure, pages) in `project/blocks.md` on the `ema-poc` branch of `adobecom/da-events`.
+- Push only to `ema-poc`. Never push to `dev`, `stage`, or `main`.
