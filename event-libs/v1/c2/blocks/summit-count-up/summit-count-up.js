@@ -1,7 +1,9 @@
 /*
  * C2 summit-count-up (EMA POC): counts the big stat numbers of the Milo C2 base-cards in the same
  * section up from 0 when the section scrolls into view, like the summit.adobe.com attendee stats
- * ("95%" counts 0 -> 95 in ~1.5s, linear, once).
+ * ("95%" counts 0 -> 95 in ~1.5s, linear). As on the source, every number counts again each time it
+ * comes back into view (it starts as soon as any of it is visible) and keeps its final value while
+ * out of view.
  *
  * Authoring: an empty `Summit Count Up` block in the section, after the stat cards (e.g.
  * `Base Card (heading-super)` cards whose heading is "95%"). The block itself renders nothing
@@ -39,12 +41,21 @@ export function formatStat(stat, value) {
   return `${stat.prefix}${number}${stat.suffix}`;
 }
 
+// latest run per heading: a run started while another is still counting replaces it
+const runs = new WeakMap();
+
 export function countUp(el, stat, duration = DURATION) {
   return new Promise((resolve) => {
     const finalText = formatStat(stat, stat.value);
+    const run = {};
+    runs.set(el, run);
     el.setAttribute('aria-label', finalText);
     const start = performance.now();
     const step = (now) => {
+      if (runs.get(el) !== run) {
+        resolve();
+        return;
+      }
       const t = Math.min(1, (now - start) / duration);
       el.textContent = formatStat(stat, t < 1 ? Math.floor(stat.value * t) : stat.value);
       if (t < 1) {
@@ -64,18 +75,19 @@ export default function init(el) {
   const section = el.closest('.section') || el.parentElement;
   if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const run = () => {
-    section.querySelectorAll(TARGETS).forEach((heading) => {
-      const stat = parseStat(heading.textContent);
-      if (stat && heading.children.length === 0) countUp(heading, stat);
-    });
-  };
-
   if (!('IntersectionObserver' in window)) return;
+  const stats = new Map();
+  section.querySelectorAll(TARGETS).forEach((heading) => {
+    const stat = parseStat(heading.textContent);
+    if (stat && heading.children.length === 0) stats.set(heading, stat);
+  });
+  if (!stats.size) return;
+
+  // Each entry into view (re)starts that number's count; leaving the view changes nothing.
   const observer = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    observer.disconnect();
-    run();
-  }, { threshold: 0.3 });
-  observer.observe(section);
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) countUp(entry.target, stats.get(entry.target));
+    });
+  }, { threshold: 0 });
+  stats.forEach((stat, heading) => observer.observe(heading));
 }

@@ -54,23 +54,47 @@ describe('C2 summit-count-up', () => {
     expect(h.hasAttribute('aria-label')).to.equal(false);
   });
 
-  it('hides itself and starts only when the section is in view', () => {
+  it('hides itself and counts each number when it comes into view', () => {
     stubReducedMotion(false);
     const el = document.querySelector('.summit-count-up');
     init(el);
     expect(el.hidden).to.equal(true);
     expect(observers).to.have.lengthOf(1);
-    expect(observers[0].observe.calledWith(el.closest('.section'))).to.equal(true);
 
     const [first, second, other] = document.querySelectorAll('h3');
-    observers[0].callback([{ isIntersecting: false }]);
+    expect(observers[0].observe.calledWith(first)).to.equal(true);
+    expect(observers[0].observe.calledWith(second)).to.equal(true);
+    expect(observers[0].observe.calledWith(other)).to.equal(false);
+
+    observers[0].callback([{ target: first, isIntersecting: false }]);
     expect(first.textContent).to.equal('95%');
 
-    observers[0].callback([{ isIntersecting: true }]);
-    expect(observers[0].disconnect.calledOnce).to.equal(true);
+    observers[0].callback([{ target: first, isIntersecting: true }, { target: second, isIntersecting: true }]);
     expect(first.textContent).to.equal('0%');
     expect(second.textContent).to.equal('0+');
     expect(other.textContent).to.equal('Keynotes');
+    expect(observers[0].disconnect.called).to.equal(false);
+  });
+
+  it('counts again every time a number comes back into view', async () => {
+    const h = document.querySelector('h3');
+    const stat = parseStat('95%');
+    await countUp(h, stat, 20);
+    expect(h.textContent).to.equal('95%');
+    const again = countUp(h, stat, 20);
+    expect(h.textContent).to.equal('0%');
+    await again;
+    expect(h.textContent).to.equal('95%');
+  });
+
+  it('a restart replaces a count still running', async () => {
+    const h = document.querySelector('h3');
+    const stat = parseStat('95%');
+    const first = countUp(h, stat, 1000);
+    const second = countUp(h, stat, 20);
+    await Promise.all([first, second]);
+    expect(h.textContent).to.equal('95%');
+    expect(h.hasAttribute('aria-label')).to.equal(false);
   });
 
   it('leaves the authored numbers alone with reduced motion', () => {
