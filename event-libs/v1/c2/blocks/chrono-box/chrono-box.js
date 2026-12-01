@@ -204,7 +204,38 @@ async function createWorker(workerUrl) {
   }
 }
 
-async function setScheduleToScheduleWorker(schedule, plugins, tabId) {
+function describeWorkerError(event, context) {
+  const details = {
+    message: event?.message || 'unknown',
+    file: event?.filename,
+    line: event?.lineno,
+    column: event?.colno,
+    workerType: context.workerType,
+    scheduleId: context.scheduleId,
+    scheduleTitle: context.scheduleTitle,
+    stack: event?.error?.stack,
+  };
+  return Object.entries(details)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(', ');
+}
+
+/**
+ * Logs worker `error` and `messageerror` events with enough detail to trace them.
+ * @param {Worker} worker
+ * @param {{ workerType?: 'module' | 'blob', scheduleId?: string, scheduleTitle?: string }} context
+ */
+export function listenForWorkerErrors(worker, context = {}) {
+  worker.addEventListener('error', (event) => {
+    logError('chrono-box-c2,worker-error', 'worker error', describeWorkerError(event, context));
+  });
+  worker.addEventListener('messageerror', (event) => {
+    logError('chrono-box-c2,worker-error', 'worker messageerror', describeWorkerError(event, context));
+  });
+}
+
+async function setScheduleToScheduleWorker(schedule, plugins, tabId, logContext = {}) {
   const scheduleLinkedList = buildScheduleDoubleLinkedList(schedule);
 
   const currentScriptUrl = new URL(import.meta.url);
@@ -249,9 +280,7 @@ async function setScheduleToScheduleWorker(schedule, plugins, tabId) {
     worker._blobUrl = blobUrl;
   }
 
-  worker.addEventListener('error', (event) => {
-    logError('chrono-box-c2,worker-error', 'worker error', event.message || 'unknown');
-  });
+  listenForWorkerErrors(worker, { ...logContext, workerType: blobUrl ? 'blob' : 'module' });
 
   return worker;
 }
@@ -463,6 +492,7 @@ export default async function init(el) {
       thisSchedule,
       pluginsOutputs.plugins,
       pluginsOutputs.tabId,
+      { scheduleId: el.dataset.scheduleId || scheduleId, scheduleTitle: el.dataset.scheduleTitle },
     );
   } catch (error) {
     logError('chrono-box-c2,worker-init', 'error creating worker', error);

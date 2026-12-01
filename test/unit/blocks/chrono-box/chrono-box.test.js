@@ -160,6 +160,65 @@ describe('Chrono Box', () => {
   });
 
   [
+    ['v1', '../../../../event-libs/v1/blocks/chrono-box/chrono-box.js', 'chrono-box'],
+    ['c2', '../../../../event-libs/v1/c2/blocks/chrono-box/chrono-box.js', 'chrono-box-c2'],
+  ].forEach(([label, modulePath, scope]) => {
+    describe(`listenForWorkerErrors (${label})`, () => {
+      let logs;
+      let originalLana;
+      let worker;
+
+      beforeEach(async () => {
+        logs = [];
+        originalLana = window.lana;
+        window.lana = { log: (msg, options) => logs.push({ msg, options }) };
+        worker = new EventTarget();
+        const { listenForWorkerErrors } = await import(modulePath);
+        listenForWorkerErrors(worker, {
+          workerType: 'blob',
+          scheduleId: 'sched-123',
+          scheduleTitle: 'MAX keynote',
+        });
+      });
+
+      afterEach(() => {
+        window.lana = originalLana;
+      });
+
+      it('logs message, file, line, column, stack, worker type and schedule for errors', () => {
+        const error = new Error('boom');
+        error.stack = 'Error: boom\n    at tick (worker-traditional.js:42:7)';
+        worker.dispatchEvent(new ErrorEvent('error', {
+          message: 'Uncaught Error: boom',
+          filename: 'https://example.com/worker-traditional.js',
+          lineno: 42,
+          colno: 7,
+          error,
+        }));
+
+        expect(logs).to.have.length(1);
+        const { msg, options } = logs[0];
+        expect(options.tags).to.equal(`${scope},worker-error`);
+        expect(msg).to.include('worker error: message=Uncaught Error: boom');
+        expect(msg).to.include('file=https://example.com/worker-traditional.js');
+        expect(msg).to.include('line=42, column=7');
+        expect(msg).to.include('workerType=blob');
+        expect(msg).to.include('scheduleId=sched-123, scheduleTitle=MAX keynote');
+        expect(msg).to.include('stack=Error: boom\n    at tick (worker-traditional.js:42:7)');
+      });
+
+      it('logs messageerror events with the same scope', () => {
+        worker.dispatchEvent(new MessageEvent('messageerror'));
+
+        expect(logs).to.have.length(1);
+        const { msg, options } = logs[0];
+        expect(options.tags).to.equal(`${scope},worker-error`);
+        expect(msg).to.include('worker messageerror: message=unknown, workerType=blob, scheduleId=sched-123');
+      });
+    });
+  });
+
+  [
     ['v1', '../../../../event-libs/v1/blocks/chrono-box/chrono-box.js'],
     ['c2', '../../../../event-libs/v1/c2/blocks/chrono-box/chrono-box.js'],
   ].forEach(([label, modulePath]) => {
