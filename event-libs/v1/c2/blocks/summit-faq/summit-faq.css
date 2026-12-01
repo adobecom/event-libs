@@ -82,7 +82,7 @@
   transition: transform 0.2s ease;
 }
 
-.summit-faq-details[open] .summit-faq-icon {
+.summit-faq-details[open] > .summit-faq-trigger .summit-faq-icon {
   transform: rotate(180deg);
 }
 
@@ -155,13 +155,14 @@
   font-size: 20px;
 }
 
+/* stylelint-disable-next-line no-descending-specificity -- size and shape only; the open-state rotation is set below */
 .summit-faq.plain .summit-faq-icon {
   width: 16px;
   height: 16px;
   mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M7.25 1h1.5v6.25H15v1.5H8.75V15h-1.5V8.75H1v-1.5h6.25z"/></svg>');
 }
 
-.summit-faq.plain .summit-faq-details[open] .summit-faq-icon {
+.summit-faq.plain .summit-faq-details[open] > .summit-faq-trigger .summit-faq-icon {
   transform: rotate(45deg);
 }
 
@@ -193,4 +194,65 @@
   .summit-faq.plain .summit-faq-body {
     padding: 0 32px 32px;
   }
+}
+
+/*
+ * A category's intro (content before its first question), e.g. the certification description
+ * and catalog link: 24px above the questions, like the source.
+ */
+.summit-faq-intro {
+  color: #212529;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.summit-faq-intro p {
+  margin: 0 0 24px;
+}
+
+.summit-faq-intro p:last-child {
+  margin-bottom: 8px;
+}
+
+/*
+ * `nested` option (Summit FAQ (nested), e.g. /na/certifications): category rows and the exam rows
+ * inside them have a 1px #eee border and 16px corners; product labels use the display font; exam rows are closed by default, 8px
+ * apart, with a 16px bold grey (#707070) label in the display font and the same chevron.
+ * Values from the source certification accordions.
+ */
+.summit-faq.nested .summit-faq-details,
+.summit-faq.nested .summit-faq-sub {
+  border: 1px solid #eee;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.summit-faq.nested .summit-faq-trigger {
+  border-radius: 16px;
+}
+
+/* product labels in the display font (source .accordion-category-button: adobe-clean-display 24px) */
+.summit-faq.nested .summit-faq-category {
+  font-family: var(--heading-font-family);
+  font-weight: 900;
+}
+
+.summit-faq.nested .summit-faq-body {
+  gap: 8px;
+  border-radius: 0 0 16px 16px;
+}
+
+.summit-faq.nested .summit-faq-sub .summit-faq-question {
+  margin: 0;
+  font-family: var(--heading-font-family);
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.summit-faq.nested .summit-faq-sub[open] > .summit-faq-trigger .summit-faq-icon {
+  transform: rotate(180deg);
+}
+
+.summit-faq.nested .summit-faq-sub .summit-faq-answer {
+  padding: 5px 24px 32px;
 }

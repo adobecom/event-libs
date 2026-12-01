@@ -33,4 +33,29 @@ describe('C2 summit-faq', () => {
     expect(items).to.have.lengthOf(2);
     expect(items[1].querySelector('.summit-faq-answer a').getAttribute('href')).to.equal('/sponsor');
   });
+
+  it('keeps the text before the first question as the category intro', () => {
+    const first = document.querySelector('#exams .summit-faq-body');
+    const intro = first.querySelector(':scope > .summit-faq-intro');
+    expect(intro).to.not.equal(null);
+    expect(intro.querySelectorAll('p')).to.have.lengthOf(2);
+    expect(intro.querySelector('a').textContent).to.equal('view all the exams');
+    expect(first.firstElementChild).to.equal(intro);
+  });
+
+  it('nested: each question is a closed row inside its open category', () => {
+    const rows = document.querySelectorAll('#exams .summit-faq-rows > li > details.summit-faq-details');
+    expect(rows).to.have.lengthOf(2);
+    const subs = rows[0].querySelectorAll('.summit-faq-body > details.summit-faq-sub');
+    expect(subs).to.have.lengthOf(2);
+    subs.forEach((d) => expect(d.open).to.equal(false));
+    expect(subs[0].querySelector('summary .summit-faq-question').textContent).to.equal('Adobe Workfront Core Developer Professional');
+    expect(subs[0].querySelectorAll('.summit-faq-answer > p')).to.have.lengthOf(2);
+    expect(subs[0].querySelector('.summit-faq-answer a').getAttribute('href')).to.equal('https://example.com/guide-1');
+    expect(subs[1].querySelector('summary .summit-faq-icon')).to.not.equal(null);
+  });
+
+  it('without nested, questions stay open items', () => {
+    expect(document.querySelectorAll('#general details.summit-faq-sub')).to.have.lengthOf(0);
+  });
 });

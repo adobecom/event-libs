@@ -294,6 +294,31 @@
 }
 
 /*
+ * Opt-in `rounded-below` section style (on a photo or dark opener): the section after it gets
+ * 32px rounded top corners and sits over the opener's bottom edge, like the summit.adobe.com
+ * white area (.max-rounded-top-wrapper) after the attend, certifications and preconference
+ * openers. The opener gets a 32px transparent bottom border that its background photo fills, so
+ * its own (authored) bottom spacing stays visible above the overlap. Documented exception: the
+ * 32px is the corner radius, not page spacing.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-below {
+  border-bottom: 32px solid transparent;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-below > .section-background {
+  inset-block-end: -33px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different sections (after a rounded-below opener vs before a rounded-overlap band) */
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-below + .section {
+  position: relative;
+  z-index: 1;
+  margin-top: -32px;
+  border-radius: 32px 32px 0 0;
+  background-color: var(--s2a-color-background-default, #fff);
+}
+
+/*
  * Opt-in `max-width-10` section style (with `container`): from 768px the section content uses
  * 10 of the 12 grid columns of the current content width, centred (at most Milo's
  * --grid-width-10), e.g. the summit-online agenda day cards (two ~482px cards centred in

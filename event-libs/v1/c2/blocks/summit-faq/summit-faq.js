@@ -12,39 +12,54 @@ import { createTag } from '../../../utils/utils.js';
  *   | <h3>category</h3>   | <h4>question</h4> answer… <h4>…</h4> … |   (one row per category)
  *   | <h4>question</h4> answer… (one cell: shown open, no category) |
  * Questions are the h4 headings; everything up to the next h4 is the answer (paragraphs, lists,
- * links). Categories use native <details>/<summary> (keyboard and screen-reader support).
+ * links). Content before a category's first h4 is kept as its intro. Categories use native
+ * <details>/<summary> (keyboard and screen-reader support).
+ *
+ * `nested` option (`Summit FAQ (nested)`, e.g. /na/certifications): inside an open category, each
+ * h4 (an exam) is itself a closed row that opens to its answer, like the source's nested
+ * certification accordions.
  */
 
 const QUESTION = 'h4, h5, h6';
 
-export function buildItems(nodes) {
+const icon = () => createTag('span', { class: 'summit-faq-icon', 'aria-hidden': 'true' });
+
+function buildSub(question, answer) {
+  const summary = createTag('summary', { class: 'summit-faq-trigger' }, [question, icon()]);
+  return createTag('details', { class: 'summit-faq-item summit-faq-sub' }, [summary, answer]);
+}
+
+export function buildItems(nodes, { nested = false } = {}) {
+  const intro = [];
   const items = [];
   nodes.forEach((node) => {
-    if (node.nodeType !== 1) {
-      if (node.textContent.trim() && items.length) items[items.length - 1].answer.append(node);
-      return;
-    }
-    if (node.matches(QUESTION)) {
+    if (node.nodeType === 1 && node.matches(QUESTION)) {
       const question = createTag('h4', { class: 'summit-faq-question' });
       question.append(...node.childNodes);
       items.push({ question, answer: createTag('div', { class: 'summit-faq-answer' }) });
-    } else if (items.length) {
-      items[items.length - 1].answer.append(node);
+      return;
     }
+    if (node.nodeType !== 1 && !node.textContent.trim()) return;
+    if (items.length) items[items.length - 1].answer.append(node);
+    else intro.push(node);
   });
-  return items.map(({ question, answer }) => createTag('div', { class: 'summit-faq-item' }, [question, answer]));
+  const built = items.map(({ question, answer }) => (nested
+    ? buildSub(question, answer)
+    : createTag('div', { class: 'summit-faq-item' }, [question, answer])));
+  return intro.length ? [createTag('div', { class: 'summit-faq-intro' }, intro), ...built] : built;
 }
 
-function buildCategory(titleCell, bodyCell) {
+function buildCategory(titleCell, bodyCell, nested) {
   const heading = titleCell.querySelector('h1, h2, h3, h4, h5, h6');
   const label = createTag('h3', { class: 'summit-faq-category' });
   label.append(...(heading || titleCell).childNodes);
-  const summary = createTag('summary', { class: 'summit-faq-trigger' }, [label, createTag('span', { class: 'summit-faq-icon', 'aria-hidden': 'true' })]);
-  const body = createTag('div', { class: 'summit-faq-body' }, buildItems([...bodyCell.childNodes]));
+  const summary = createTag('summary', { class: 'summit-faq-trigger' }, [label, icon()]);
+  const body = createTag('div', { class: 'summit-faq-body' }, buildItems([...bodyCell.childNodes], { nested }));
   return createTag('li', { class: 'summit-faq-row' }, createTag('details', { class: 'summit-faq-details' }, [summary, body]));
 }
 
 export default function init(el) {
+  const nested = el.classList.contains('nested');
   const rows = [...el.querySelectorAll(':scope > div')];
   const out = [];
   let list = null;
@@ -63,7 +78,7 @@ export default function init(el) {
         list = createTag('ul', { class: 'summit-faq-rows' });
         out.push(list);
       }
-      list.append(buildCategory(cells[0], cells[1]));
+      list.append(buildCategory(cells[0], cells[1], nested));
       return;
     }
     const items = buildItems([...filled[0].childNodes]);
