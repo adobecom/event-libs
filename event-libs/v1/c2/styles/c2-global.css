@@ -138,7 +138,8 @@
   }
 }
 
-/* card photos in the source's fixed 768:610 shape (Milo default 4:3) */
+/* card photos in the source's fixed 768:610 shape (Milo default 4:3); with `media-natural` (e.g.
+   the attend grid and its wide banner card) the photos keep their own shape instead (below) */
 :root:has(meta[name="foundation"][content="c2"]) .section.summit-grid .base-card .media picture:not(.icon) img {
   aspect-ratio: 768 / 610;
 }
@@ -732,3 +733,12 @@
 }
 
 /* stylelint-enable no-descending-specificity */
+
+/*
+ * `summit-grid` with `media-natural` (e.g. the attend grid with its wide banner card): the grid's
+ * 56px row gap, but photos keep their own shape (media-natural) instead of summit-grid's 768:610.
+ * Last in the file so it overrides both.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.summit-grid.media-natural .base-card .media picture:not(.icon) img {
+  aspect-ratio: auto 4 / 3;
+}
