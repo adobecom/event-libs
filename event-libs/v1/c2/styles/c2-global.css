@@ -138,6 +138,48 @@
 }
 
 /*
+ * Opt-in `small-title` option for Milo C2 rich-content (`Rich Content (…, small-title)`), for
+ * openers whose page title (h1) is a small line above a large headline paragraph, like the
+ * summit.adobe.com /na hero (.max-marquee-title + .max-marquee-headline). The block's first
+ * heading becomes a 16px / 800 title line; the paragraph right after it becomes the headline:
+ * 40px below 768px, 48px from 768px (wrapping at 435px from 1024px), in Milo's heading (display)
+ * font like the source headline. Values from the source.
+ * The heading keeps its level (h1) for SEO; only its size changes. The 8px gap between the
+ * two is the block's own paragraph rhythm.
+ */
+/* stylelint-disable-next-line no-descending-specificity -- different elements (rich-content vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child + p {
+  min-width: 0;
+  width: auto;
+  font-family: var(--heading-font-family);
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child + p {
+    font-size: 48px;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child + p {
+    max-width: 435px;
+  }
+}
+
+/*
  * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
  * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
  * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
