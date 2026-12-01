@@ -46,7 +46,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | Block | Primary use/input |
 | --- | --- |
 | `event-card` | Media/text/CTA card with layout variants; optional session dataset drives time/status-dependent CTA behavior. |
-| `event-carousel` | Heading/controls around an adjacent `.carousel-track` or consecutive sibling `event-card` blocks. |
+| `event-carousel` | Heading/controls around an adjacent `.carousel-track` or consecutive sibling `event-card` (or Milo C2 `base-card`) blocks. |
 | `featured-sessions` | Curated entries from `data-featured-sessions-config`; composes `event-card` and `event-carousel`. |
 | `upcoming-sessions` | Entries from `data-upcoming-sessions-config`, removing past sessions and synchronizing favorite/schedule actions. |
 | `event-marquee` | Optional background row plus final foreground text/asset row; section metadata configures video title/countdown. `attach-upcoming` requires an immediately following `upcoming-sessions` block. Rotation belongs to the surrounding schedule, not the marquee. |
@@ -61,6 +61,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `event-speakers` | Speaker metadata ordered for the session, with avatars and overflow expansion. |
 | `event-session-resources` | Published `material-list` and Dropbox/CC Library attributes; resource links with download authorization handling. |
 | `event-youtube` | C2 YouTube video/chat presentation with shared analytics and player-scroll guard. |
+| `summit-count-up` | EMA POC (Summit): empty behaviour-only block after Milo C2 `base-card` stats; counts the `heading-super` numbers up from 0 when the section scrolls into view (once, ~1.5s; authored value kept for no-JS / reduced motion). Hidden, takes no grid cell. |
 | `session-state-demo` | Developer reference for reading shared signals and invoking session actions; not a production event-page surface. |
 
 For behavior beyond the catalog, read [timing](timing-framework.md),

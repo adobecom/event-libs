@@ -106,6 +106,17 @@
 }
 
 /*
+ * Opt-in `media-natural` section style (section metadata `style: …, media-natural`) for Milo C2
+ * base-cards: card photos keep their own shape instead of Milo's 4:3 crop, like the
+ * summit.adobe.com information grids (attend, certifications, preconference), where a wide banner
+ * card spans both columns (`two-up, fill-last-row`) without being cropped ~900px tall.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.media-natural .base-card .media picture:not(.icon) img {
+  aspect-ratio: auto;
+  height: auto;
+}
+
+/*
  * Opt-in `media-portrait` section style (section metadata `style: …, media-portrait`) for Milo C2
  * base-cards: the card photo is cropped to the portrait 309:377 shape of the summit.adobe.com
  * featured speaker cards (Milo default 4:3), on every viewport. No effect elsewhere.

@@ -1,0 +1,4 @@
+/* Behaviour-only block: renders nothing and takes no grid cell. */
+.summit-count-up {
+  display: none;
+}
