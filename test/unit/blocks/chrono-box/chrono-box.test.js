@@ -354,6 +354,43 @@ describe('Chrono Box', () => {
         expect(el.querySelector('.error-message')).to.equal(null);
         expect(el.classList.contains('error')).to.be.false;
       });
+
+      describe('bounded init settle', () => {
+        const wait = (ms) => new Promise((r) => { setTimeout(() => r('timer'), ms); });
+        const boundedRenderer = async (ms) => {
+          const { createBoundedSettle, createScheduleRenderer } = await import(modulePath);
+          const { settled, settle } = createBoundedSettle(ms);
+          const renderItem = createScheduleRenderer(el, {
+            loadFragment, createTag, getPrefix: () => '', onSettled: settle,
+          });
+          return { settled: settled.then(() => 'settled'), renderItem };
+        };
+
+        it('resolves while the first fragment is still loading, which then renders when ready', async () => {
+          const { settled, renderItem } = await boundedRenderer(20);
+          renderItem('/marquees/slow');
+
+          expect(await Promise.race([settled, wait(500)])).to.equal('settled');
+          expect(pending).to.have.length(1);
+          expect(el.style.minHeight).to.not.equal('');
+          expect(shownPath()).to.equal(undefined);
+
+          pending[0].resolve();
+          await flush();
+
+          expect(shownPath()).to.equal('/marquees/slow');
+          expect(el.hasAttribute('style')).to.be.false;
+        });
+
+        it('resolves as soon as the first load is handled, before the cap', async () => {
+          const { settled, renderItem } = await boundedRenderer(10000);
+          renderItem('/marquees/fast');
+          pending[0].resolve();
+
+          expect(await Promise.race([settled, wait(500)])).to.equal('settled');
+          expect(shownPath()).to.equal('/marquees/fast');
+        });
+      });
     });
   });
 });

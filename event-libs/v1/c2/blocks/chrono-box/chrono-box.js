@@ -394,6 +394,27 @@ export function createScheduleRenderer(el, {
   };
 }
 
+const INIT_SETTLE_TIMEOUT_MS = 3000;
+
+/**
+ * Bounds how long init holds Milo: `settled` resolves when `settle` is called (first load
+ * handled) or after `ms`, whichever comes first. A slow fragment keeps loading and renders
+ * when ready, but later blocks and other chrono-boxes don't wait for it.
+ * @param {number} [ms]
+ * @returns {{ settled: Promise<void>, settle: () => void }}
+ */
+export function createBoundedSettle(ms = INIT_SETTLE_TIMEOUT_MS) {
+  let settle;
+  const settled = new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    settle = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+  });
+  return { settled, settle };
+}
+
 export default async function init(el) {
   const eventConfig = getEventConfig();
   const miloLibs = eventConfig?.miloConfig?.miloLibs ? eventConfig.miloConfig.miloLibs : LIBS;
@@ -471,29 +492,23 @@ export default async function init(el) {
     return Promise.resolve();
   }
 
-  return new Promise((resolve) => {
-    const timeout = setTimeout(() => {
-      if (worker._blobUrl) {
-        URL.revokeObjectURL(worker._blobUrl);
-        worker._blobUrl = null;
-      }
-      resolve();
-    }, 3000);
+  const { settled, settle } = createBoundedSettle();
 
-    const renderScheduleItem = createScheduleRenderer(el, {
-      loadFragment,
-      createTag,
-      getPrefix: () => getLocale(getConfig().locales).prefix,
-      onSettled: resolve,
-    });
-
-    worker.onmessage = (event) => {
-      clearTimeout(timeout);
-      if (worker._blobUrl) {
-        URL.revokeObjectURL(worker._blobUrl);
-        worker._blobUrl = null;
-      }
-      renderScheduleItem(event.data?.pathToFragment);
-    };
+  const renderScheduleItem = createScheduleRenderer(el, {
+    loadFragment,
+    createTag,
+    getPrefix: () => getLocale(getConfig().locales).prefix,
+    onSettled: settle,
   });
+
+  worker.onmessage = (event) => {
+    // A message proves the worker script was loaded, so its Blob URL is no longer needed.
+    if (worker._blobUrl) {
+      URL.revokeObjectURL(worker._blobUrl);
+      worker._blobUrl = null;
+    }
+    renderScheduleItem(event.data?.pathToFragment);
+  };
+
+  return settled;
 }

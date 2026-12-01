@@ -89,9 +89,11 @@ Important transition semantics:
 
 Chrono-box loads each selected path with Milo's fragment loader, which decorates
 and loads its blocks. Relative root paths receive the locale prefix. An empty
-path clears content without fetching the current page. Initialization waits for
-first fragment handling with a three-second timeout; the worker continues after
-initialization resolves. C1 also reapplies page theme rules after swaps.
+path clears content without fetching the current page. Initialization resolves
+when the first fragment is handled or after three seconds, whichever comes first
+(`createBoundedSettle()`), so a slow fragment doesn't hold up later blocks; it keeps
+loading and renders when ready, and the worker continues after initialization
+resolves. C1 also reapplies page theme rules after swaps.
 
 Before replacement, chrono-box emits `chrono-box:before-swap`, runs registered
 outbound cleanups, removes tracked reparented content, and removes nodes marked
