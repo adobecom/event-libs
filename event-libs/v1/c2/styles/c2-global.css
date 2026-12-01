@@ -141,6 +141,58 @@
 }
 
 /*
+ * Opt-in `summit-pair` section style for a Milo C2 `two-up` base-card section, like the
+ * summit.adobe.com hotel cards (.hotels-and-travel-information-cards on /na/hotels). Values from
+ * the source:
+ *   grid     from 768px two columns of at most 385px, centred, 22px apart; 46px between rows,
+ *            26px from 1024px. Mobile keeps Milo's single column.
+ *   photos   the source's 385:400 shape on every viewport (Milo default 4:3)
+ *   text     24px above the card title (Milo 16px)
+ *   link     a card's own link reads as the source's outlined pill button (Milo's outline
+ *            button look: 2px border, 40px tall, 24px side padding), 24px below the text. The
+ *            whole card stays clickable (Milo's base-card link overlay).
+ * Documented exception to authored vertical spacing: the row gaps and the 24px text rhythm are
+ * the source card's own layout, not page spacing.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.summit-pair[class*="up"] {
+    grid-template-columns: repeat(2, minmax(0, 385px));
+    justify-content: center;
+    column-gap: 22px;
+    row-gap: 46px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.summit-pair[class*="up"] {
+    row-gap: 26px;
+  }
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .media picture:not(.icon) img {
+  aspect-ratio: 385 / 400;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .foreground {
+  padding-top: 24px;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .foreground .standalone-link {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  box-sizing: border-box;
+  margin-top: 24px;
+  padding: 0 24px;
+  border: 2px solid currentcolor;
+  border-radius: 999px;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .foreground .standalone-link::after {
+  content: none;
+}
+
+/*
  * Opt-in `media-portrait` section style (section metadata `style: …, media-portrait`) for Milo C2
  * base-cards: the card photo is cropped to the portrait 309:377 shape of the summit.adobe.com
  * featured speaker cards (Milo default 4:3), on every viewport. No effect elsewhere.
@@ -325,6 +377,19 @@
 @media (min-width: 1440px) {
   :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
     font-size: 20px;
+  }
+}
+
+/*
+ * Opt-in `narrow-text` option for Milo C2 rich-content (`Rich Content (…, narrow-text)`): from
+ * 1024px the block's paragraphs are at most 500px wide (Milo 560–680px), like the text of the
+ * summit.adobe.com photo bands (.safety-is-our-priority on /na/hotels), so the photo stays clear.
+ * Below 1024px Milo's widths apply.
+ */
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.narrow-text .content > p[class*="body-"]:not(.action-area) {
+    min-width: 0;
+    max-width: 500px;
   }
 }
 
