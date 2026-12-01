@@ -233,16 +233,21 @@
  * font like the source headline. Values from the source.
  * The heading keeps its level (h1) for SEO; only its size changes. The 8px gap between the
  * two is the block's own paragraph rhythm.
+ * Selectors are position-based (first child = title, second child = headline) with a
+ * `.prosemirror-editor` twin, so the DA quick-edit canvas (which wraps each paragraph and heading)
+ * shows the same styling.
  */
 /* stylelint-disable-next-line no-descending-specificity -- different elements (rich-content vs card-hover cards) */
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child,
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:first-child :is(h1, h2, h3, h4, h5, h6) {
   font-size: 16px;
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: 0.01em;
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child + p {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > p:nth-child(2),
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:nth-child(2) p {
   min-width: 0;
   width: auto;
   font-family: var(--heading-font-family);
@@ -253,7 +258,8 @@
 }
 
 @media (min-width: 768px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child + p {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > p:nth-child(2),
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:nth-child(2) p {
     font-size: 48px;
     line-height: 0.9;
     letter-spacing: -0.04em;
@@ -261,7 +267,8 @@
 }
 
 @media (min-width: 1024px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child + p {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > p:nth-child(2),
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:nth-child(2) p {
     max-width: 435px;
   }
 }
@@ -327,18 +334,18 @@
  *   w-<px>       the intro is at most that wide from 1024px (source .max-marquee-container.w-<px>)
  * Spacing stays Milo's (8px between lines, section spacing from section metadata).
  */
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > .eyebrow {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content .eyebrow {
   font-weight: 800;
   color: #505050;
 }
 
 /* stylelint-disable-next-line no-descending-specificity -- different elements (rich-content vs card-hover cards) */
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > :is(h1, h2, h3, h4, h5, h6) {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content :is(h1, h2, h3, h4, h5, h6) {
   text-wrap: wrap;
   letter-spacing: -0.03em;
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
   min-width: unset;
   width: auto;
   max-width: none;
@@ -346,20 +353,20 @@
 }
 
 @media (min-width: 768px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > :is(h1, h2, h3, h4, h5, h6) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content :is(h1, h2, h3, h4, h5, h6) {
     font-size: 80px;
     line-height: 76px;
     letter-spacing: -0.04em;
   }
 
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
     font-size: 18px;
     line-height: 24px;
   }
 }
 
 @media (min-width: 1024px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > :is(h1, h2, h3, h4, h5, h6) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content :is(h1, h2, h3, h4, h5, h6) {
     letter-spacing: -0.036em;
   }
 
@@ -375,7 +382,7 @@
 }
 
 @media (min-width: 1440px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
     font-size: 20px;
   }
 }
@@ -387,7 +394,7 @@
  * Below 1024px Milo's widths apply.
  */
 @media (min-width: 1024px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.narrow-text .content > p[class*="body-"]:not(.action-area) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.narrow-text .content p[class*="body-"]:not(.action-area) {
     min-width: 0;
     max-width: 500px;
   }
@@ -425,7 +432,7 @@
 }
 
 /* stylelint-disable-next-line no-descending-specificity -- different elements (quote banner vs card-hover cards) */
-:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) {
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
   position: relative;
   max-width: 500px;
   font-size: 40px;
@@ -433,7 +440,7 @@
   letter-spacing: -0.02em;
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) .opening-quote {
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) .opening-quote {
   position: absolute;
   transform: translateX(-100%);
 }
@@ -448,7 +455,7 @@
     object-position: center;
   }
 
-  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
     max-width: 295px;
   }
 }
@@ -458,7 +465,7 @@
     min-height: 692px;
   }
 
-  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
     max-width: 555px;
     font-size: 48px;
   }
