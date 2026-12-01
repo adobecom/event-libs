@@ -29,10 +29,43 @@ describe('session-store: myData is skipped without an rfAuthToken', () => {
   let originalFetch;
   let myDataCalled;
   let clock;
+  let lanaLogStub;
+
+  const logsFor = (scope) => lanaLogStub.getCalls()
+    .filter((call) => call.args[1]?.tags === scope)
+    .map((call) => ({ message: call.args[0], severity: call.args[1].severity }));
+
+  async function settleFreshStore(response) {
+    const freshStore = await import(`../../../event-libs/v1/utils/session-store.js?t=${Math.random()}`);
+    const previousFetch = window.fetch;
+    window.fetch = async (url) => (url.includes('/jwt') ? response : previousFetch(url));
+    try {
+      await new Promise((resolve) => {
+        const unsubscribe = freshStore.rfAuthStatus.subscribe((status) => {
+          if (status === 'loading') return;
+          unsubscribe();
+          resolve();
+        });
+        freshStore.initSessionState();
+      });
+      await new Promise((resolve) => {
+        const unsubscribe = freshStore.sessionsStatus.subscribe((status) => {
+          if (status !== 'ready') return;
+          unsubscribe();
+          resolve();
+        });
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    } finally {
+      window.fetch = previousFetch;
+    }
+    return freshStore;
+  }
 
   before(async () => {
     originalFetch = window.fetch;
     clock = sinon.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    lanaLogStub = sinon.stub(window.lana, 'log');
     await resetNotifications();
     setNotificationsReady(false);
     upsertEntry('RF-dismissed', { stage: 'live', title: 'Dismissed before refresh' });
@@ -67,11 +100,23 @@ describe('session-store: myData is skipped without an rfAuthToken', () => {
     BlockMediator.set('imsProfile', undefined);
     document.head.querySelector('meta[name="swan-notifications"]')?.remove();
     clock.restore();
+    lanaLogStub.restore();
   });
 
   it('never calls myData when the jwt exchange returns no token', () => {
     expect(myDataCalled).to.be.false;
     expect(rfAuthStatus.value).to.equal('missing');
+  });
+
+  it('logs RF responseCode 104 as an expected no-token outcome at info, not warning', () => {
+    const tokenLogs = logsFor('session-store,rf-auth-token');
+    const myDataLogs = logsFor('session-store,my-data');
+    expect(tokenLogs).to.have.length(1);
+    expect(tokenLogs[0].severity).to.equal('info');
+    expect(tokenLogs[0].message).to.include('"responseCode":"104"');
+    expect(myDataLogs).to.have.length(1);
+    expect(myDataLogs[0].severity).to.equal('info');
+    expect(myDataLogs[0].message).to.include('"responseCode":"104"');
   });
 
   it('settles isRegistered to null (checked, unknown) rather than leaving it undefined forever', () => {
@@ -82,6 +127,43 @@ describe('session-store: myData is skipped without an rfAuthToken', () => {
     await clock.tickAsync(45_000);
     expect(getEntry('RF-dismissed').dismissed).to.equal(true);
     expect(notificationsReady.value).to.equal(false);
+  });
+
+  [
+    {
+      name: 'an unknown responseCode',
+      body: { responseCode: '999', sessionKey: 'secret-session-value', user: { email: 'person@example.com' } },
+      code: '"responseCode":"999"',
+      keys: '"keys":["responseCode","sessionKey","user"]',
+      status: 'error',
+    },
+    {
+      name: 'a response without a responseCode',
+      body: { jwtValue: 'secret-jwt-value' },
+      code: '"responseCode":null',
+      keys: '"keys":["jwtValue"]',
+      status: 'missing',
+    },
+  ].forEach(({
+    name, body, code, keys, status,
+  }) => {
+    it(`warns with the responseCode and top-level keys only for ${name}`, async () => {
+      lanaLogStub.resetHistory();
+      const freshStore = await settleFreshStore({ ok: true, status: 200, json: async () => body });
+      const tokenLogs = logsFor('session-store,rf-auth-token');
+      const myDataLogs = logsFor('session-store,my-data');
+      expect(freshStore.rfAuthStatus.value).to.equal(status);
+      expect(tokenLogs).to.have.length(1);
+      expect(tokenLogs[0].severity).to.equal('warning');
+      expect(tokenLogs[0].message).to.include(code).and.include(keys);
+      expect(myDataLogs).to.have.length(1);
+      expect(myDataLogs[0].severity).to.equal('warning');
+      expect(myDataLogs[0].message).to.include(code);
+      [...tokenLogs, ...myDataLogs].forEach(({ message }) => {
+        expect(message).to.not.include('secret-');
+        expect(message).to.not.include('person@example.com');
+      });
+    });
   });
 
   [
