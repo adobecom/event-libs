@@ -1,4 +1,5 @@
 import { expect } from '@esm-bundle/chai';
+import sinon from 'sinon';
 import { registerStreamIds, unregisterStreamIds, subscribe } from '../../../../../../event-libs/v1/services/sessions/poller.js';
 
 function stubFetch(responses) {
@@ -146,5 +147,128 @@ describe('poller registry', () => {
     expect(secondIds.sort()).to.deep.equal(['s', 't']);
 
     unregisterStreamIds(['s', 't']);
+  });
+});
+
+describe('poller registry: adaptive polling', () => {
+  let realFetch;
+  let realLana;
+  let clock;
+  let hidden;
+  let logs;
+  let calls;
+  let replies;
+
+  const ok = (active = []) => ({ ok: true, status: 200, json: async () => ({ active, inactive: [] }) });
+  const fail = (status, headers = {}) => ({
+    ok: false, status, headers: new Headers(headers), json: async () => ({}),
+  });
+
+  beforeEach(() => {
+    realFetch = window.fetch;
+    realLana = window.lana;
+    logs = [];
+    window.lana = { log: (message, { severity }) => logs.push({ message, severity }) };
+    calls = [];
+    replies = [];
+    window.fetch = async (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      const reply = replies.shift() || ok();
+      if (reply instanceof Error) throw reply;
+      return reply;
+    };
+    hidden = false;
+    sinon.stub(document, 'hidden').get(() => hidden);
+    sinon.stub(Math, 'random').returns(0);
+    clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  });
+
+  afterEach(() => {
+    clock.restore();
+    sinon.restore();
+    window.fetch = realFetch;
+    window.lana = realLana;
+  });
+
+  it('backs off after 403/5xx/network errors up to 5 minutes, then returns to 30s after a success', async () => {
+    replies = [fail(403), new TypeError('Failed to fetch'), fail(503), fail(403), fail(403), ok()];
+    registerStreamIds(['bk']);
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(1);
+
+    // 60s, 120s, 240s, then capped at 300s.
+    const expectedDelays = [60_000, 120_000, 240_000, 300_000, 300_000];
+    for (const [index, delay] of expectedDelays.entries()) {
+      // eslint-disable-next-line no-await-in-loop
+      await clock.tickAsync(delay - 1);
+      expect(calls.length).to.equal(index + 1);
+      // eslint-disable-next-line no-await-in-loop
+      await clock.tickAsync(1);
+      expect(calls.length).to.equal(index + 2);
+    }
+
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(7);
+
+    const errors = logs.filter((log) => log.severity === 'error');
+    expect(errors.length).to.equal(1);
+    expect(errors[0].message).to.include('polling failed').and.to.include('"status":403')
+      .and.to.include('"intervalMs":60000');
+    const infos = logs.filter((log) => log.severity === 'info');
+    expect(infos.length).to.equal(1);
+    expect(infos[0].message).to.include('polling recovered').and.to.include('"streak":5');
+
+    unregisterStreamIds(['bk']);
+  });
+
+  it('jitters the backoff delay', async () => {
+    Math.random.returns(1);
+    replies = [fail(429), ok()];
+    registerStreamIds(['jt']);
+    await clock.tickAsync(0);
+
+    await clock.tickAsync(47_999);
+    expect(calls.length).to.equal(1);
+    await clock.tickAsync(1);
+    expect(calls.length).to.equal(2);
+
+    unregisterStreamIds(['jt']);
+  });
+
+  it('waits for Retry-After and adds new ids to that poll instead of polling right away', async () => {
+    replies = [fail(429, { 'Retry-After': '600' }), ok(['ra', 'ra-new'])];
+    registerStreamIds(['ra']);
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(1);
+
+    registerStreamIds(['ra-new']);
+    await clock.tickAsync(599_999);
+    expect(calls.length).to.equal(1);
+    await clock.tickAsync(1);
+    expect(calls.length).to.equal(2);
+    expect(calls[1].sort()).to.deep.equal(['ra', 'ra-new']);
+
+    unregisterStreamIds(['ra', 'ra-new']);
+  });
+
+  it('pauses while the tab is hidden and polls right away when it is shown again', async () => {
+    registerStreamIds(['vis']);
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(1);
+
+    hidden = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.tickAsync(120_000);
+    expect(calls.length).to.equal(1);
+
+    hidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(2);
+
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(3);
+
+    unregisterStreamIds(['vis']);
   });
 });

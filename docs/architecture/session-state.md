@@ -4,7 +4,11 @@
 signal store, initialized idempotently from `tier-1-event-config` metadata.
 It fetches the Events catalog, starts the shared MR poller/session-state ticker,
 bridges IMS profile updates, and fetches attendee data through RainFocus.
-Unlike the timing plugin's one-time status fetch, this shared MR service polls.
+Unlike the timing plugin's one-time status fetch, this shared MR service polls
+([poller.js](../../event-libs/v1/services/sessions/poller.js)): every 30s, backing
+off with jitter up to 5 minutes (or `Retry-After`) after 403/429/5xx/network
+errors, skipping scheduled polls in hidden tabs, and polling again as soon as the
+tab is shown.
 See [configurators](configurators.md) for authoring the Global metadata.
 
 ## Separate scheduling pipelines

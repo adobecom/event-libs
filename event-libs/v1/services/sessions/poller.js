@@ -1,8 +1,13 @@
 import { fetchLiveStatus } from './mobile-rider.js';
 import { getEventApiConfig, deriveMrEnv } from '../../utils/session-store.js';
-import { logError } from '../../utils/lana-log.js';
+import { logError, logInfo } from '../../utils/lana-log.js';
 
 const DEFAULT_POLL_INTERVAL_MS = 30_000;
+export const MAX_BACKOFF_MS = 5 * 60_000;
+// Caps a misconfigured Retry-After so it can't stop live-status updates for hours.
+export const MAX_RETRY_AFTER_MS = 15 * 60_000;
+// Backoff delays are shortened by up to 20% so tabs that failed together don't retry together.
+const BACKOFF_JITTER = 0.2;
 
 const groups = new Map();
 const listeners = new Set();
@@ -10,16 +15,78 @@ const listeners = new Set();
 // immediate poll already returned can be replayed the answer instead of waiting a full interval.
 let lastResult = null;
 let lastQueriedIds = [];
+// Shared by every group: they all call the same Mobile Rider endpoint from the same browser.
+const failures = { streak: 0, status: null, backoffUntil: 0 };
 
 function group(intervalMs) {
   let g = groups.get(intervalMs);
   if (!g) {
     g = {
-      refCounts: new Map(), intervalId: null, inFlight: false, refetchNeeded: false, immediatePending: false,
+      intervalMs,
+      refCounts: new Map(),
+      running: false,
+      timerId: null,
+      inFlight: false,
+      refetchNeeded: false,
+      immediatePending: false,
     };
     groups.set(intervalMs, g);
   }
   return g;
+}
+
+// 403, 429, 5xx, and network errors (a blocked response without CORS headers also surfaces
+// as a network error); any other failure keeps the normal interval.
+function shouldBackOff(error) {
+  const { status } = error || {};
+  if (typeof status !== 'number') return error instanceof TypeError;
+  return status === 403 || status === 429 || status >= 500;
+}
+
+function backoffDelay(intervalMs, streak, retryAfterMs) {
+  const cap = Math.max(MAX_BACKOFF_MS, intervalMs);
+  const delay = Math.min(intervalMs * 2 ** streak, cap);
+  const jittered = Math.round(delay * (1 - BACKOFF_JITTER * Math.random()));
+  return Math.max(jittered, Math.min(retryAfterMs || 0, MAX_RETRY_AFTER_MS));
+}
+
+function backoffRemaining() {
+  return failures.backoffUntil - Date.now();
+}
+
+function recordSuccess(g) {
+  if (failures.streak) {
+    logInfo('poller', 'polling recovered', {
+      status: failures.status, streak: failures.streak, intervalMs: g.intervalMs,
+    });
+  }
+  failures.streak = 0;
+  failures.status = null;
+  failures.backoffUntil = 0;
+}
+
+function recordFailure(g, error) {
+  failures.streak += 1;
+  failures.status = typeof error?.status === 'number' ? error.status : 'network';
+  const backOff = shouldBackOff(error);
+  const delay = backOff
+    ? backoffDelay(g.intervalMs, failures.streak, error?.retryAfterMs)
+    : g.intervalMs;
+  failures.backoffUntil = backOff ? Date.now() + delay : 0;
+  if (failures.streak === 1) {
+    logError('poller', 'polling failed', {
+      status: failures.status, streak: failures.streak, intervalMs: delay, error: error?.message,
+    });
+  }
+  return delay;
+}
+
+function schedule(g, delayMs) {
+  clearTimeout(g.timerId);
+  g.timerId = setTimeout(() => {
+    g.timerId = null;
+    runScheduledTick(g);
+  }, delayMs);
 }
 
 async function tick(g) {
@@ -30,24 +97,42 @@ async function tick(g) {
   const ids = [...g.refCounts.keys()];
   if (!ids.length) return;
   g.inFlight = true;
+  let delay = g.intervalMs;
+  let result = null;
   try {
     const { active, inactive } = await fetchLiveStatus(ids, getEventApiConfig()?.mrEnv ?? deriveMrEnv());
-    const result = { active: [...active], inactive: [...inactive] };
+    result = { active: [...active], inactive: [...inactive] };
+    recordSuccess(g);
+  } catch (error) {
+    delay = recordFailure(g, error);
+  }
+  if (result) {
     lastResult = result;
     lastQueriedIds = ids;
-    listeners.forEach((entry) => entry.notify(result, ids));
-  } catch (error) {
-    logError('poller', 'poll failed', error);
-  } finally {
-    g.inFlight = false;
-    if (g.refetchNeeded) {
-      g.refetchNeeded = false;
-      tick(g);
+    try {
+      listeners.forEach((entry) => entry.notify(result, ids));
+    } catch (error) {
+      logError('poller', 'poll listener failed', error);
     }
   }
+  g.inFlight = false;
+  const refetch = g.refetchNeeded && backoffRemaining() <= 0;
+  g.refetchNeeded = false;
+  if (refetch) tick(g);
+  else if (g.running) schedule(g, delay);
+}
+
+// Hidden tabs skip scheduled polls; onVisibilityChange polls again when the tab is shown.
+function runScheduledTick(g) {
+  if (!g.running || document.hidden) return;
+  const wait = backoffRemaining();
+  if (wait > 0) schedule(g, wait);
+  else tick(g);
 }
 
 function requestImmediateTick(g) {
+  // While backing off, the next scheduled poll picks up any new ids.
+  if (backoffRemaining() > 0) return;
   if (g.inFlight) {
     g.refetchNeeded = true;
     return;
@@ -60,17 +145,31 @@ function requestImmediateTick(g) {
   });
 }
 
-function ensurePolling(g, intervalMs) {
-  if (g.intervalId) return;
-  g.intervalId = setInterval(() => tick(g), intervalMs);
+function onVisibilityChange() {
+  if (document.hidden) return;
+  groups.forEach((g) => {
+    if (!g.running) return;
+    const wait = backoffRemaining();
+    if (wait <= 0) requestImmediateTick(g);
+    else if (!g.timerId) schedule(g, wait);
+  });
+}
+
+function ensurePolling(g) {
+  if (g.running) return;
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  g.running = true;
+  schedule(g, g.intervalMs);
   requestImmediateTick(g);
 }
 
 function stopPollingIfIdle(g, intervalMs) {
-  if (g.refCounts.size || !g.intervalId) return;
-  clearInterval(g.intervalId);
-  g.intervalId = null;
+  if (g.refCounts.size || !g.running) return;
+  clearTimeout(g.timerId);
+  g.timerId = null;
+  g.running = false;
   groups.delete(intervalMs);
+  if (!groups.size) document.removeEventListener('visibilitychange', onVisibilityChange);
 }
 
 export function registerStreamIds(ids, { intervalMs = DEFAULT_POLL_INTERVAL_MS } = {}) {
@@ -78,10 +177,10 @@ export function registerStreamIds(ids, { intervalMs = DEFAULT_POLL_INTERVAL_MS }
   const g = group(intervalMs);
   const hasNewIds = ids.some((id) => !g.refCounts.has(id));
   ids.forEach((id) => g.refCounts.set(id, (g.refCounts.get(id) || 0) + 1));
-  if (g.intervalId && hasNewIds) {
+  if (g.running && hasNewIds) {
     requestImmediateTick(g);
   } else {
-    ensurePolling(g, intervalMs);
+    ensurePolling(g);
   }
 }
 
