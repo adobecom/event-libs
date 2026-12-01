@@ -24,26 +24,69 @@ export function buildYouTubeAnalyticsParams(videoType = 'vod') {
   });
 }
 
+// Launch can finish loading after the page completes (e.g. Broadcast), so wait up to ~30s for
+// `_satellite.track`: alloy's first event (the signal trackAnalyticsEvent uses) or a poll.
+const LAUNCH_POLL_MS = 500;
+const LAUNCH_MAX_POLLS = 60;
+let launchWarningLogged = false;
+
+const hasLaunch = () => typeof window._satellite?.track === 'function';
+
+function whenLaunchReady(iframe, onReady, onMissing) {
+  if (hasLaunch()) {
+    onReady();
+    return;
+  }
+
+  let polls = 0;
+  let poll;
+  const stop = () => {
+    clearInterval(poll);
+    window.removeEventListener('alloy_sendEvent', check);
+  };
+  function check() {
+    if (!iframe.isConnected) {
+      stop();
+    } else if (hasLaunch()) {
+      stop();
+      onReady();
+    }
+  }
+  window.addEventListener('alloy_sendEvent', check);
+  poll = setInterval(() => {
+    polls += 1;
+    check();
+    if (polls >= LAUNCH_MAX_POLLS && iframe.isConnected && !hasLaunch()) {
+      stop();
+      onMissing();
+    }
+  }, LAUNCH_POLL_MS);
+}
+
 export function registerYouTubeTracking(iframe, scope) {
   if (!iframe?.isConnected || registeredIframes.has(iframe)) return;
   registeredIframes.add(iframe);
+
+  const track = () => {
+    try {
+      window._satellite.track('trackYoutube');
+      activateLaunchYouTube();
+    } catch (err) {
+      logError(scope, 'failed to register YouTube tracking', err);
+    }
+  };
+
+  const warnMissing = () => {
+    if (launchWarningLogged) return;
+    launchWarningLogged = true;
+    logWarning(scope, 'YouTube tracking unavailable: Launch is not ready');
+  };
 
   const trackWhenReady = () => {
     if (document.readyState !== 'complete') return;
     document.removeEventListener('readystatechange', trackWhenReady);
     if (!iframe.isConnected) return;
-
-    try {
-      const satellite = window._satellite;
-      if (typeof satellite?.track !== 'function') {
-        logWarning(scope, 'YouTube tracking unavailable: Launch is not ready');
-        return;
-      }
-      satellite.track('trackYoutube');
-      activateLaunchYouTube();
-    } catch (err) {
-      logError(scope, 'failed to register YouTube tracking', err);
-    }
+    whenLaunchReady(iframe, track, warnMissing);
   };
 
   if (document.readyState === 'complete') trackWhenReady();
