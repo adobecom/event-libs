@@ -526,6 +526,34 @@ describe('poller registry: event window', () => {
     unregisterStreamIds(['end-ra']);
   });
 
+  it('publishes the end on time while a poll request is still pending', async () => {
+    setWindow(null, NOW + 45_000);
+    let resolvePending;
+    window.fetch = async (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      const reply = { ok: true, status: 200, json: async () => ({ active: ['end-pending'], inactive: [] }) };
+      if (calls.length === 1) return reply;
+      return new Promise((resolve) => { resolvePending = () => resolve(reply); });
+    };
+    const seen = [];
+    const unsubscribe = subscribe(({ active }) => seen.push(active), ['end-pending']);
+    registerStreamIds(['end-pending']);
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(2);
+
+    await clock.tickAsync(15_000);
+    expect(seen).to.deep.equal([['end-pending'], []]);
+
+    resolvePending();
+    await clock.tickAsync(60_000);
+    expect(seen).to.deep.equal([['end-pending'], []]);
+    expect(calls.length).to.equal(2);
+    expect(clock.countTimers()).to.equal(0);
+
+    unsubscribe();
+    unregisterStreamIds(['end-pending']);
+  });
+
   it('does not replay a live result to a subscriber when the end passed before its timer fired', async () => {
     setWindow(null, NOW + HOUR);
     window.fetch = async (url) => {

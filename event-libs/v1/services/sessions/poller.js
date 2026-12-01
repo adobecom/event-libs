@@ -194,7 +194,7 @@ function schedule(g, delayMs) {
   g.timerId = setTimeout(() => {
     g.timerId = null;
     runScheduledTick(g);
-  }, Math.min(delayMs, msUntilEventEnd()));
+  }, Math.min(delayMs, msUntilEventEnd(), MAX_TIMER_MS));
 }
 
 async function tick(g) {
@@ -205,6 +205,8 @@ async function tick(g) {
   const ids = [...g.refCounts.keys()];
   if (!ids.length || !insideEventWindow(g)) return;
   g.inFlight = true;
+  // Keeps the cutoff on time while the request is pending; completion reschedules as usual.
+  if (g.running && msUntilEventEnd() !== Infinity) schedule(g, Infinity);
   let delay = g.intervalMs;
   let result = null;
   try {
@@ -243,9 +245,10 @@ async function tick(g) {
 }
 
 // Hidden tabs skip scheduled polls; onVisibilityChange polls again when the tab is shown.
-// A timer that fires during a request is dropped: the request schedules the next poll itself.
+// A timer that fires during a request is dropped (after the end check): the request schedules
+// the next poll itself.
 function runScheduledTick(g) {
-  if (!g.running || g.inFlight || !insideEventWindow(g) || document.hidden) return;
+  if (!g.running || !insideEventWindow(g) || g.inFlight || document.hidden) return;
   const wait = backoffRemaining();
   if (wait > 0) schedule(g, wait);
   else tick(g);

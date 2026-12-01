@@ -11,6 +11,8 @@ errors, skipping scheduled polls in hidden tabs, and polling again as soon as th
 tab is shown. Polls only run inside the Tier 1 `eventStartDateTime`–`eventEndDateTime`
 window (by `getNowMs()`, so `?serverTime=` applies): before the start the first
 poll waits for it, and from the end on every registrant stops with no requests.
+At the end the poller also publishes every tracked stream as inactive, so a stream
+that was live at the cutoff doesn't stay "live" on an open page.
 Without those bounds it polls as before.
 See [configurators](configurators.md) for authoring the Global metadata.
 
