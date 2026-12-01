@@ -120,3 +120,77 @@
     padding: 40px 40px 44px;
   }
 }
+
+/*
+ * `plain` option (Summit FAQ (plain), e.g. /na/faq/online): no panel or title; grey category
+ * rows (#f1f1f1, 16px radius, 20px bold labels, + icon that turns into x when open), the open row
+ * keeps the grey; centred, at most 1044px wide. Values from the source online FAQ.
+ */
+.summit-faq.plain {
+  max-width: 1044px;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+}
+
+.summit-faq.plain .summit-faq-rows {
+  gap: 16px;
+}
+
+.summit-faq.plain .summit-faq-details,
+.summit-faq.plain .summit-faq-body {
+  background: #f1f1f1;
+}
+
+.summit-faq.plain .summit-faq-details {
+  border-radius: 16px;
+}
+
+.summit-faq.plain .summit-faq-trigger {
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.summit-faq.plain .summit-faq-category {
+  font-size: 20px;
+}
+
+.summit-faq.plain .summit-faq-icon {
+  width: 16px;
+  height: 16px;
+  mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M7.25 1h1.5v6.25H15v1.5H8.75V15h-1.5V8.75H1v-1.5h6.25z"/></svg>');
+}
+
+.summit-faq.plain .summit-faq-details[open] .summit-faq-icon {
+  transform: rotate(45deg);
+}
+
+.summit-faq.plain .summit-faq-body {
+  gap: 40px;
+  padding: 0 24px 32px;
+  border-radius: 0 0 16px 16px;
+}
+
+.summit-faq.plain .summit-faq-question {
+  margin-bottom: 4px;
+  color: #000;
+}
+
+.summit-faq.plain .summit-faq-answer {
+  color: #000;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .summit-faq.plain {
+    padding: 0;
+  }
+
+  .summit-faq.plain .summit-faq-trigger {
+    padding: 32px;
+  }
+
+  .summit-faq.plain .summit-faq-body {
+    padding: 0 32px 32px;
+  }
+}
