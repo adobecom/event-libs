@@ -19,8 +19,13 @@ const listeners = new Set();
 let lastResult = null;
 let lastQueriedIds = [];
 // Shared by every group: they all call the same Mobile Rider endpoint from the same browser.
-const failures = { streak: 0, status: null, backoffUntil: 0 };
+// retryAfterUntil keeps an explicit Retry-After wait even if another request succeeds meanwhile.
+const failures = {
+  streak: 0, status: null, backoffUntil: 0, retryAfterUntil: 0,
+};
 let outsideWindowLogged = false;
+// Streams already published as inactive at the event end.
+const endedIds = new Set();
 
 function group(intervalMs) {
   let g = groups.get(intervalMs);
@@ -66,7 +71,8 @@ function recordSuccess(g) {
   }
   failures.streak = 0;
   failures.status = null;
-  failures.backoffUntil = 0;
+  if (failures.retryAfterUntil <= Date.now()) failures.retryAfterUntil = 0;
+  failures.backoffUntil = failures.retryAfterUntil;
 }
 
 function recordFailure(g, error) {
@@ -77,6 +83,12 @@ function recordFailure(g, error) {
     ? backoffDelay(g.intervalMs, failures.streak, error?.retryAfterMs)
     : g.intervalMs;
   failures.backoffUntil = backOff ? Date.now() + delay : 0;
+  if (backOff && error?.retryAfterMs) {
+    failures.retryAfterUntil = Math.max(
+      failures.retryAfterUntil,
+      Date.now() + Math.min(error.retryAfterMs, MAX_RETRY_AFTER_MS),
+    );
+  }
   if (failures.streak === 1) {
     logError('poller', 'polling failed', {
       status: failures.status, streak: failures.streak, intervalMs: delay, error: error?.message,
@@ -119,13 +131,38 @@ function stopAllGroups() {
   document.removeEventListener('visibilitychange', onVisibilityChange);
 }
 
+// At the event end no more poll results arrive, so the last one would keep a stream that was
+// live at the cutoff "live" on an open page (and replay it to later subscribers). Publish every
+// tracked stream as inactive instead, including ids registered after the end. Deferred so a
+// registrant that reacts by unregistering doesn't re-enter registerStreamIds.
+function publishEventEnded() {
+  const tracked = new Set(lastQueriedIds);
+  groups.forEach((g) => g.refCounts.forEach((_, id) => tracked.add(id)));
+  const newlyEnded = [...tracked].filter((id) => !endedIds.has(id));
+  if (!newlyEnded.length) return;
+  newlyEnded.forEach((id) => endedIds.add(id));
+  const ids = [...endedIds];
+  const result = { active: [], inactive: ids };
+  lastResult = result;
+  lastQueriedIds = ids;
+  queueMicrotask(() => {
+    try {
+      listeners.forEach((entry) => entry.notify(result, ids));
+    } catch (error) {
+      logError('poller', 'poll listener failed', error);
+    }
+  });
+}
+
 // Gate for every poll: before the event starts, wait for the start; after it ends, stop
 // every group so no Mobile Rider requests go out.
 function insideEventWindow(g) {
   const wait = msUntilEventWindow();
   if (!wait) return true;
-  if (wait === Infinity) stopAllGroups();
-  else if (g.running) schedule(g, Math.min(wait, MAX_TIMER_MS));
+  if (wait === Infinity) {
+    stopAllGroups();
+    publishEventEnded();
+  } else if (g.running) schedule(g, Math.min(wait, MAX_TIMER_MS));
   if (!outsideWindowLogged) {
     outsideWindowLogged = true;
     logDebug('poller', 'polling skipped outside the event window', {
@@ -154,11 +191,22 @@ async function tick(g) {
   let delay = g.intervalMs;
   let result = null;
   try {
-    const { active, inactive } = await fetchLiveStatus(ids, getEventApiConfig()?.mrEnv ?? deriveMrEnv());
-    result = { active: [...active], inactive: [...inactive] };
-    recordSuccess(g);
+    const status = await fetchLiveStatus(ids, getEventApiConfig()?.mrEnv ?? deriveMrEnv(), {
+      shouldContinue: () => msUntilEventWindow() !== Infinity,
+    });
+    if (status) {
+      result = { active: [...status.active], inactive: [...status.inactive] };
+      recordSuccess(g);
+    }
   } catch (error) {
     delay = recordFailure(g, error);
+  }
+  g.inFlight = false;
+  // A request that finishes after the event ended doesn't count: the end already published
+  // every stream as inactive, and nothing should poll again.
+  if (!insideEventWindow(g)) {
+    g.refetchNeeded = false;
+    return;
   }
   if (result) {
     lastResult = result;
@@ -169,7 +217,6 @@ async function tick(g) {
       logError('poller', 'poll listener failed', error);
     }
   }
-  g.inFlight = false;
   const refetch = g.refetchNeeded && backoffRemaining() <= 0;
   g.refetchNeeded = false;
   if (refetch) tick(g);
@@ -177,8 +224,9 @@ async function tick(g) {
 }
 
 // Hidden tabs skip scheduled polls; onVisibilityChange polls again when the tab is shown.
+// A timer that fires during a request is dropped: the request schedules the next poll itself.
 function runScheduledTick(g) {
-  if (!g.running || !insideEventWindow(g) || document.hidden) return;
+  if (!g.running || g.inFlight || !insideEventWindow(g) || document.hidden) return;
   const wait = backoffRemaining();
   if (wait > 0) schedule(g, wait);
   else tick(g);

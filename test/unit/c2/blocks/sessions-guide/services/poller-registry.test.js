@@ -274,6 +274,44 @@ describe('poller registry: adaptive polling', () => {
 
     unregisterStreamIds(['vis']);
   });
+
+  it('keeps a Retry-After wait when another poll group succeeds meanwhile', async () => {
+    replies = [fail(429, { 'Retry-After': '600' }), ok()];
+    registerStreamIds(['ra-a']);
+    registerStreamIds(['ra-b'], { intervalMs: 10_000 });
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(2);
+
+    registerStreamIds(['ra-a-new']);
+    await clock.tickAsync(599_999);
+    expect(calls.length).to.equal(2);
+    await clock.tickAsync(1);
+    expect(calls.length).to.be.greaterThan(2);
+
+    unregisterStreamIds(['ra-a', 'ra-a-new']);
+    unregisterStreamIds(['ra-b'], { intervalMs: 10_000 });
+  });
+
+  it('does not run a poll that was deferred behind a slow request once the tab is hidden', async () => {
+    replies = [new Promise((resolve) => { setTimeout(() => resolve(ok()), 31_000); })];
+    registerStreamIds(['slow']);
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(1);
+
+    hidden = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.tickAsync(1_000);
+    expect(calls.length).to.equal(1);
+    await clock.tickAsync(120_000);
+    expect(calls.length).to.equal(1);
+
+    hidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(2);
+
+    unregisterStreamIds(['slow']);
+  });
 });
 
 describe('poller registry: event window', () => {
@@ -402,6 +440,54 @@ describe('poller registry: event window', () => {
     expect(calls.length).to.equal(2);
 
     unregisterStreamIds(['cross', 'cross-new']);
+  });
+
+  it('publishes every tracked stream as inactive when the event ends, also to later subscribers', async () => {
+    setWindow(null, NOW + 45_000);
+    window.fetch = async (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      return { ok: true, status: 200, json: async () => ({ active: ['end-live'], inactive: [] }) };
+    };
+    const seen = [];
+    const unsubscribe = subscribe(({ active }) => seen.push(active), ['end-live']);
+    registerStreamIds(['end-live']);
+    await clock.tickAsync(0);
+    expect(seen).to.deep.equal([['end-live']]);
+
+    await clock.tickAsync(60_000);
+    expect(calls.length).to.equal(2);
+    expect(seen.at(-1)).to.deep.equal([]);
+
+    const late = [];
+    const unsubscribeLate = subscribe(({ active }) => late.push(active), ['end-live']);
+    await clock.tickAsync(0);
+    expect(late).to.deep.equal([[]]);
+
+    unsubscribe();
+    unsubscribeLate();
+    unregisterStreamIds(['end-live']);
+  });
+
+  it('does not send unknown-id retries after the event ends', async () => {
+    setWindow(null, NOW + 1_000);
+    window.fetch = (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      return new Promise((resolve) => {
+        setTimeout(() => resolve({
+          ok: false,
+          status: 404,
+          headers: new Headers(),
+          json: async () => ({ message: 'ID gone-a not found in JSON data.' }),
+        }), 2_000);
+      });
+    };
+    registerStreamIds(['gone-a', 'gone-b']);
+    await clock.tickAsync(2_000);
+    await clock.tickAsync(60_000);
+    expect(calls.length).to.equal(1);
+    expect(logs.filter((log) => log.severity === 'error')).to.deep.equal([]);
+
+    unregisterStreamIds(['gone-a', 'gone-b']);
   });
 
   it('lets watchPlaybackPhase use the clock right away after the event instead of waiting for a poll', async () => {

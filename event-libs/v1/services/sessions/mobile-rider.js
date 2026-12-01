@@ -42,8 +42,10 @@ export class MediaStatusError extends Error {
 /**
  * Mobile Rider fails the whole request with a 404 naming the first unknown id. That id is
  * reported as inactive and the rest are retried, so one bad id can't hide every live stream.
+ * `shouldContinue` is checked before each retry; when it returns false the lookup stops and
+ * resolves to null (neither a result nor a failure).
  */
-export async function fetchLiveStatus(mrStreamIds, env) {
+export async function fetchLiveStatus(mrStreamIds, env, { shouldContinue } = {}) {
   if (!mrStreamIds?.length) return { active: new Set(), inactive: new Set() };
 
   const now = Date.now();
@@ -56,6 +58,7 @@ export async function fetchLiveStatus(mrStreamIds, env) {
   });
 
   for (let retries = 0; ids.length; retries += 1) {
+    if (retries > 0 && shouldContinue && !shouldContinue()) return null;
     // Requests are sequential: each retry depends on the id the previous 404 named.
     // eslint-disable-next-line no-await-in-loop
     const res = await fetch(`${mrBaseUrl(env)}/api/media-status?ids=${ids.join(',')}`);
