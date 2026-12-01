@@ -355,3 +355,37 @@
   color: inherit;
   text-decoration: underline;
 }
+
+/* Shown when the player script can't load after a retry (MWPW-217276). */
+.mobile-rider .mobile-rider-load-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2a-spacing-md, 16px);
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  padding: var(--s2a-spacing-lg, 24px);
+  background: var(--s2a-color-gray-1000, #000);
+  color: var(--s2a-color-gray-25, #fff);
+  font-family: var(--body-font-family);
+  text-align: center;
+}
+
+.mobile-rider .mobile-rider-load-fallback-message { margin: 0; }
+
+.mobile-rider .mobile-rider-load-fallback-retry {
+  min-height: 40px;
+  padding: var(--s2a-spacing-xs, 8px) var(--s2a-spacing-lg, 24px);
+  border: 2px solid currentcolor;
+  border-radius: var(--s2a-border-radius-round, 999px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mobile-rider .mobile-rider-load-fallback-retry:focus-visible {
+  outline: 1px solid var(--s2a-color-focus-ring-default, #3b63fb);
+  outline-offset: 2px;
+}
