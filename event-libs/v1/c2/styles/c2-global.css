@@ -117,6 +117,24 @@
 }
 
 /*
+ * Opt-in `summit-grid` section style for Milo C2 `-up` card sections, like the summit.adobe.com
+ * information grids (.information-grid on agenda and summit-online): 56px between card rows
+ * from 768px (Milo's 8px gutter stays between columns), and a `three-up` grid shows 2 columns
+ * from 768px and 3 only from 1024px. Mobile keeps Milo's single column.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.summit-grid[class*="up"] {
+    row-gap: 56px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.summit-grid.three-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*
  * Opt-in `media-portrait` section style (section metadata `style: …, media-portrait`) for Milo C2
  * base-cards: the card photo is cropped to the portrait 309:377 shape of the summit.adobe.com
  * featured speaker cards (Milo default 4:3), on every viewport. No effect elsewhere.
