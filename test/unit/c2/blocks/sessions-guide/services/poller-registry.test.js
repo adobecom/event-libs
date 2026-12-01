@@ -1,6 +1,9 @@
 import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
 import { registerStreamIds, unregisterStreamIds, subscribe } from '../../../../../../event-libs/v1/services/sessions/poller.js';
+import { initSessionState, getEventApiConfig, sessionsStatus } from '../../../../../../event-libs/v1/utils/session-store.js';
+import { setMetadata } from '../../../../../../event-libs/v1/utils/utils.js';
+import { watchPlaybackPhase, PLAYBACK_PHASE } from '../../../../../../event-libs/v1/c2/utils/video-session.js';
 
 function stubFetch(responses) {
   const calls = [];
@@ -270,5 +273,153 @@ describe('poller registry: adaptive polling', () => {
     expect(calls.length).to.equal(3);
 
     unregisterStreamIds(['vis']);
+  });
+});
+
+describe('poller registry: event window', () => {
+  const HOUR = 3_600_000;
+  const NOW = Date.parse('2026-11-10T16:00:00Z');
+  let realFetch;
+  let realLana;
+  let clock;
+  let logs;
+  let calls;
+
+  before(async () => {
+    // The window comes from session-store's Tier 1 config; initialize it without bounds.
+    realFetch = window.fetch;
+    window.fetch = async () => new Response(JSON.stringify({ sessions: [], sessionTimes: [], speakers: [] }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event' }));
+    initSessionState();
+    if (sessionsStatus.value !== 'ready') {
+      await new Promise((resolve) => {
+        const unsubscribe = sessionsStatus.subscribe((status) => {
+          if (status !== 'ready') return;
+          unsubscribe();
+          resolve();
+        });
+      });
+    }
+    window.fetch = realFetch;
+  });
+
+  after(() => {
+    document.head.querySelector('meta[name="tier-1-event-config"]')?.remove();
+  });
+
+  function setWindow(eventStartMs, eventEndMs) {
+    Object.assign(getEventApiConfig(), { eventStartMs, eventEndMs });
+  }
+
+  beforeEach(() => {
+    realFetch = window.fetch;
+    realLana = window.lana;
+    logs = [];
+    window.lana = { log: (message, { severity }) => logs.push({ message, severity }) };
+    calls = [];
+    window.fetch = async (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      return { ok: true, status: 200, json: async () => ({ active: [], inactive: [] }) };
+    };
+    sinon.stub(document, 'hidden').get(() => false);
+    clock = sinon.useFakeTimers({ now: NOW, toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  });
+
+  afterEach(() => {
+    clock.restore();
+    sinon.restore();
+    setWindow(null, null);
+    window.fetch = realFetch;
+    window.lana = realLana;
+  });
+
+  it('does not poll before the event starts, then polls right away at the start', async () => {
+    setWindow(NOW + HOUR, NOW + 10 * HOUR);
+    registerStreamIds(['pre']);
+    await clock.tickAsync(0);
+    registerStreamIds(['pre-new']);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.tickAsync(HOUR - 1);
+    expect(calls.length).to.equal(0);
+
+    await clock.tickAsync(1);
+    expect(calls.length).to.equal(1);
+    expect(calls[0].sort()).to.deep.equal(['pre', 'pre-new']);
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(2);
+
+    const debugs = logs.filter((log) => log.severity === 'debug');
+    expect(debugs.length).to.equal(1);
+    expect(debugs[0].message).to.include('outside the event window').and.to.include('event not started');
+
+    unregisterStreamIds(['pre', 'pre-new']);
+  });
+
+  it('waits for a start further away than the longest timer delay', async () => {
+    setWindow(String(NOW + 30 * 24 * HOUR), null);
+    registerStreamIds(['far']);
+    await clock.tickAsync(30 * 24 * HOUR - 1);
+    expect(calls.length).to.equal(0);
+    await clock.tickAsync(1);
+    expect(calls.length).to.equal(1);
+
+    unregisterStreamIds(['far']);
+  });
+
+  it('never polls after the event ends, even when ids register later', async () => {
+    setWindow(NOW - 10 * HOUR, new Date(NOW - 1000).toISOString());
+    registerStreamIds(['post']);
+    await clock.tickAsync(0);
+    registerStreamIds(['post-new']);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.tickAsync(10 * 60_000);
+
+    expect(calls.length).to.equal(0);
+    expect(clock.countTimers()).to.equal(0);
+
+    unregisterStreamIds(['post', 'post-new']);
+  });
+
+  it('stops polling when an open page crosses the event end', async () => {
+    setWindow(null, NOW + 45_000);
+    registerStreamIds(['cross']);
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(1);
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(2);
+
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(2);
+    expect(clock.countTimers()).to.equal(0);
+
+    registerStreamIds(['cross-new']);
+    await clock.tickAsync(60_000);
+    expect(calls.length).to.equal(2);
+
+    unregisterStreamIds(['cross', 'cross-new']);
+  });
+
+  it('lets watchPlaybackPhase use the clock right away after the event instead of waiting for a poll', async () => {
+    setWindow(NOW - 10 * HOUR, NOW - 1000);
+    const phases = [];
+    const stop = watchPlaybackPhase({
+      mrStreamId: 'post-phase',
+      startTimeUtc: new Date(NOW - 5 * HOUR).toISOString(),
+      endTimeUtc: new Date(NOW - 4 * HOUR).toISOString(),
+    }, (phase) => phases.push(phase));
+
+    expect(phases).to.deep.equal([PLAYBACK_PHASE.ON_DEMAND]);
+    expect(calls.length).to.equal(0);
+    stop();
+  });
+
+  it('polls as before when no event window is configured', async () => {
+    registerStreamIds(['open']);
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(1);
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(2);
+
+    unregisterStreamIds(['open']);
   });
 });

@@ -1,6 +1,7 @@
 import { fetchLiveStatus } from './mobile-rider.js';
 import { getEventApiConfig, deriveMrEnv } from '../../utils/session-store.js';
-import { logError, logInfo } from '../../utils/lana-log.js';
+import { getNowMs } from '../../utils/session-state.js';
+import { logDebug, logError, logInfo } from '../../utils/lana-log.js';
 
 const DEFAULT_POLL_INTERVAL_MS = 30_000;
 export const MAX_BACKOFF_MS = 5 * 60_000;
@@ -8,6 +9,8 @@ export const MAX_BACKOFF_MS = 5 * 60_000;
 export const MAX_RETRY_AFTER_MS = 15 * 60_000;
 // Backoff delays are shortened by up to 20% so tabs that failed together don't retry together.
 const BACKOFF_JITTER = 0.2;
+// setTimeout fires immediately for delays above 2^31 - 1 ms (~24.8 days).
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 const groups = new Map();
 const listeners = new Set();
@@ -17,6 +20,7 @@ let lastResult = null;
 let lastQueriedIds = [];
 // Shared by every group: they all call the same Mobile Rider endpoint from the same browser.
 const failures = { streak: 0, status: null, backoffUntil: 0 };
+let outsideWindowLogged = false;
 
 function group(intervalMs) {
   let g = groups.get(intervalMs);
@@ -81,6 +85,56 @@ function recordFailure(g, error) {
   return delay;
 }
 
+// Tier 1 eventStartDateTime/eventEndDateTime: epoch ms (number or string) or an ISO date.
+function parseBound(value) {
+  if (value == null || value === '') return null;
+  const ms = Number.isFinite(Number(value)) ? Number(value) : Date.parse(value);
+  return Number.isFinite(ms) && ms > 0 ? ms : null;
+}
+
+// 0 inside the event window (or when no bound is configured), the wait until the start
+// before it, and Infinity once it has ended. getNowMs() honors ?serverTime=.
+function msUntilEventWindow() {
+  const config = getEventApiConfig();
+  const startMs = parseBound(config?.eventStartMs);
+  const endMs = parseBound(config?.eventEndMs);
+  const nowMs = getNowMs();
+  if (endMs !== null && nowMs >= endMs) return Infinity;
+  if (startMs !== null && nowMs < startMs) return startMs - nowMs;
+  return 0;
+}
+
+// True before the event starts or after it ends, when no poll results will arrive.
+export function isOutsideEventWindow() {
+  return msUntilEventWindow() > 0;
+}
+
+function stopAllGroups() {
+  groups.forEach((g) => {
+    clearTimeout(g.timerId);
+    g.timerId = null;
+    g.running = false;
+    g.refetchNeeded = false;
+  });
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+}
+
+// Gate for every poll: before the event starts, wait for the start; after it ends, stop
+// every group so no Mobile Rider requests go out.
+function insideEventWindow(g) {
+  const wait = msUntilEventWindow();
+  if (!wait) return true;
+  if (wait === Infinity) stopAllGroups();
+  else if (g.running) schedule(g, Math.min(wait, MAX_TIMER_MS));
+  if (!outsideWindowLogged) {
+    outsideWindowLogged = true;
+    logDebug('poller', 'polling skipped outside the event window', {
+      reason: wait === Infinity ? 'event ended' : 'event not started',
+    });
+  }
+  return false;
+}
+
 function schedule(g, delayMs) {
   clearTimeout(g.timerId);
   g.timerId = setTimeout(() => {
@@ -95,7 +149,7 @@ async function tick(g) {
     return;
   }
   const ids = [...g.refCounts.keys()];
-  if (!ids.length) return;
+  if (!ids.length || !insideEventWindow(g)) return;
   g.inFlight = true;
   let delay = g.intervalMs;
   let result = null;
@@ -124,7 +178,7 @@ async function tick(g) {
 
 // Hidden tabs skip scheduled polls; onVisibilityChange polls again when the tab is shown.
 function runScheduledTick(g) {
-  if (!g.running || document.hidden) return;
+  if (!g.running || !insideEventWindow(g) || document.hidden) return;
   const wait = backoffRemaining();
   if (wait > 0) schedule(g, wait);
   else tick(g);
@@ -159,12 +213,13 @@ function ensurePolling(g) {
   if (g.running) return;
   document.addEventListener('visibilitychange', onVisibilityChange);
   g.running = true;
+  if (!insideEventWindow(g)) return;
   schedule(g, g.intervalMs);
   requestImmediateTick(g);
 }
 
 function stopPollingIfIdle(g, intervalMs) {
-  if (g.refCounts.size || !g.running) return;
+  if (g.refCounts.size) return;
   clearTimeout(g.timerId);
   g.timerId = null;
   g.running = false;
