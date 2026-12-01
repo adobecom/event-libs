@@ -148,6 +148,11 @@
 
   flex: 0 0 calc((100% - 8px * var(--carousel-gaps)) / var(--carousel-per-view, 1.5));
   min-width: 0;
+
+  /* base-card sets height: 100%, which in the flex track resolves to its own content height;
+     auto lets every card stretch to the tallest card (e.g. a two-line title), so hover
+     backgrounds and outlines line up. */
+  height: auto;
 }
 
 /* Base-card tracks: the arrow row stays inside the viewport (its inline padding is included in

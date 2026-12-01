@@ -21,7 +21,9 @@ style. `locateTrack`, the arrow scroll step and the resize observer use the `CAR
 sizes them with a peek of the next card (`--carousel-per-view`: 1.5 below 768px, 2.5 from
 768px, 4.5 from 1024px, 5.5 from 1600px, 6.5 from 1920px; 8px gaps), starts the track after a
 16px / 24px / 12px leading gutter, keeps the arrows at the inline end on mobile and keeps the
-arrow row inside the viewport. event-card carousels are unchanged.
+arrow row inside the viewport. Base-cards get `height: auto` so every card stretches to the
+tallest one in the row (Milo's `height: 100%` would keep each at its own content height).
+event-card carousels are unchanged.
 
 ## Layout notes
 

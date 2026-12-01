@@ -106,6 +106,15 @@
 }
 
 /*
+ * Opt-in `media-portrait` section style (section metadata `style: …, media-portrait`) for Milo C2
+ * base-cards: the card photo is cropped to the portrait 309:377 shape of the summit.adobe.com
+ * featured speaker cards (Milo default 4:3), on every viewport. No effect elsewhere.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.media-portrait .base-card .media picture:not(.icon) img {
+  aspect-ratio: 309 / 377;
+}
+
+/*
  * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
  * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
  * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
