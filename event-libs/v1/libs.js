@@ -46,6 +46,7 @@ const EVENT_BLOCKS_C2 = [
   'summit-count-up',
   'summit-quote-mosaic',
   'summit-price-table',
+  'summit-faq',
 ];
 
 // Only the utilities scripts.js actually needs directly
