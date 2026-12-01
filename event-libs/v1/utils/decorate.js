@@ -29,10 +29,10 @@ import {
 } from './utils.js';
 import { massageMetadata } from './date-time-helper.js';
 import { logWarning, logError } from './lana-log.js';
-import { retryOnce, createLoadFallback } from './mobile-rider-loader.js';
 import { hydrateBlocks } from '../hydrate/hydrate.js';
 import { initSessionState } from './session-store.js';
 import { initTierOneEventConfig } from './tier-1-event-config.js';
+import { retryOnce, createLoadFallback } from './mobile-rider-loader.js';
 import { seedYouTubeForLaunch } from '../c2/utils/youtube-launch-seed.js';
 
 // Must run at load: Launch scans for a YouTube iframe once, ~3s into the page.
