@@ -1,4 +1,4 @@
-import { getMetadata, getEventConfig, LIBS } from '../../utils/utils.js';
+import { getMetadata, getEventConfig, LIBS, getCurrentTabId } from '../../utils/utils.js';
 import { applyAreaTheme } from '../../utils/decorate.js';
 import { logError, logWarning } from '../../utils/lana-log.js';
 
@@ -158,11 +158,8 @@ async function initPlugins(schedule) {
     return import(pluginUrl.href);
   }));
 
-  let tabId = sessionStorage.getItem('chrono-box-tab-id');
-  if (!tabId) {
-    tabId = crypto.randomUUID();
-    sessionStorage.setItem('chrono-box-tab-id', tabId);
-  }
+  // Before plugin init: the plugin stores stamp this same ID on their messages.
+  const tabId = getCurrentTabId();
 
   const pluginsModules = new Map();
   await Promise.all(plugins.map(async (plugin, index) => {
