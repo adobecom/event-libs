@@ -139,6 +139,17 @@ function stopAllGroups() {
   document.removeEventListener('visibilitychange', onVisibilityChange);
 }
 
+// A throwing listener is logged and skipped so the others still get the update.
+function notifyListeners(targets, result, ids) {
+  targets.forEach((entry) => {
+    try {
+      entry.notify(result, ids);
+    } catch (error) {
+      logError('poller', 'poll listener failed', error);
+    }
+  });
+}
+
 // At the event end no more poll results arrive, so the last one would keep a stream that was
 // live at the cutoff "live" on an open page (and replay it to later subscribers). Publish every
 // tracked stream as inactive instead, including ids registered after the end. Deferred so a
@@ -155,13 +166,7 @@ function publishEventEnded() {
   lastResult = result;
   lastQueriedIds = ids;
   const targets = [...listeners];
-  queueMicrotask(() => {
-    try {
-      targets.forEach((entry) => { if (listeners.has(entry)) entry.notify(result, ids); });
-    } catch (error) {
-      logError('poller', 'poll listener failed', error);
-    }
-  });
+  queueMicrotask(() => notifyListeners(targets.filter((entry) => listeners.has(entry)), result, ids));
 }
 
 // Once the event has ended: stop every group and publish the inactive status.
@@ -197,6 +202,10 @@ function schedule(g, delayMs) {
   }, Math.min(delayMs, msUntilEventEnd(), MAX_TIMER_MS));
 }
 
+function armEventEndTimer(g) {
+  if (g.running && msUntilEventEnd() !== Infinity) schedule(g, Infinity);
+}
+
 async function tick(g) {
   if (g.inFlight) {
     g.refetchNeeded = true;
@@ -206,12 +215,13 @@ async function tick(g) {
   if (!ids.length || !insideEventWindow(g)) return;
   g.inFlight = true;
   // Keeps the cutoff on time while the request is pending; completion reschedules as usual.
-  if (g.running && msUntilEventEnd() !== Infinity) schedule(g, Infinity);
+  armEventEndTimer(g);
   let delay = g.intervalMs;
   let result = null;
   try {
     const status = await fetchLiveStatus(ids, getEventApiConfig()?.mrEnv ?? deriveMrEnv(), {
-      shouldContinue: () => msUntilEventWindow() !== Infinity,
+      // Unknown-id retries stop at the event end or while another request's backoff is active.
+      shouldContinue: () => msUntilEventWindow() !== Infinity && backoffRemaining() <= 0,
     });
     if (status) {
       result = { active: [...status.active], inactive: [...status.inactive] };
@@ -230,11 +240,7 @@ async function tick(g) {
   if (result) {
     lastResult = result;
     lastQueriedIds = ids;
-    try {
-      listeners.forEach((entry) => entry.notify(result, ids));
-    } catch (error) {
-      logError('poller', 'poll listener failed', error);
-    }
+    notifyListeners(listeners, result, ids);
   }
   // Cleared after notifying, so ids a listener registers join the pending refetch.
   g.inFlight = false;
@@ -246,9 +252,13 @@ async function tick(g) {
 
 // Hidden tabs skip scheduled polls; onVisibilityChange polls again when the tab is shown.
 // A timer that fires during a request is dropped (after the end check): the request schedules
-// the next poll itself.
+// the next poll itself. Either way the event-end timer stays armed.
 function runScheduledTick(g) {
-  if (!g.running || !insideEventWindow(g) || g.inFlight || document.hidden) return;
+  if (!g.running || !insideEventWindow(g)) return;
+  if (g.inFlight || document.hidden) {
+    armEventEndTimer(g);
+    return;
+  }
   const wait = backoffRemaining();
   if (wait > 0) schedule(g, wait);
   else tick(g);
@@ -275,7 +285,8 @@ function onVisibilityChange() {
     if (!g.running) return;
     const wait = backoffRemaining();
     if (wait <= 0) requestImmediateTick(g);
-    else if (!g.timerId) schedule(g, wait);
+    // Replaces a hidden tab's event-end timer; a pending request reschedules on its own.
+    else if (!g.inFlight) schedule(g, wait);
   });
 }
 

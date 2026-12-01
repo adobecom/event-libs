@@ -294,6 +294,28 @@ describe('poller registry: adaptive polling', () => {
     });
   });
 
+  it('does not retry unknown ids while another group waits for Retry-After', async () => {
+    const notFound = new Promise((resolve) => {
+      setTimeout(() => resolve({
+        ok: false,
+        status: 404,
+        headers: new Headers(),
+        json: async () => ({ message: 'ID nf-a not found in JSON data.' }),
+      }), 1_000);
+    });
+    replies = [fail(429, { 'Retry-After': '600' }), notFound];
+    registerStreamIds(['ra-x']);
+    registerStreamIds(['nf-a', 'nf-b'], { intervalMs: 10_000 });
+    await clock.tickAsync(1_000);
+    await clock.tickAsync(598_999);
+    expect(calls.length).to.equal(2);
+    await clock.tickAsync(1);
+    expect(calls.length).to.be.greaterThan(2);
+
+    unregisterStreamIds(['ra-x']);
+    unregisterStreamIds(['nf-a', 'nf-b'], { intervalMs: 10_000 });
+  });
+
   it('adds ids registered from a result listener to the pending follow-up poll', async () => {
     replies = [new Promise((resolve) => { setTimeout(() => resolve(ok()), 1_000); })];
     let registered = false;
@@ -345,6 +367,7 @@ describe('poller registry: event window', () => {
   let clock;
   let logs;
   let calls;
+  let hidden;
 
   before(async () => {
     // The window comes from session-store's Tier 1 config; initialize it without bounds.
@@ -382,7 +405,8 @@ describe('poller registry: event window', () => {
       calls.push(new URL(url).searchParams.get('ids').split(','));
       return { ok: true, status: 200, json: async () => ({ active: [], inactive: [] }) };
     };
-    sinon.stub(document, 'hidden').get(() => false);
+    hidden = false;
+    sinon.stub(document, 'hidden').get(() => hidden);
     clock = sinon.useFakeTimers({ now: NOW, toFake: ['setTimeout', 'clearTimeout', 'Date'] });
   });
 
@@ -552,6 +576,32 @@ describe('poller registry: event window', () => {
 
     unsubscribe();
     unregisterStreamIds(['end-pending']);
+  });
+
+  it('publishes the end on time in a hidden tab, and to every listener even if one throws', async () => {
+    setWindow(null, NOW + 45_000);
+    window.fetch = async (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      return { ok: true, status: 200, json: async () => ({ active: ['end-hidden'], inactive: [] }) };
+    };
+    const unsubscribeThrowing = subscribe(({ active }) => {
+      if (!active.length) throw new Error('listener failed');
+    }, ['end-hidden']);
+    const seen = [];
+    const unsubscribe = subscribe(({ active }) => seen.push(active), ['end-hidden']);
+    registerStreamIds(['end-hidden']);
+    await clock.tickAsync(10_000);
+    hidden = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    await clock.tickAsync(35_000);
+    expect(calls.length).to.equal(1);
+    expect(seen).to.deep.equal([['end-hidden'], []]);
+    expect(logs.some((log) => log.message.includes('poll listener failed'))).to.equal(true);
+
+    unsubscribeThrowing();
+    unsubscribe();
+    unregisterStreamIds(['end-hidden']);
   });
 
   it('does not replay a live result to a subscriber when the end passed before its timer fired', async () => {
