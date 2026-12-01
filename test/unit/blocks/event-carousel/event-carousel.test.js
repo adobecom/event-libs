@@ -58,6 +58,40 @@ describe('event-carousel', () => {
     expect(scrollArgs.left).to.be.greaterThan(0);
   });
 
+  describe('Milo base-card cards', () => {
+    beforeEach(async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/base-cards.html' });
+    });
+
+    it('wraps the following base-cards in the track, keeping their content', async () => {
+      const el = document.querySelector('.event-carousel');
+      await init(el);
+
+      const track = document.querySelector('.carousel-track');
+      expect(track).to.exist;
+      expect(track.previousElementSibling).to.equal(el);
+      expect(track.querySelectorAll(':scope > .base-card')).to.have.lengthOf(3);
+      expect(track.querySelectorAll('a[href*="/fragments/speakers/"]')).to.have.lengthOf(2);
+      expect(el.querySelector('.carousel-arrows')).to.exist;
+    });
+
+    it('scrolls by one base-card width plus the gap', async () => {
+      const el = document.querySelector('.event-carousel');
+      await init(el);
+
+      const track = document.querySelector('.carousel-track');
+      const card = track.querySelector('.base-card');
+      card.style.width = '200px';
+      let scrollArgs;
+      track.scrollBy = (args) => { scrollArgs = args; };
+
+      const nextBtn = el.querySelector('.carousel-arrow-next');
+      nextBtn.disabled = false;
+      nextBtn.click();
+      expect(scrollArgs.left).to.equal(card.getBoundingClientRect().width + 8);
+    });
+  });
+
   it('removes the block when no adjacent cards are found', async () => {
     document.body.innerHTML = '<div class="event-carousel"><div><div></div></div></div>';
     const el = document.querySelector('.event-carousel');

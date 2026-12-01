@@ -12,7 +12,7 @@
   display: none;
 }
 
-.carousel-track > .event-card {
+.carousel-track > :is(.event-card, .base-card) {
   scroll-snap-align: start;
 }
 
@@ -23,7 +23,7 @@
 }
 
 /* Inset, so the track's overflow can't clip it. */
-.carousel-track > .event-card:focus-visible {
+.carousel-track > :is(.event-card, .base-card):focus-visible {
   outline: var(--s2a-border-width-md, 2px) solid var(--s2a-color-focus-ring-default, #3b63fb);
   outline-offset: calc(-1 * var(--s2a-border-width-md, 2px));
 }
@@ -134,5 +134,68 @@
 
   .carousel-track > .event-card {
     scroll-snap-align: center;
+  }
+}
+
+/*
+ * Milo C2 base-cards (e.g. speaker cards) have no width of their own: size them so a part of
+ * the next card peeks in (--carousel-per-view cards per track width, 8px gaps). Values follow
+ * the summit.adobe.com speaker carousel: 1.5 below 768px, 2.5 from 768px, 4.5 from 1024px,
+ * 5.5 from 1600px, 6.5 from 1920px. event-card tracks are unaffected (event-cards size themselves).
+ */
+.carousel-track > .base-card {
+  --carousel-gaps: calc(var(--carousel-per-view, 1.5) - 0.5);
+
+  flex: 0 0 calc((100% - 8px * var(--carousel-gaps)) / var(--carousel-per-view, 1.5));
+  min-width: 0;
+}
+
+/* Base-card tracks: the arrow row stays inside the viewport (its inline padding is included in
+   its 100% width) and keeps its arrows at the inline end on mobile too; the track starts after a
+   small leading gutter (16px / 24px from 768px / 12px from 1024px, as on the source) and runs to
+   the trailing edge of the section. Horizontal only: no vertical spacing is added. */
+.carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
+  box-sizing: border-box;
+}
+
+.carousel-track:has(> .base-card) {
+  margin-inline-start: 16px;
+}
+
+@media (width <= 767px) {
+  .carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
+    justify-content: flex-end;
+  }
+}
+
+@media (width >= 768px) {
+  .carousel-track {
+    --carousel-per-view: 2.5;
+  }
+
+  .carousel-track:has(> .base-card) {
+    margin-inline-start: 24px;
+  }
+}
+
+@media (width >= 1024px) {
+  .carousel-track {
+    --carousel-per-view: 4.5;
+  }
+
+  .carousel-track:has(> .base-card) {
+    margin-inline-start: 12px;
+  }
+}
+
+@media (width >= 1600px) {
+  .carousel-track {
+    --carousel-per-view: 5.5;
+  }
+}
+
+@media (width >= 1920px) {
+  .carousel-track {
+    --carousel-per-view: 6.5;
   }
 }
