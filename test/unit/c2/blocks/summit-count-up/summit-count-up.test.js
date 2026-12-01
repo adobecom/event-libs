@@ -15,10 +15,18 @@ function stubReducedMotion(matches) {
 
 describe('C2 summit-count-up', () => {
   let observers;
+  let frames;
+  // Animation frames are driven by the test (headless Chrome does not run requestAnimationFrame
+  // in background tabs, e.g. when the suite runs several files at once): tick(t) runs the queued
+  // frames at time t (ms since the count started).
+  const tick = (t) => frames.splice(0).forEach((cb) => cb(t));
 
   beforeEach(() => {
     document.head.innerHTML = '';
     document.body.innerHTML = statsBody;
+    frames = [];
+    sinon.stub(window, 'requestAnimationFrame').callsFake((cb) => frames.push(cb));
+    sinon.stub(performance, 'now').returns(0);
     observers = [];
     sinon.stub(window, 'IntersectionObserver').callsFake((callback) => {
       const observer = { callback, observe: sinon.spy(), disconnect: sinon.spy() };
@@ -49,6 +57,9 @@ describe('C2 summit-count-up', () => {
     const done = countUp(h, parseStat('95%'), 30);
     expect(h.textContent).to.equal('0%');
     expect(h.getAttribute('aria-label')).to.equal('95%');
+    tick(15);
+    expect(h.textContent).to.equal('47%');
+    tick(30);
     await done;
     expect(h.textContent).to.equal('95%');
     expect(h.hasAttribute('aria-label')).to.equal(false);
@@ -79,10 +90,15 @@ describe('C2 summit-count-up', () => {
   it('counts again every time a number comes back into view', async () => {
     const h = document.querySelector('h3');
     const stat = parseStat('95%');
-    await countUp(h, stat, 20);
+    const first = countUp(h, stat, 20);
+    tick(20);
+    await first;
     expect(h.textContent).to.equal('95%');
     const again = countUp(h, stat, 20);
     expect(h.textContent).to.equal('0%');
+    tick(10);
+    expect(h.textContent).to.equal('47%');
+    tick(20);
     await again;
     expect(h.textContent).to.equal('95%');
   });
@@ -92,9 +108,11 @@ describe('C2 summit-count-up', () => {
     const stat = parseStat('95%');
     const first = countUp(h, stat, 1000);
     const second = countUp(h, stat, 20);
+    tick(20);
     await Promise.all([first, second]);
     expect(h.textContent).to.equal('95%');
     expect(h.hasAttribute('aria-label')).to.equal(false);
+    expect(frames).to.have.lengthOf(0);
   });
 
   it('leaves the authored numbers alone with reduced motion', () => {
