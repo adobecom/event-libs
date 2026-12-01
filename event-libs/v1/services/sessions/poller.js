@@ -60,7 +60,7 @@ function backoffDelay(intervalMs, streak, retryAfterMs) {
 }
 
 function backoffRemaining() {
-  return failures.backoffUntil - Date.now();
+  return Math.max(failures.backoffUntil, failures.retryAfterUntil) - Date.now();
 }
 
 function recordSuccess(g) {
@@ -71,8 +71,8 @@ function recordSuccess(g) {
   }
   failures.streak = 0;
   failures.status = null;
+  failures.backoffUntil = 0;
   if (failures.retryAfterUntil <= Date.now()) failures.retryAfterUntil = 0;
-  failures.backoffUntil = failures.retryAfterUntil;
 }
 
 function recordFailure(g, error) {
@@ -104,16 +104,24 @@ function parseBound(value) {
   return Number.isFinite(ms) && ms > 0 ? ms : null;
 }
 
+function eventBounds() {
+  const config = getEventApiConfig();
+  return { startMs: parseBound(config?.eventStartMs), endMs: parseBound(config?.eventEndMs) };
+}
+
 // 0 inside the event window (or when no bound is configured), the wait until the start
 // before it, and Infinity once it has ended. getNowMs() honors ?serverTime=.
 function msUntilEventWindow() {
-  const config = getEventApiConfig();
-  const startMs = parseBound(config?.eventStartMs);
-  const endMs = parseBound(config?.eventEndMs);
+  const { startMs, endMs } = eventBounds();
   const nowMs = getNowMs();
   if (endMs !== null && nowMs >= endMs) return Infinity;
   if (startMs !== null && nowMs < startMs) return startMs - nowMs;
   return 0;
+}
+
+function msUntilEventEnd() {
+  const { endMs } = eventBounds();
+  return endMs === null ? Infinity : Math.max(endMs - getNowMs(), 0);
 }
 
 // True before the event starts or after it ends, when no poll results will arrive.
@@ -134,7 +142,8 @@ function stopAllGroups() {
 // At the event end no more poll results arrive, so the last one would keep a stream that was
 // live at the cutoff "live" on an open page (and replay it to later subscribers). Publish every
 // tracked stream as inactive instead, including ids registered after the end. Deferred so a
-// registrant that reacts by unregistering doesn't re-enter registerStreamIds.
+// registrant that reacts by unregistering doesn't re-enter registerStreamIds; delivered to the
+// listeners present now, since later subscribers get it as the replay.
 function publishEventEnded() {
   const tracked = new Set(lastQueriedIds);
   groups.forEach((g) => g.refCounts.forEach((_, id) => tracked.add(id)));
@@ -145,13 +154,22 @@ function publishEventEnded() {
   const result = { active: [], inactive: ids };
   lastResult = result;
   lastQueriedIds = ids;
+  const targets = [...listeners];
   queueMicrotask(() => {
     try {
-      listeners.forEach((entry) => entry.notify(result, ids));
+      targets.forEach((entry) => { if (listeners.has(entry)) entry.notify(result, ids); });
     } catch (error) {
       logError('poller', 'poll listener failed', error);
     }
   });
+}
+
+// Once the event has ended: stop every group and publish the inactive status.
+function eventHasEnded() {
+  if (msUntilEventWindow() !== Infinity) return false;
+  stopAllGroups();
+  publishEventEnded();
+  return true;
 }
 
 // Gate for every poll: before the event starts, wait for the start; after it ends, stop
@@ -159,10 +177,8 @@ function publishEventEnded() {
 function insideEventWindow(g) {
   const wait = msUntilEventWindow();
   if (!wait) return true;
-  if (wait === Infinity) {
-    stopAllGroups();
-    publishEventEnded();
-  } else if (g.running) schedule(g, Math.min(wait, MAX_TIMER_MS));
+  if (wait === Infinity) eventHasEnded();
+  else if (g.running) schedule(g, Math.min(wait, MAX_TIMER_MS));
   if (!outsideWindowLogged) {
     outsideWindowLogged = true;
     logDebug('poller', 'polling skipped outside the event window', {
@@ -172,12 +188,13 @@ function insideEventWindow(g) {
   return false;
 }
 
+// Never sleeps past the event end (even during a backoff), so open pages drop live status then.
 function schedule(g, delayMs) {
   clearTimeout(g.timerId);
   g.timerId = setTimeout(() => {
     g.timerId = null;
     runScheduledTick(g);
-  }, delayMs);
+  }, Math.min(delayMs, msUntilEventEnd()));
 }
 
 async function tick(g) {
@@ -201,10 +218,10 @@ async function tick(g) {
   } catch (error) {
     delay = recordFailure(g, error);
   }
-  g.inFlight = false;
   // A request that finishes after the event ended doesn't count: the end already published
   // every stream as inactive, and nothing should poll again.
   if (!insideEventWindow(g)) {
+    g.inFlight = false;
     g.refetchNeeded = false;
     return;
   }
@@ -217,6 +234,8 @@ async function tick(g) {
       logError('poller', 'poll listener failed', error);
     }
   }
+  // Cleared after notifying, so ids a listener registers join the pending refetch.
+  g.inFlight = false;
   const refetch = g.refetchNeeded && backoffRemaining() <= 0;
   g.refetchNeeded = false;
   if (refetch) tick(g);
@@ -280,6 +299,7 @@ export function registerStreamIds(ids, { intervalMs = DEFAULT_POLL_INTERVAL_MS }
   const g = group(intervalMs);
   const hasNewIds = ids.some((id) => !g.refCounts.has(id));
   ids.forEach((id) => g.refCounts.set(id, (g.refCounts.get(id) || 0) + 1));
+  if (eventHasEnded()) return;
   if (g.running && hasNewIds) {
     requestImmediateTick(g);
   } else {
@@ -314,6 +334,8 @@ export function subscribe(listener, watchIds) {
       });
     },
   };
+  // Replaces a stale live result before it's replayed when the end passed between polls.
+  eventHasEnded();
   listeners.add(entry);
   if (lastResult && (!watchSet || lastQueriedIds.some((id) => watchSet.has(id)))) {
     queueMicrotask(() => {

@@ -275,21 +275,44 @@ describe('poller registry: adaptive polling', () => {
     unregisterStreamIds(['vis']);
   });
 
-  it('keeps a Retry-After wait when another poll group succeeds meanwhile', async () => {
-    replies = [fail(429, { 'Retry-After': '600' }), ok()];
-    registerStreamIds(['ra-a']);
-    registerStreamIds(['ra-b'], { intervalMs: 10_000 });
+  [['succeeds', () => ok()], ['fails without backing off', () => fail(400)]].forEach(([label, reply]) => {
+    it(`keeps a Retry-After wait when another poll group ${label} meanwhile`, async () => {
+      replies = [fail(429, { 'Retry-After': '600' }), reply()];
+      registerStreamIds(['ra-a']);
+      registerStreamIds(['ra-b'], { intervalMs: 10_000 });
+      await clock.tickAsync(0);
+      expect(calls.length).to.equal(2);
+
+      registerStreamIds(['ra-a-new']);
+      await clock.tickAsync(599_999);
+      expect(calls.length).to.equal(2);
+      await clock.tickAsync(1);
+      expect(calls.length).to.be.greaterThan(2);
+
+      unregisterStreamIds(['ra-a', 'ra-a-new']);
+      unregisterStreamIds(['ra-b'], { intervalMs: 10_000 });
+    });
+  });
+
+  it('adds ids registered from a result listener to the pending follow-up poll', async () => {
+    replies = [new Promise((resolve) => { setTimeout(() => resolve(ok()), 1_000); })];
+    let registered = false;
+    const unsubscribe = subscribe(() => {
+      if (registered) return;
+      registered = true;
+      registerStreamIds(['re-c']);
+    }, ['re-a']);
+    registerStreamIds(['re-a']);
     await clock.tickAsync(0);
-    expect(calls.length).to.equal(2);
+    registerStreamIds(['re-b']);
+    await clock.tickAsync(1_000);
+    await clock.tickAsync(10_000);
 
-    registerStreamIds(['ra-a-new']);
-    await clock.tickAsync(599_999);
     expect(calls.length).to.equal(2);
-    await clock.tickAsync(1);
-    expect(calls.length).to.be.greaterThan(2);
+    expect(calls[1].sort()).to.deep.equal(['re-a', 're-b', 're-c']);
 
-    unregisterStreamIds(['ra-a', 'ra-a-new']);
-    unregisterStreamIds(['ra-b'], { intervalMs: 10_000 });
+    unsubscribe();
+    unregisterStreamIds(['re-a', 're-b', 're-c']);
   });
 
   it('does not run a poll that was deferred behind a slow request once the tab is hidden', async () => {
@@ -466,6 +489,62 @@ describe('poller registry: event window', () => {
     unsubscribe();
     unsubscribeLate();
     unregisterStreamIds(['end-live']);
+  });
+
+  it('publishes the end on time during a Retry-After wait, and never replays the stale live result', async () => {
+    // Runs two hours early so the Retry-After deadline it leaves behind has expired for later tests.
+    const start = NOW - 2 * HOUR;
+    clock.setSystemTime(start);
+    setWindow(null, start + 45_000);
+    const replies = [
+      { ok: true, status: 200, json: async () => ({ active: ['end-ra'], inactive: [] }) },
+      { ok: false, status: 429, headers: new Headers({ 'Retry-After': '600' }), json: async () => ({}) },
+    ];
+    window.fetch = async (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      return replies.shift();
+    };
+    const seen = [];
+    const unsubscribe = subscribe(({ active }) => seen.push(active), ['end-ra']);
+    registerStreamIds(['end-ra']);
+    await clock.tickAsync(30_000);
+    expect(calls.length).to.equal(2);
+    expect(seen).to.deep.equal([['end-ra']]);
+
+    await clock.tickAsync(15_000);
+    expect(seen).to.deep.equal([['end-ra'], []]);
+
+    const late = [];
+    const unsubscribeLate = subscribe(({ active }) => late.push(active), ['end-ra']);
+    await clock.tickAsync(0);
+    expect(late).to.deep.equal([[]]);
+    expect(calls.length).to.equal(2);
+    expect(clock.countTimers()).to.equal(0);
+
+    unsubscribe();
+    unsubscribeLate();
+    unregisterStreamIds(['end-ra']);
+  });
+
+  it('does not replay a live result to a subscriber when the end passed before its timer fired', async () => {
+    setWindow(null, NOW + HOUR);
+    window.fetch = async (url) => {
+      calls.push(new URL(url).searchParams.get('ids').split(','));
+      return { ok: true, status: 200, json: async () => ({ active: ['end-late'], inactive: [] }) };
+    };
+    registerStreamIds(['end-late']);
+    await clock.tickAsync(0);
+    // A throttled background timer: the end has passed, but no poll timer has run since.
+    setWindow(null, NOW - 1);
+
+    const late = [];
+    const unsubscribe = subscribe(({ active }) => late.push(active), ['end-late']);
+    await clock.tickAsync(0);
+    expect(late).to.deep.equal([[]]);
+    expect(clock.countTimers()).to.equal(0);
+
+    unsubscribe();
+    unregisterStreamIds(['end-late']);
   });
 
   it('does not send unknown-id retries after the event ends', async () => {
