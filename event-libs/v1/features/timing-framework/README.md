@@ -532,8 +532,8 @@ The framework implements a sophisticated tab management system that provides bot
 - This ensures consistent state across all chrono-boxes on the same page
 
 **Implementation Details**
-- TabId is generated once per page session and stored in `sessionStorage.getItem('chrono-box-tab-id')`
-- Plugins automatically retrieve the tabId via `getCurrentTabId()` API (reads from sessionStorage)
+- TabId is generated once per page session by `getCurrentTabId()` and stored in `sessionStorage` under `chrono-box-tab-id`
+- Chrono-box and plugins both call `getCurrentTabId()`; it never throws — a removed key is restored with the same page ID, and an in-memory ID is used when sessionStorage is unavailable
 - Worker receives the tabId from the chrono-box and stores it in `this.tabId` for message filtering
 - The self-supplied approach eliminates the need for manual tabId parameter passing
 - Both worker and plugins use the same tabId source (sessionStorage for plugins, this.tabId for worker)
@@ -556,12 +556,8 @@ This system ensures:
 ### Implementation Example
 
 ```javascript
-// Chrono-box initialization with tabId management
-let tabId = sessionStorage.getItem('chrono-box-tab-id');
-if (!tabId) {
-  tabId = crypto.randomUUID();
-  sessionStorage.setItem('chrono-box-tab-id', tabId);
-}
+// Chrono-box initialization: one helper for chrono-box and plugin stores
+const tabId = getCurrentTabId();
 
 // Worker setup
 const worker = new Worker('/events/features/timing-framework/worker.js');
@@ -598,7 +594,7 @@ export const yourPluginStore = {
   },
 
   set(key, value) {
-    const tabId = getCurrentTabId(); // Automatically retrieved from sessionStorage
+    const tabId = getCurrentTabId(); // Same ID chrono-box gave the worker
     store.set(key, value);
     channel.postMessage({ key, value, tabId });
   },
@@ -617,7 +613,7 @@ export default function init(schedule) {
 ```
 
 **Architecture Notes:**
-- **Plugins**: Run in main thread, use `getCurrentTabId()` to read from sessionStorage
+- **Plugins**: Run in main thread, use `getCurrentTabId()` (sessionStorage, with an in-memory fallback)
 - **Worker**: Runs in separate thread, uses `this.tabId` (received from chrono-box)
 - **Consistency**: Both use the same tabId value, just accessed differently based on context
 
@@ -625,7 +621,7 @@ export default function init(schedule) {
 - **Simplified API**: Plugins don't need to pass tabId parameters
 - **Automatic Management**: tabId is retrieved when needed
 - **Encapsulation**: Hides implementation details from plugins
-- **Error Handling**: Centralized error handling for missing tabId
+- **Error Handling**: A missing tabId is recreated (or restored) instead of throwing
 - **Testing**: Easy to mock in unit tests
 - **Flexibility**: Can change implementation without updating plugins
 

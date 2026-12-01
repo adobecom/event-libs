@@ -44,8 +44,12 @@ A future-only schedule can initially leave the host empty.
 
 ## Execution and plugin contracts
 
-Chrono-box reads the schedule, assigns an instance ID, establishes the shared
-per-tab `chrono-box-tab-id` in sessionStorage, and imports only needed plugins.
+Chrono-box reads the schedule, assigns an instance ID, gets the shared per-tab
+ID from `getCurrentTabId()` (`event-libs/v1/utils/utils.js`), and imports only
+needed plugins. The helper never throws: it returns the `chrono-box-tab-id`
+sessionStorage value, re-persists this page's ID if the key disappears (so it
+still matches the worker's), and keeps an in-memory ID when sessionStorage is
+unavailable.
 `mobileRider` maps to `plugins/mobile-rider/plugin.js`; `metadata` maps to
 `plugins/metadata/plugin.js` under `event-libs/v1/features/timing-framework/`.
 
