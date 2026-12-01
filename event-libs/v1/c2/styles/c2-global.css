@@ -104,3 +104,102 @@
   inset: 0;
   z-index: 4;
 }
+
+/*
+ * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
+ * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
+ * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
+ * scrolls inside. Widths (from summit.adobe.com speaker panels): 375px (at most the viewport
+ * minus 15px) below 1024px, 537px from 1024px.
+ * Baked-in spacing (documented exception; panel chrome, not page spacing): inline padding 24px
+ * below 1024px and 56px from 1024px; below 1024px a 40px block-start offset keeps the first
+ * content clear of the 28px close button (17px from the top). From 1024px the close button sits
+ * 12px from the top, above the section's own (authored) top spacing. Vertical spacing of the
+ * content otherwise comes from the fragment's section metadata.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer {
+  --drawer-width: min(375px, 100% - 15px);
+  --drawer-inline-padding: 24px;
+  --drawer-offset: 40px;
+  --drawer-close-inset: 17px;
+  --drawer-slide-from: 100%;
+  --dialog-modal-close-size: 28px;
+  --dialog-modal-close-line-width: 14px;
+
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: var(--drawer-width);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 24px 0 0 24px;
+  animation: drawer-slide-in 0.3s ease-in-out;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) [dir="rtl"] .dialog-modal.drawer,
+:root:has(meta[name="foundation"][content="c2"])[dir="rtl"] .dialog-modal.drawer {
+  --drawer-slide-from: -100%;
+
+  inset: 0 auto 0 0;
+  border-radius: 0 24px 24px 0;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer > .fragment {
+  height: 100%;
+  max-height: none;
+  padding-block-start: var(--drawer-offset);
+  box-sizing: border-box;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer > .fragment > .section {
+  padding-inline: var(--drawer-inline-padding);
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer button.dialog-close {
+  top: var(--drawer-close-inset);
+  inset-inline-end: 17px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different elements (drawer modal vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer > .fragment > .section picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+}
+
+/* Milo C2 rich-content sizes body copy to 8 grid columns (min 560px) from 1024px; in the narrower
+   drawer it fills the panel instead, as Milo does inside `-up` sections. */
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer .rich-content .content [class*="body-"] {
+  min-width: unset;
+  width: unset;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer + .modal-curtain.is-open {
+  background: rgb(0 0 0 / 50%);
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer {
+    --drawer-width: 537px;
+    --drawer-inline-padding: 56px;
+    --drawer-offset: 0;
+    --drawer-close-inset: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer {
+    animation: none;
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(var(--drawer-slide-from));
+  }
+
+  to {
+    transform: none;
+  }
+}
