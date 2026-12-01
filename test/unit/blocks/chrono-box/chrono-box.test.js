@@ -224,5 +224,136 @@ describe('Chrono Box', () => {
         expect(dispatched).to.deep.equal([]);
       });
     });
+
+    describe(`createScheduleRenderer (${label})`, () => {
+      let el;
+      let lanaLogs;
+      let originalLana;
+      let pending;
+      let settled;
+      let render;
+
+      // Mirrors Milo's fragment.js: waits for the "fetch", then swaps the anchor in place.
+      // Throws on a removed anchor, exactly like Milo's unguarded replaceChild.
+      const loadFragment = (a) => new Promise((resolve, reject) => {
+        pending.push({ resolve, reject });
+      }).then(() => {
+        const fragment = document.createElement('div');
+        fragment.className = 'fragment';
+        fragment.dataset.path = a.getAttribute('href');
+        a.parentElement.replaceChild(fragment, a);
+      });
+
+      const createTag = (tag, attrs, html, { parent } = {}) => {
+        const node = document.createElement(tag);
+        Object.entries(attrs || {}).forEach(([name, value]) => node.setAttribute(name, value));
+        parent?.append(node);
+        return node;
+      };
+
+      const flush = () => new Promise((r) => { setTimeout(r, 0); });
+      const fragmentLoadLogs = () => lanaLogs.filter((msg) => msg.includes('error loading fragment'));
+      const shownPath = () => el.querySelector('.fragment')?.dataset.path;
+
+      beforeEach(async () => {
+        document.body.innerHTML = '<div class="chrono-box"></div>';
+        document.head.innerHTML = '';
+        el = document.querySelector('.chrono-box');
+        pending = [];
+        settled = 0;
+        lanaLogs = [];
+        originalLana = window.lana;
+        window.lana = { log: (msg) => lanaLogs.push(msg) };
+        const { createScheduleRenderer } = await import(modulePath);
+        render = createScheduleRenderer(el, {
+          loadFragment,
+          createTag,
+          getPrefix: () => '',
+          onSettled: () => { settled += 1; },
+        });
+      });
+
+      afterEach(() => {
+        window.lana = originalLana;
+      });
+
+      it('shows the newer fragment when an older load finishes after a newer message', async () => {
+        render('/marquees/first');
+        render('/marquees/second');
+
+        pending[0].resolve();
+        await flush();
+        // The superseded load still settles init, as before, so the page isn't held up by the newer load.
+        expect(settled).to.equal(1);
+        expect(el.querySelector('a').getAttribute('href')).to.equal('/marquees/second');
+
+        pending[1].resolve();
+        await flush();
+
+        expect(shownPath()).to.equal('/marquees/second');
+        expect(el.querySelector('.error-message')).to.equal(null);
+        expect(el.classList.contains('error')).to.be.false;
+        expect(fragmentLoadLogs()).to.deep.equal([]);
+      });
+
+      it('keeps the newer content when an older load fails after the newer one rendered', async () => {
+        render('/marquees/first');
+        render('/marquees/second');
+
+        pending[1].resolve();
+        await flush();
+        pending[0].reject(new Error('network'));
+        await flush();
+
+        expect(shownPath()).to.equal('/marquees/second');
+        expect(el.querySelector('.error-message')).to.equal(null);
+        expect(fragmentLoadLogs()).to.deep.equal([]);
+      });
+
+      it('renders a single load and clears the reserved min-height', async () => {
+        render('/marquees/first');
+        expect(el.style.minHeight).to.not.equal('');
+
+        pending[0].resolve();
+        await flush();
+
+        expect(shownPath()).to.equal('/marquees/first');
+        expect(el.hasAttribute('style')).to.be.false;
+        expect(settled).to.equal(1);
+      });
+
+      it('leaves the box empty when an empty schedule item supersedes a pending load', async () => {
+        render('/marquees/first');
+        render('');
+        expect(el.children.length).to.equal(0);
+        expect(el.hasAttribute('style')).to.be.false;
+
+        pending[0].reject(new Error('network'));
+        await flush();
+
+        expect(el.children.length).to.equal(0);
+        expect(el.classList.contains('error')).to.be.false;
+        expect(fragmentLoadLogs()).to.deep.equal([]);
+        expect(pending).to.have.length(1);
+      });
+
+      it('shows the error only for the current load and clears it on a later success', async () => {
+        render('/marquees/first');
+        pending[0].reject(new Error('network'));
+        await flush();
+
+        expect(el.querySelector('.error-message')).to.not.equal(null);
+        expect(el.classList.contains('error')).to.be.true;
+        expect(fragmentLoadLogs()).to.have.length(1);
+
+        render('/marquees/second');
+        pending[1].resolve();
+        await flush();
+
+        expect(shownPath()).to.equal('/marquees/second');
+        expect(el.querySelector('.error-message')).to.equal(null);
+        expect(el.classList.contains('error')).to.be.false;
+      });
+    });
   });
 });

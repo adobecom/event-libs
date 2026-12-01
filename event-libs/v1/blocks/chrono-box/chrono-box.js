@@ -331,6 +331,77 @@ export async function openModalFromPageHashAfterFragment() {
   dispatchModalOpenOnceForHash(hash);
 }
 
+/**
+ * Returns a function that swaps the box's content for one schedule message. Only the most recent
+ * message's load may render, show the error state or log: a load superseded by a newer message
+ * leaves the box alone, so its late failure can't wipe the newer content. Any settled load still
+ * calls onSettled, so init resolves no later than it did before.
+ * @param {HTMLElement} el
+ * @param {{ loadFragment: Function, createTag: Function, getPrefix: () => string,
+ *   onSettled: () => void }} deps
+ */
+export function createScheduleRenderer(el, {
+  loadFragment, createTag, getPrefix, onSettled,
+}) {
+  let latestMessageId = 0;
+
+  return (rawPath) => {
+    latestMessageId += 1;
+    const messageId = latestMessageId;
+    const isCurrent = () => messageId === latestMessageId;
+    const fragmentPath = typeof rawPath === 'string' ? rawPath.trim() : '';
+
+    // min-height (not height) so new content can grow before Milo scrolls to the hash in loadArea.
+    el.style.minHeight = `${el.clientHeight}px`;
+
+    cleanupChronoBoxOutboundNodes(el);
+
+    el.innerHTML = '';
+    el.classList.remove('error');
+
+    // href="" resolves to the current page; loadFragment would fetch and inject the full
+    // document (including nested chrono-box blocks), causing unbounded recursion.
+    if (!fragmentPath) {
+      el.removeAttribute('style');
+      revalidatePageTheme();
+      onSettled();
+      return;
+    }
+
+    const a = createTag('a', { href: `${fragmentPath.startsWith('/') ? getPrefix() : ''}${fragmentPath}` }, '', { parent: el });
+
+    ensureChronoBoxReparentObserver(el);
+
+    loadFragment(a)
+      .then(async () => {
+        if (!isCurrent()) {
+          onSettled();
+          return;
+        }
+        el.removeAttribute('style');
+        revalidatePageTheme();
+        try {
+          await openModalFromPageHashAfterFragment();
+        } catch (error) {
+          logError('chrono-box,modal-hash', 'error opening modal from hash', error);
+        }
+        onSettled();
+      })
+      .catch((error) => {
+        if (!isCurrent()) {
+          onSettled();
+          return;
+        }
+        logError('chrono-box,fragment-load', `error loading fragment ${fragmentPath}`, error);
+        el.removeAttribute('style');
+        el.innerHTML = '<div class="error-message">Unable to load content. Please refresh the page.</div>';
+        el.classList.add('error');
+        revalidatePageTheme();
+        onSettled();
+      });
+  };
+}
+
 export default async function init(el) {
   const eventConfig = getEventConfig();
   const miloLibs = eventConfig?.miloConfig?.miloLibs ? eventConfig.miloConfig.miloLibs : LIBS;
@@ -417,61 +488,20 @@ export default async function init(el) {
       resolve();
     }, 3000);
 
+    const renderScheduleItem = createScheduleRenderer(el, {
+      loadFragment,
+      createTag,
+      getPrefix: () => getLocale(getConfig().locales).prefix,
+      onSettled: resolve,
+    });
+
     worker.onmessage = (event) => {
       clearTimeout(timeout);
-
-      const rawPath = event.data?.pathToFragment;
-      const fragmentPath = typeof rawPath === 'string' ? rawPath.trim() : '';
-
-      const { prefix } = getLocale(getConfig().locales);
-      // min-height (not height) so new content can grow before Milo scrolls to the hash in loadArea.
-      el.style.minHeight = `${el.clientHeight}px`;
-
-      cleanupChronoBoxOutboundNodes(el);
-
-      el.innerHTML = '';
-
-      // href="" resolves to the current page; loadFragment would fetch and inject the full
-      // document (including nested chrono-box blocks), causing unbounded recursion.
-      if (!fragmentPath) {
-        el.removeAttribute('style');
-        revalidatePageTheme();
-        if (worker._blobUrl) {
-          URL.revokeObjectURL(worker._blobUrl);
-          worker._blobUrl = null;
-        }
-        resolve();
-        return;
-      }
-
-      const a = createTag('a', { href: `${fragmentPath.startsWith('/') ? prefix : ''}${fragmentPath}` }, '', { parent: el });
-
-      ensureChronoBoxReparentObserver(el);
-
       if (worker._blobUrl) {
         URL.revokeObjectURL(worker._blobUrl);
         worker._blobUrl = null;
       }
-
-      loadFragment(a)
-        .then(async () => {
-          el.removeAttribute('style');
-          revalidatePageTheme();
-          try {
-            await openModalFromPageHashAfterFragment();
-          } catch (error) {
-            logError('chrono-box,modal-hash', 'error opening modal from hash', error);
-          }
-          resolve();
-        })
-        .catch((error) => {
-          logError('chrono-box,fragment-load', `error loading fragment ${fragmentPath}`, error);
-          el.removeAttribute('style');
-          el.innerHTML = '<div class="error-message">Unable to load content. Please refresh the page.</div>';
-          el.classList.add('error');
-          revalidatePageTheme();
-          resolve();
-        });
+      renderScheduleItem(event.data?.pathToFragment);
     };
   });
 }
