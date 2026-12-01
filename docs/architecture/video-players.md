@@ -11,6 +11,15 @@ assets according to `getEventConfig().miloConfig.env.name` (default `prod`).
 They call `window.mobilerider.embed()` with media/skin IDs and Adobe analytics;
 the SDK exposes its player through `window.__mr_player`.
 
+Both copies load the SDK through
+[mobile-rider-loader.js](../../event-libs/v1/utils/mobile-rider-loader.js): one
+shared attempt per page, retried once after 1.5s, with one Lana entry
+(`mobile-rider,script-load`) only when an attempt failed. If the retry fails, the
+player area shows a fallback whose "Try again" button reruns block init without a
+reload; the provisional copy lives in `LOAD_FALLBACK_COPY`. The `mobilerider.com`
+auto-block import in `decorate.js` is also retried once (with a fresh URL) and shows
+the same fallback.
+
 Table configuration includes `videoid`, `skinid`, optional `aslid`, and
 `autoplay`/`controls`/`muted` overrides (defaults all true). Link auto-blocking
 extracts `videoId`, `id`, or the final path segment, plus `skinId`/autoplay details.
