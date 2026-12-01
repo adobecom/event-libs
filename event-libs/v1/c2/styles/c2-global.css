@@ -230,6 +230,70 @@
 }
 
 /*
+ * Opt-in `summit-intro` option for Milo C2 rich-content (`Rich Content (heading-1, center,
+ * summit-intro[, w-800|w-900|w-1000|w-1100])`): the summit.adobe.com page intro (.max-marquee on
+ * agenda, pricing, sponsors, summit-online). Values from the source:
+ *   eyebrow      16px / 800, #505050
+ *   heading      normal (not balanced) line wrapping; 40px below 768px, 80px / 76px from 768px
+ *   description  #292929, as wide as the intro; 16px / 20px, 18px / 24px from 768px,
+ *                20px / 24px from 1440px
+ *   w-<px>       the intro is at most that wide from 1024px (source .max-marquee-container.w-<px>)
+ * Spacing stays Milo's (8px between lines, section spacing from section metadata).
+ */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > .eyebrow {
+  font-weight: 800;
+  color: #505050;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different elements (rich-content vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: wrap;
+  letter-spacing: -0.03em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+  min-width: unset;
+  width: auto;
+  max-width: none;
+  color: #292929;
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > :is(h1, h2, h3, h4, h5, h6) {
+    font-size: 80px;
+    line-height: 76px;
+    letter-spacing: -0.04em;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > :is(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: -0.036em;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content {
+    max-width: var(--summit-intro-width, none);
+    margin-inline: auto;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-800 { --summit-intro-width: 800px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-900 { --summit-intro-width: 900px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-1000 { --summit-intro-width: 1000px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-1100 { --summit-intro-width: 1100px; }
+}
+
+@media (min-width: 1440px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content > p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+    font-size: 20px;
+  }
+}
+
+/*
  * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
  * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
  * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
