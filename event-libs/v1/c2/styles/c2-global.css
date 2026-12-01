@@ -119,8 +119,9 @@
 /*
  * Opt-in `summit-grid` section style for Milo C2 `-up` card sections, like the summit.adobe.com
  * information grids (.information-grid on agenda and summit-online): 56px between card rows
- * from 768px (Milo's 8px gutter stays between columns), and a `three-up` grid shows 2 columns
- * from 768px and 3 only from 1024px. Mobile keeps Milo's single column.
+ * from 768px (Milo's 8px gutter stays between columns), a `three-up` grid shows 2 columns
+ * from 768px and 3 only from 1024px, and card photos use the source's 768:610 shape. Mobile
+ * keeps Milo's single column.
  */
 @media (min-width: 768px) {
   :root:has(meta[name="foundation"][content="c2"]) .section.summit-grid[class*="up"] {
@@ -132,6 +133,11 @@
   :root:has(meta[name="foundation"][content="c2"]) .section.summit-grid.three-up {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* card photos in the source's fixed 768:610 shape (Milo default 4:3) */
+:root:has(meta[name="foundation"][content="c2"]) .section.summit-grid .base-card .media picture:not(.icon) img {
+  aspect-ratio: 768 / 610;
 }
 
 /*
@@ -504,7 +510,8 @@
  * tile (400:582), the eyebrow becomes a translucent badge (blue; `Base Card (badge-light)` =
  * white) and the heading sits on the photo in white; the list (day schedule) appears over an 85%
  * black overlay on hover or keyboard focus. Without hover (touch) the schedule stays visible over
- * a lighter overlay. The list stays in the accessibility tree (opacity, not display).
+ * a lighter overlay. The list stays in the accessibility tree (opacity, not display). Two tiles in
+ * a four-up grid are centred (columns 2-3) from 768px.
  */
 /* stylelint-disable no-descending-specificity -- photo-tile targets different elements than the other card styles */
 :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card {
@@ -616,4 +623,12 @@
     padding-bottom: 8px;
   }
 }
+
+/* two tiles in a four-up grid sit in the middle columns from 768px (source spacer cells) */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile.four-up:not(:has(> :nth-child(3 of .base-card))) > :nth-child(1 of .base-card) {
+    grid-column-start: 2;
+  }
+}
+
 /* stylelint-enable no-descending-specificity */
