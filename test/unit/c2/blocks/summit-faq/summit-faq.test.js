@@ -58,4 +58,22 @@ describe('C2 summit-faq', () => {
   it('without nested, questions stay open items', () => {
     expect(document.querySelectorAll('#general details.summit-faq-sub')).to.have.lengthOf(0);
   });
+
+  it('heading-only rows start a group inside the panel', () => {
+    const groups = document.querySelectorAll('#courses > .summit-faq-group');
+    expect(groups).to.have.lengthOf(2);
+    expect(groups[0].querySelector('.summit-faq-group-title').textContent).to.equal('Morning sessions');
+    expect(groups[0].querySelectorAll('.summit-faq-rows > li')).to.have.lengthOf(2);
+    expect(groups[1].querySelector('.summit-faq-group-title').textContent).to.equal('Afternoon sessions');
+    expect(groups[1].querySelectorAll('.summit-faq-rows > li')).to.have.lengthOf(1);
+    expect(document.querySelector('#courses .summit-faq-title')).to.equal(null);
+  });
+
+  it('courses: a course row keeps its whole text as content, closed by default', () => {
+    const row = document.querySelector('#courses details.summit-faq-details');
+    expect(row.open).to.equal(false);
+    expect(row.querySelector('.summit-faq-category').textContent).to.equal('Accelerate Your Content Supply Chain');
+    expect(row.querySelectorAll('.summit-faq-intro p')).to.have.lengthOf(3);
+    expect(row.querySelector('.summit-faq-intro a').getAttribute('href')).to.equal('/pricing');
+  });
 });

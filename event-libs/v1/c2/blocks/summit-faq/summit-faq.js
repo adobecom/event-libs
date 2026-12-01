@@ -1,4 +1,4 @@
-import { createTag } from '../../../utils/utils.js';
+import { createTag, getEventConfig, LIBS } from '../../../utils/utils.js';
 
 /*
  * C2 summit-faq (EMA POC): one FAQ group panel like the summit.adobe.com FAQ page
@@ -15,9 +15,15 @@ import { createTag } from '../../../utils/utils.js';
  * links). Content before a category's first h4 is kept as its intro. Categories use native
  * <details>/<summary> (keyboard and screen-reader support).
  *
+ *   | <h3>group heading</h3> (one cell, heading only) |   (e.g. "Morning sessions": a heading
+ *     inside the panel; the rows after it form a new list)
+ *
  * `nested` option (`Summit FAQ (nested)`, e.g. /na/certifications): inside an open category, each
  * h4 (an exam) is itself a closed row that opens to its answer, like the source's nested
  * certification accordions.
+ * `courses` option (`Summit FAQ (courses)`, e.g. /na/preconference): rows are courses (h3 title |
+ * description, product, Register button); labels in the display font, and em/strong links become
+ * Milo buttons (Register = outline), like the source course lists.
  */
 
 const QUESTION = 'h4, h5, h6';
@@ -58,25 +64,49 @@ function buildCategory(titleCell, bodyCell, nested) {
   return createTag('li', { class: 'summit-faq-row' }, createTag('details', { class: 'summit-faq-details' }, [summary, body]));
 }
 
-export default function init(el) {
+const headingOnly = (cell) => cell.children.length > 0
+  && [...cell.children].every((c) => /^H[1-3]$/.test(c.tagName));
+
+async function decorateCourseButtons(el) {
+  const miloLibs = getEventConfig()?.miloConfig?.miloLibs || LIBS;
+  try {
+    const { decorateButtons } = await import(`${miloLibs}/utils/decorate.js`);
+    el.querySelectorAll('.summit-faq-body').forEach((body) => decorateButtons(body));
+  } catch (e) {
+    window.lana?.log(`summit-faq: could not decorate buttons: ${e.message}`, { tags: 'summit-faq' });
+  }
+}
+
+export default async function init(el) {
   const nested = el.classList.contains('nested');
   const rows = [...el.querySelectorAll(':scope > div')];
   const out = [];
   let list = null;
+  let group = null;
   rows.forEach((row, i) => {
     const cells = [...row.children];
     if (!cells.length) return;
     const filled = cells.filter((c) => c.textContent.trim());
-    if (i === 0 && filled.length === 1 && cells[0].querySelector('h1, h2, h3') && !cells[0].querySelector(QUESTION)) {
-      const title = cells[0].querySelector('h1, h2, h3');
-      title.classList.add('summit-faq-title');
-      out.push(title);
+    if (filled.length === 1 && headingOnly(filled[0])) {
+      const heading = filled[0].firstElementChild;
+      list = null;
+      // row 1 h1/h2 = the panel title
+      if (i === 0 && /^H[12]$/.test(heading.tagName)) {
+        heading.classList.add('summit-faq-title');
+        out.push(heading);
+        return;
+      }
+      // an h3-only row = a group heading inside the panel; its rows follow it in the same group
+      heading.classList.add('summit-faq-group-title');
+      group = createTag('div', { class: 'summit-faq-group' }, heading);
+      out.push(group);
       return;
     }
     if (filled.length >= 2) {
       if (!list) {
         list = createTag('ul', { class: 'summit-faq-rows' });
-        out.push(list);
+        if (group) group.append(list);
+        else out.push(list);
       }
       list.append(buildCategory(cells[0], cells[1], nested));
       return;
@@ -85,4 +115,5 @@ export default function init(el) {
     if (items.length) out.push(createTag('div', { class: 'summit-faq-card' }, items));
   });
   el.replaceChildren(...out);
+  if (el.classList.contains('courses')) await decorateCourseButtons(el);
 }

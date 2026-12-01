@@ -256,3 +256,32 @@
 .summit-faq.nested .summit-faq-sub .summit-faq-answer {
   padding: 5px 24px 32px;
 }
+
+/*
+ * Group headings inside a panel (an h3-only row, e.g. "Morning sessions"): 28px display font,
+ * 20px above its rows; groups 80px apart. Values from the source preconference half-day list.
+ */
+.summit-faq-group + .summit-faq-group {
+  margin-top: 80px;
+}
+
+.summit-faq .summit-faq-group-title {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/*
+ * `courses` option (Summit FAQ (courses), e.g. /na/preconference): course titles in the display
+ * font (source .accordion-button: adobe-clean-display 24px); the description, product line and
+ * Register button (Milo outline button) are the row's content. Values from the source.
+ */
+.summit-faq.courses .summit-faq-category {
+  font-family: var(--heading-font-family);
+  font-weight: 900;
+}
+
+.summit-faq.courses .summit-faq-intro .action-area {
+  margin-top: 24px;
+}
