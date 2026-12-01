@@ -305,6 +305,83 @@
 }
 
 /*
+ * Opt-in `photo-quote` section style (with a `background` photo and one rich-content quote:
+ * heading = quote, paragraph = attribution), like the summit.adobe.com quote banners
+ * (.max-quote-carousel on attend and pricing). Values from the source:
+ *   banner height  1003px below 768px (quote 132px from the top, photo anchored top), 771px from 768px,
+ *                  692px from 1024px, 770px from 1920px (quote vertically centred from 768px).
+ *                  Documented exception to authored vertical spacing: the banner is sized to its
+ *                  photo, as on the source; from 768px the section's own padding applies.
+ *   quote          40px / 0.94, -2% (48px from 1024px), at most 500px wide (295px from 768px,
+ *                  555px from 1024px) so it stays left of the photo's subject; the opening
+ *                  quote mark hangs in the margin (Milo rich-content span.opening-quote).
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-height: 1003px;
+}
+
+@media (width < 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    padding-top: 132px;
+  }
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- section background, not card media */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .section-background img {
+  object-position: top center;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different elements (quote banner vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  max-width: 500px;
+  font-size: 40px;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) .opening-quote {
+  position: absolute;
+  transform: translateX(-100%);
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    justify-content: center;
+    min-height: 771px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .section-background img {
+    object-position: center;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 295px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    min-height: 692px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content > :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 555px;
+    font-size: 48px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    min-height: 770px;
+  }
+}
+
+/*
  * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
  * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
  * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
