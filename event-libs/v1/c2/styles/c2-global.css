@@ -110,9 +110,12 @@
  * base-cards: card photos keep their own shape instead of Milo's 4:3 crop, like the
  * summit.adobe.com information grids (attend, certifications, preconference), where a wide banner
  * card spans both columns (`two-up, fill-last-row`) without being cropped ~900px tall.
+ * `auto 4 / 3`: the photo's own shape once it has loaded, Milo's 4:3 until then. A plain `auto`
+ * left a not-yet-loaded photo with no height (its width/height attributes are ignored), so on
+ * Edge Delivery, where card photos load lazily, the photo never came into view and never loaded.
  */
 :root:has(meta[name="foundation"][content="c2"]) .section.media-natural .base-card .media picture:not(.icon) img {
-  aspect-ratio: auto;
+  aspect-ratio: auto 4 / 3;
   height: auto;
 }
 
