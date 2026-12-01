@@ -115,6 +115,29 @@
 }
 
 /*
+ * Opt-in `inline-list` option for Milo C2 rich-content (`Rich Content (…, inline-list)`): a short
+ * list of facts (e.g. the Summit hero dates "March 22 / Preconference in Las Vegas" and
+ * "March 23–25 / Las Vegas and online") reads as plain text without bullets or indent, items
+ * side by side 36px apart from 768px and stacked below, like the source. The browser's list
+ * margins are removed so the list follows the block's own 8px rhythm between paragraphs.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.inline-list .content ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.inline-list .content ul {
+    flex-flow: row wrap;
+    column-gap: 36px;
+  }
+}
+
+/*
  * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
  * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
  * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
