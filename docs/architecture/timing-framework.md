@@ -73,6 +73,10 @@ remains, unless testing stops polling.
 
 Important transition semantics:
 
+- Each tick advances through every slot that is already due and posts only the
+  slot it settles on, so a tab that missed several switches (sleep, background
+  tab) sends one message instead of replaying each one. The rules below apply
+  to every step of that catch-up.
 - Time-only slots advance when current time is **greater than** `toggleTime`.
 - An active current MR stream holds its slot past the next scheduled time
   (overrun). An ended current MR stream can advance early (underrun).
