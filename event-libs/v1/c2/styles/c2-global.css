@@ -497,3 +497,123 @@
     transform: none;
   }
 }
+
+/*
+ * Opt-in `photo-tile` section style for Milo C2 base-cards (eyebrow, heading, list, photo), like
+ * the summit.adobe.com agenda day cards (.max-in-person-agenda-grid-item): the photo fills a tall
+ * tile (400:582), the eyebrow becomes a translucent badge (blue; `Base Card (badge-light)` =
+ * white) and the heading sits on the photo in white; the list (day schedule) appears over an 85%
+ * black overlay on hover or keyboard focus. Without hover (touch) the schedule stays visible over
+ * a lighter overlay. The list stays in the accessibility tree (opacity, not display).
+ */
+/* stylelint-disable no-descending-specificity -- photo-tile targets different elements than the other card styles */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  color: #fff;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card > div {
+  display: block;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .media picture:not(.icon) img {
+  aspect-ratio: 400 / 582;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 85%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground .eyebrow {
+  padding: 8px;
+  border: 0.7px solid rgb(20 115 230 / 50%);
+  border-radius: 6.3px;
+  background: rgb(20 115 230 / 50%);
+  backdrop-filter: blur(20px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card.badge-light .foreground .eyebrow {
+  border-color: rgb(255 255 255 / 50%);
+  background: rgb(255 255 255 / 50%);
+  color: #000;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground :is(h1, h2, h3, h4, h5, h6) {
+  margin: 8px 0;
+  color: #fff;
+  font-size: 32px;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground li {
+  padding-bottom: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card:is(:hover, :focus-within) .foreground::before,
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card:is(:hover, :focus-within) .foreground ul {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground::before {
+    opacity: 0.6;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground ul {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground {
+    padding: 24px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground :is(h1, h2, h3, h4, h5, h6) {
+    margin: 12px 0;
+    font-size: 42px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground li {
+    padding-bottom: 8px;
+  }
+}
+/* stylelint-enable no-descending-specificity */
