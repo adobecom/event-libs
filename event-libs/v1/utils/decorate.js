@@ -1026,14 +1026,22 @@ function parsePhotosData(area) {
 
   if (!area) return output;
 
+  const photosMetadata = getMetadata('photos');
+  if (!photosMetadata?.trim()) return output;
+
   try {
-    const photosData = JSON.parse(getMetadata('photos'));
+    const photosData = JSON.parse(photosMetadata);
+
+    if (!Array.isArray(photosData)) {
+      logWarning('decorate,photo-metadata', 'Invalid "photos" metadata: expected a JSON array');
+      return output;
+    }
 
     photosData.forEach((photo) => {
       output[photo.imageKind] = photo;
     });
   } catch (e) {
-    logError('decorate,photo-metadata', 'Failed to parse photos metadata', e);
+    logWarning('decorate,photo-metadata', 'Failed to parse "photos" metadata', e);
   }
 
   return output;
@@ -1231,8 +1239,6 @@ export function applyAreaTheme(area = document) {
 export function decorateEvent(parent) {
   hydrateBlocks(parent);
 
-  // handle photos data parsing
-  const photosData = parsePhotosData(parent);
   const { cmsType } = getEventConfig();
 
   if (!parent) {
@@ -1248,6 +1254,8 @@ export function decorateEvent(parent) {
     initSessionState();
   }
   if (!getMetadata('event-id')) return;
+
+  const photosData = parsePhotosData(parent);
 
   // Hydrate metadata with user-friendly transformations
   addStylesToEventPage();
