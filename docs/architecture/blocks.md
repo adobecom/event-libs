@@ -61,7 +61,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `event-speakers` | Speaker metadata ordered for the session, with avatars and overflow expansion. |
 | `event-session-resources` | Published `material-list` and Dropbox/CC Library attributes; resource links with download authorization handling. |
 | `event-youtube` | C2 YouTube video/chat presentation with shared analytics and player-scroll guard. |
-| `summit-count-up` | EMA POC (Summit): empty behaviour-only block after Milo C2 `base-card` stats; counts the `heading-super` numbers up from 0 when the section scrolls into view (once, ~1.5s; authored value kept for no-JS / reduced motion). Hidden, takes no grid cell. |
+| `summit-count-up` | EMA POC (Summit): empty behaviour-only block after Milo C2 `base-card` stats; counts each `heading-super` number up from 0 (~1.5s) every time it comes into view, keeping the final value while out of view (authored value kept for no-JS / reduced motion). Hidden, takes no grid cell. |
 | `summit-quote-mosaic` | EMA POC (Summit): row 1 quote (heading, attribution), row 2 one cell per photo column; quote beside photo columns that drift past each other on scroll from 1024px (static below and under reduced motion); source sizes per breakpoint. |
 | `summit-price-table` | EMA POC (Summit): grey pricing panel; row 1 title (heading + note), then one row per pass (name + note, up to 4 price cells: amount + label). Equal right-aligned price columns from 1024px, wrapped below the name under 1024px; rows alternate white/grey. |
 | `summit-faq` | EMA POC (Summit): one FAQ group panel; row 1 group title, then category rows (category heading + questions h4 with answers; native details, closed by default) or one open card of questions and answers. |
