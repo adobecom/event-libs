@@ -1123,6 +1123,102 @@ describe('TimingWorker', () => {
     });
   });
 
+  describe('runTimer catch-up to the latest due item', () => {
+    let clock;
+    let perfStub;
+
+    const link = (items) => {
+      items.forEach((item, i) => {
+        item.prev = items[i - 1] || null;
+        item.next = items[i + 1] || null;
+      });
+      return items;
+    };
+
+    beforeEach(() => {
+      clock = sinon.useFakeTimers();
+      perfStub = sinon.stub(performance, 'now').returns(1000);
+      worker.testingManager.init(null);
+      worker.currentScheduleItem = null;
+      worker.previouslySentItem = null;
+    });
+
+    afterEach(() => {
+      clock.restore();
+      perfStub.restore();
+    });
+
+    it('should send only the third item when the clock is past three timed items', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/first' },
+        { toggleTime: now - 2000, pathToFragment: '/second' },
+        { toggleTime: now - 1000, pathToFragment: '/third' },
+        { toggleTime: now + 60000, pathToFragment: '/future' },
+      ]);
+      worker.nextScheduleItem = first;
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/third');
+      expect(worker.currentScheduleItem.pathToFragment).to.equal('/third');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/future');
+    });
+
+    it('should hold a due MR item while its stream is live', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/pre' },
+        { toggleTime: now - 2000, pathToFragment: '/live', mobileRider: { sessionId: 'live1' } },
+        { toggleTime: now - 1000, pathToFragment: '/post' },
+      ]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', new Map([['live1', true]]));
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/live');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/post');
+    });
+
+    it('should fall through a due MR item whose stream is not live', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/pre' },
+        { toggleTime: now - 2000, pathToFragment: '/ended', mobileRider: { sessionId: 'ended1' } },
+        { toggleTime: now - 1000, pathToFragment: '/post' },
+        { toggleTime: now + 60000, pathToFragment: '/future' },
+      ]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', new Map([['ended1', false]]));
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/post');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/future');
+    });
+
+    it('should stop catching up at an item whose metadata conditions are not met', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/first' },
+        { toggleTime: now - 2000, pathToFragment: '/gated', metadata: [{ key: 'flag', expectedValue: 'on' }] },
+        { toggleTime: now - 1000, pathToFragment: '/third' },
+      ]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('metadata', new Map([['flag', 'off']]));
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/first');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/gated');
+    });
+  });
+
   describe('getStartScheduleItemByToggleTime — null-toggleTime ordering', () => {
     it('should not let a null-toggleTime item override the last activated timed item when a future timed item stops traversal', () => {
       const now = Date.now();
