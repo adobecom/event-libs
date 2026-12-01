@@ -62,6 +62,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `event-session-resources` | Published `material-list` and Dropbox/CC Library attributes; resource links with download authorization handling. |
 | `event-youtube` | C2 YouTube video/chat presentation with shared analytics and player-scroll guard. |
 | `summit-count-up` | EMA POC (Summit): empty behaviour-only block after Milo C2 `base-card` stats; counts the `heading-super` numbers up from 0 when the section scrolls into view (once, ~1.5s; authored value kept for no-JS / reduced motion). Hidden, takes no grid cell. |
+| `summit-quote-mosaic` | EMA POC (Summit): row 1 quote (heading, attribution), row 2 one cell per photo column; quote beside photo columns that drift past each other on scroll from 1024px (static below and under reduced motion); source sizes per breakpoint. |
 | `session-state-demo` | Developer reference for reading shared signals and invoking session actions; not a production event-page surface. |
 
 For behavior beyond the catalog, read [timing](timing-framework.md),
