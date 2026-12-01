@@ -60,7 +60,13 @@ export async function runSessionAction(actionFn, {
         logError('sessions-guide', `${actionLabel} conflict modal failed`, modalErr);
       });
     } else {
-      logError('sessions-guide', `${actionLabel} failed`, err);
+      const cause = err?.meta?.cause ?? err;
+      logError('sessions-guide', `${actionLabel} failed`, {
+        reason: err?.reason,
+        status: cause?.status,
+        responseCode: cause?.responseCode,
+        error: cause?.message ?? String(cause),
+      });
       showToast({ message: 'Something went wrong. Please try again.', variant: 'negative' });
     }
   }

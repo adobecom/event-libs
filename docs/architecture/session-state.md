@@ -42,6 +42,10 @@ the shared catalog, authentication, or attendee data.
 
 Use `action-feedback.js`/`session-actions.js` for authorization and attendee
 mutations rather than writing Sets or calling RainFocus directly.
+Schedule writes (`addSession`/`removeSession`) set an explicit state, so
+`toggleSchedule` re-sends the same call once after a network error or 5xx.
+Favorites use RainFocus's server-side `toggleSessionInterest` and are never
+retried, because a resend could undo a request that already landed.
 Event-wide overlap policy comes from Tier 1 `allowDoubleBooking`, not a
 guide-local capability flag. For tests and lifecycle verification, see
 [testing](testing.md). Existing

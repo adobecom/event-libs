@@ -6,8 +6,10 @@ import {
 } from '../../../../event-libs/v1/services/sessions/session-actions.js';
 import {
   auth, sessions, sessionsStatus, liveStreamActiveIds, scheduled, favorited,
-  pendingActions, initSessionState,
+  pendingActions, initSessionState, RF_WRITE_RETRY_DELAY_MS,
 } from '../../../../event-libs/v1/utils/session-store.js';
+import { toggleScheduleWithFeedback } from '../../../../event-libs/v1/services/sessions/action-feedback.js';
+import { toasts } from '../../../../event-libs/v1/features/toast/toast.js';
 import { setMetadata } from '../../../../event-libs/v1/utils/utils.js';
 
 describe('services/sessions/session-actions', () => {
@@ -158,6 +160,142 @@ describe('services/sessions/session-actions', () => {
         error = err;
       }
       expect(error.reason).to.equal('network');
+    });
+  });
+
+  describe('RF write retry', () => {
+    let sandbox;
+    let clock;
+    let responders;
+    let calls;
+    let logged;
+    const session = {
+      id: 's-1', rfCode: 'rf-1', rfSessionId: 'rf-sess-1', startTimeUtc: '2099-01-01T00:00:00Z', endTimeUtc: '2099-01-01T01:00:00Z',
+    };
+    const ok = (body) => ({ ok: true, status: 200, json: async () => body });
+    const offline = () => { throw new TypeError('Failed to fetch'); };
+    const callsTo = (endpoint) => calls.filter((href) => new URL(href).pathname.endsWith(`/${endpoint}`));
+
+    // Runs the action while advancing past the retry delay, so a scheduled retry can fire.
+    async function run(actionFn) {
+      const settled = actionFn().then(() => null, (err) => err);
+      await clock.tickAsync(RF_WRITE_RETRY_DELAY_MS);
+      return settled;
+    }
+
+    beforeEach(async () => {
+      sandbox = sinon.createSandbox();
+      responders = {};
+      calls = [];
+      setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event' }));
+      sandbox.stub(window, 'fetch').callsFake(async (url) => {
+        const href = String(url);
+        if (href.includes('session-catalog')) {
+          return ok({ sessions: [], sessionTimes: [], speakers: [], locations: [] });
+        }
+        const endpoint = new URL(href).pathname.split('/').pop();
+        if (responders[endpoint]) {
+          calls.push(href);
+          const next = responders[endpoint].length > 1
+            ? responders[endpoint].shift() : responders[endpoint][0];
+          return next();
+        }
+        return ok({});
+      });
+      initSessionState();
+      await new Promise((resolve) => {
+        const check = () => (sessionsStatus.value === 'ready' ? resolve() : setTimeout(check));
+        check();
+      });
+      clock = sandbox.useFakeTimers({ now: Date.now(), toFake: ['setTimeout'] });
+      logged = [];
+      sandbox.stub(window.lana, 'log').callsFake((msg) => logged.push(msg));
+      auth.value = { isLoggedIn: true, isRegistered: true, userFirstName: null };
+      sessions.value = [session];
+      toasts.value = [];
+    });
+
+    afterEach(() => {
+      sandbox.restore();
+      setMetadata('tier-1-event-config', '');
+      toasts.value = [];
+    });
+
+    it('re-sends the same add once after a network error and saves without a toast', async () => {
+      responders.addSession = [offline, () => ok({ responseCode: '0' })];
+      await run(() => toggleScheduleWithFeedback(session, { eventConfig: {}, isScheduled: false }));
+      const adds = callsTo('addSession');
+      expect(adds).to.have.lengthOf(2);
+      expect(adds[1]).to.equal(adds[0]);
+      expect(callsTo('removeSession')).to.have.lengthOf(0);
+      expect(scheduled.value.has(session.id)).to.be.true;
+      expect(pendingActions.value.has(session.id)).to.be.false;
+      expect(toasts.value.map((t) => t.message)).to.deep.equal(['Added to schedule']);
+    });
+
+    it('treats an already-scheduled answer on the retry as success', async () => {
+      responders.addSession = [
+        () => ({ ok: false, status: 502, json: async () => ({}) }),
+        () => ok({ responseCode: '15' }),
+      ];
+      const error = await run(() => toggleScheduleAction(session));
+      expect(error).to.be.null;
+      expect(callsTo('addSession')).to.have.lengthOf(2);
+      expect(scheduled.value.has(session.id)).to.be.true;
+    });
+
+    it('retries a remove as a remove, never as an add', async () => {
+      scheduled.value = new Set([session.id]);
+      responders.removeSession = [offline, () => ok({ responseCode: '0' })];
+      const error = await run(() => toggleScheduleAction(session));
+      expect(error).to.be.null;
+      expect(callsTo('removeSession')).to.have.lengthOf(2);
+      expect(callsTo('addSession')).to.have.lengthOf(0);
+      expect(scheduled.value.has(session.id)).to.be.false;
+    });
+
+    it('after two failures, keeps the saved state, clears pending, toasts, and logs status once', async () => {
+      responders.addSession = [() => ({ ok: false, status: 503, json: async () => ({}) })];
+      await run(() => toggleScheduleWithFeedback(session, { eventConfig: {}, isScheduled: false }));
+      expect(callsTo('addSession')).to.have.lengthOf(2);
+      expect(scheduled.value.has(session.id)).to.be.false;
+      expect(pendingActions.value.has(session.id)).to.be.false;
+      expect(toasts.value.map((t) => t.message)).to.deep.equal(['Something went wrong. Please try again.']);
+      const finalLogs = logged.filter((msg) => msg.includes('add to your schedule failed'));
+      expect(finalLogs).to.have.lengthOf(1);
+      expect(finalLogs[0]).to.include('"status":503');
+    });
+
+    [
+      ['registration (responseCode 27)', () => ok({ responseCode: '27' }), 'registration-required'],
+      ['an unknown RF responseCode', () => ok({ responseCode: '99' }), 'network'],
+      ['a 4xx response', () => ({ ok: false, status: 401, json: async () => ({}) }), 'network'],
+    ].forEach(([label, respond, reason]) => {
+      it(`does not retry a schedule write rejected for ${label}`, async () => {
+        responders.addSession = [respond];
+        const error = await run(() => toggleScheduleAction(session));
+        expect(error.reason).to.equal(reason);
+        expect(callsTo('addSession')).to.have.lengthOf(1);
+        expect(scheduled.value.has(session.id)).to.be.false;
+        expect(pendingActions.value.has(session.id)).to.be.false;
+      });
+    });
+
+    it('logs the RF responseCode on a final failure', async () => {
+      responders.addSession = [() => ok({ responseCode: '99' })];
+      await run(() => toggleScheduleWithFeedback(session, { eventConfig: {}, isScheduled: false }));
+      const finalLogs = logged.filter((msg) => msg.includes('add to your schedule failed'));
+      expect(finalLogs).to.have.lengthOf(1);
+      expect(finalLogs[0]).to.include('"responseCode":"99"');
+    });
+
+    it('never retries a favorite, because toggleSessionInterest is a server-side toggle', async () => {
+      responders.toggleSessionInterest = [offline, () => ok({ responseCode: '0' })];
+      const error = await run(() => toggleFavoriteAction(session));
+      expect(error.reason).to.equal('network');
+      expect(callsTo('toggleSessionInterest')).to.have.lengthOf(1);
+      expect(favorited.value.has(session.id)).to.be.false;
+      expect(pendingActions.value.has(session.id)).to.be.false;
     });
   });
 });
