@@ -65,6 +65,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `summit-quote-mosaic` | EMA POC (Summit): row 1 quote (heading, attribution), row 2 one cell per photo column; quote beside photo columns that drift past each other on scroll from 1024px (static below and under reduced motion); source sizes per breakpoint. |
 | `summit-price-table` | EMA POC (Summit): grey pricing panel; row 1 title (heading + note), then one row per pass (name + note, up to 4 price cells: amount + label). Equal right-aligned price columns from 1024px, wrapped below the name under 1024px; rows alternate white/grey. |
 | `summit-faq` | EMA POC (Summit): one FAQ group panel; row 1 group title, then category rows (category heading + questions h4 with answers; native details, closed by default) or one open card of questions and answers. |
+| `summit-split-hero` | EMA POC (Summit): online-page opener; one row: video (Milo autoplay video link) or picture | red text panel (heading, optional text and button). Side by side from 1024px (`media-end` = video right), stacked below. |
 | `session-state-demo` | Developer reference for reading shared signals and invoking session actions; not a production event-page surface. |
 
 For behavior beyond the catalog, read [timing](timing-framework.md),
