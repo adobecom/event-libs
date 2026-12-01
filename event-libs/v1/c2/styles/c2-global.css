@@ -180,6 +180,56 @@
 }
 
 /*
+ * Opt-in `rounded-overlap` section style (on a dark band): the section before it gets 32px rounded
+ * bottom corners and sits over the band's top edge, like the summit.adobe.com rounded white area
+ * (.max-rounded-bottom-wrapper) above the dark promo band. The band moves up 32px and gets a 32px
+ * transparent top border, so its own (authored) top spacing is unchanged and its background
+ * colour shows behind the corners. Documented exception: the 32px is the corner radius, not page
+ * spacing.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section:has(+ .section.rounded-overlap) {
+  position: relative;
+  z-index: 1;
+  border-radius: 0 0 32px 32px;
+  background-color: var(--s2a-color-background-default, #fff);
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-overlap {
+  margin-top: -32px;
+  border-top: 32px solid transparent;
+}
+
+/*
+ * Opt-in `max-width-10` section style (with `container`): from 768px the section content uses
+ * 10 of the 12 grid columns of the current content width, centred (at most Milo's
+ * --grid-width-10), e.g. the summit-online agenda day cards (two ~482px cards centred in
+ * ~1000px at 1440px). Milo's --grid-width-10 alone is 10/12 of the 1920px grid maximum, so it
+ * would not narrow anything below that width. Mobile is unchanged.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.container.max-width-10 {
+    --grid-content-width: min(var(--grid-width-10), calc((100% - 2 * var(--grid-margin-width)) * 10 / 12));
+  }
+}
+
+/*
+ * Opt-in `list-columns` option for Milo C2 rich-content (`Rich Content (…, list-columns)`): from
+ * 768px a list flows into two 375px columns (top to bottom), like the two benefit columns of the
+ * summit-online "Upgrade to the full Adobe Summit experience" band. Mobile stays one column.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.list-columns .content ul {
+    columns: 2;
+    column-gap: 0;
+    max-width: 750px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.list-columns .content li {
+    break-inside: avoid;
+  }
+}
+
+/*
  * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
  * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
  * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
