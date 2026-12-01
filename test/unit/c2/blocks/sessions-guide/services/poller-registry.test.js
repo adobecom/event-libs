@@ -390,7 +390,12 @@ describe('poller registry: event window', () => {
 
     await clock.tickAsync(30_000);
     expect(calls.length).to.equal(2);
-    expect(clock.countTimers()).to.equal(0);
+
+    // Nothing restarts it: not more time, not the tab becoming visible, not new ids.
+    await clock.tickAsync(60 * 60_000);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await clock.tickAsync(0);
+    expect(calls.length).to.equal(2);
 
     registerStreamIds(['cross-new']);
     await clock.tickAsync(60_000);
