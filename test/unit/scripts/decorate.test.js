@@ -378,6 +378,19 @@ describe('updateRSVPButtonState', () => {
     expect(rsvpBtn.el.getAttribute('tabindex')).to.equal('-1');
   });
 
+  it('shows toWaitlist when the count is at the limit, waitlisting is on and isFull is not set yet', async () => {
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    stubFetchByUrl(sandbox, {
+      eventResponse: {
+        json: () => ({ allowWaitlisting: true, attendeeCount: 1, attendeeLimit: 1 }),
+        ok: true,
+      },
+    });
+    await updateRSVPButtonState(rsvpBtn);
+    expect(rsvpBtn.el.textContent).to.equal('waitlist-cta-text');
+    expect(rsvpBtn.el.classList.contains('disabled')).to.be.false;
+  });
+
   it('uses event capacity when campaign in URL but getCampaign fails', async () => {
     setMetadata('allow-wait-listing', 'false');
     window.history.replaceState({}, '', `${originalHref.split('?')[0]}?campaign=camp-1`);

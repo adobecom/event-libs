@@ -785,6 +785,22 @@ describe('Adobe Event Service API', () => {
     });
 
     [
+      ['the count is at the limit, isFull is unset and waitlisting is on', { attendeeCount: 1, attendeeLimit: 1, allowWaitlisting: true }, 'waitlisted'],
+      ['the count is over the limit and waitlisting is the string "true"', { attendeeCount: 3, attendeeLimit: 2, allowWaitlisting: 'true' }, 'waitlisted'],
+      ['the count is under the limit', { attendeeCount: 0, attendeeLimit: 1, allowWaitlisting: true }, 'registered'],
+      ['there is no attendeeLimit', { attendeeCount: 5, allowWaitlisting: true }, 'registered'],
+      ['the count is at the limit but waitlisting is off', { attendeeCount: 1, attendeeLimit: 1, allowWaitlisting: false }, 'registered'],
+    ].forEach(([title, eventData, expected]) => {
+      it(`sends registrationStatus ${expected} when ${title}`, async () => {
+        const fetchStub = stubFlow({ event: { eventId, isFull: false, ...eventData }, submit: { registrationStatus: expected } });
+
+        await api.registerForEvent(eventId, attendeeData);
+
+        expect(JSON.parse(writeCalls(fetchStub)[0].args[1].body).registrationStatus).to.equal(expected);
+      });
+    });
+
+    [
       ['has no attendeeLimit', { campaignId: 'camp-1', attendeeCount: 50, waitlistAttendeeCount: 0 }, 'registered'],
       ['has capacity and no waitlist', { campaignId: 'camp-1', attendeeLimit: 100, attendeeCount: 50, waitlistAttendeeCount: 0 }, 'registered'],
       ['attendeeLimit equals attendeeCount', { campaignId: 'camp-1', attendeeLimit: 100, attendeeCount: 100, waitlistAttendeeCount: 0 }, 'waitlisted'],

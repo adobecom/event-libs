@@ -1,4 +1,4 @@
-import { deleteAttendeeFromEvent, registerForEvent, getRsvpErrorDetails, getAttendee, getEvent, getCampaign, registerForSessionTime } from '../../utils/esp-controller.js';
+import { deleteAttendeeFromEvent, registerForEvent, getRsvpErrorDetails, getAttendee, getEvent, getCampaign, registerForSessionTime, isEventAtCapacity, isWaitlistingEnabled } from '../../utils/esp-controller.js';
 import BlockMediator from '../../deps/block-mediator.min.js';
 import { signIn, decorateEvent } from '../../utils/decorate.js';
 import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage, getRsvpTokenAlreadyRegisteredMessage, getRsvpInvalidSubmissionMessage, getRsvpFieldErrorMessage, getRsvpDeclinedMessage, getMultiSelectMoreSuffixMessage } from '../../utils/dictionary-manager.js';
@@ -335,8 +335,8 @@ export async function getFullState(eventId) {
     return { full: false, waitlistEnabled: false, usedCampaign: false };
   }
 
-  const { isFull, allowWaitlisting, attendeeCount, attendeeLimit } = eventObj.data;
-  full = isFull || (!allowWaitlisting && +attendeeCount >= +attendeeLimit);
+  const { allowWaitlisting } = eventObj.data;
+  full = isEventAtCapacity(eventObj.data);
   waitlistEnabled = allowWaitlisting;
 
   const campaignId = new URLSearchParams(window.location.search).get('campaign');
@@ -353,10 +353,7 @@ export async function getFullState(eventId) {
   return { full, waitlistEnabled, usedCampaign };
 }
 
-export function isWaitlistingEnabled(eventObj) {
-  const { allowWaitlisting } = eventObj?.data || {};
-  return allowWaitlisting === true || allowWaitlisting === 'true';
-}
+export { isWaitlistingEnabled };
 
 async function getFullMessageKey(waitlistErrorKey, noWaitlistErrorKey) {
   const eventObj = await getEvent(getMetadata('event-id'));

@@ -1143,6 +1143,16 @@ describe('Events Form', () => {
       expect(state.waitlistEnabled).to.be.false;
     });
 
+    it('getFullState treats a waitlist event at its limit as full even when isFull is not set yet', async () => {
+      stubFetchByUrl({
+        json: () => ({ allowWaitlisting: true, attendeeCount: 1, attendeeLimit: 1 }),
+        ok: true,
+      });
+      const state = await getFullState('test-event-id');
+      expect(state.full).to.be.true;
+      expect(state.waitlistEnabled).to.be.true;
+    });
+
     it('getFullState returns campaign-based full when campaign in URL and campaign full', async () => {
       window.history.replaceState({}, '', `${originalHref.split('?')[0]}?campaign=camp-1`);
       stubFetchByUrl(

@@ -8,7 +8,7 @@ import {
   CAMPAIGN_ID_PATTERN,
 } from './constances.js';
 import BlockMediator from '../deps/block-mediator.min.js';
-import { getEvent, getCampaign } from './esp-controller.js';
+import { getEvent, getCampaign, isEventAtCapacity } from './esp-controller.js';
 import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage } from './dictionary-manager.js';
 import {
   getMetadata,
@@ -194,9 +194,8 @@ export async function updateRSVPButtonState(rsvpBtn) {
   let waitlistEnabled = getMetadata('allow-wait-listing') === 'true';
 
   if (eventInfo.ok) {
-    const { isFull, allowWaitlisting, attendeeCount, attendeeLimit, inviteOnly } = eventInfo.data;
-    eventFull = isFull
-      || (!allowWaitlisting && attendeeCount >= attendeeLimit);
+    const { allowWaitlisting, inviteOnly } = eventInfo.data;
+    eventFull = isEventAtCapacity(eventInfo.data);
     waitlistEnabled = allowWaitlisting;
     BlockMediator.set('eventData', eventInfo.data);
 
