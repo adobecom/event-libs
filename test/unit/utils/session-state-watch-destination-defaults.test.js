@@ -53,14 +53,14 @@ describe('getWatchDestination — .html follows the current page', () => {
   it('carries serverTime on .html fallback destinations', () => {
     window.history.replaceState(null, '', '/max-new.html?serverTime=1794339000000&sessions=');
     expect(getWatchDestination(session({ isLivestreamed: true }), 'live', 1_794_339_070_000))
-      .to.equal('/max.html?serverTime=1794339070000');
+      .to.equal('/max.html?servertime=1794339070000');
     expect(getWatchDestination(session({ isOnline: true }), 'live', 1_794_339_070_000))
-      .to.equal('/max/2026/broadcast.html?watch=s1&serverTime=1794339070000');
+      .to.equal('/max/2026/broadcast.html?watch=s1&servertime=1794339070000');
   });
 
   it('carries serverTime without adding a watch param for metadata-only sessions', () => {
     window.history.replaceState(null, '', '/max/2026/sessions/some-session?serverTime=1794339000000');
     expect(getWatchDestination(session({ isOnline: true, id: undefined }), 'live', 1_794_339_070_000))
-      .to.equal('/max/2026/broadcast?serverTime=1794339070000');
+      .to.equal('/max/2026/broadcast?servertime=1794339070000');
   });
 });

@@ -1,12 +1,14 @@
 import { getHomepagePath, getBroadcastPath } from './tier-1-event-config.js';
 import { MAX_EVENT_PAGES } from './constances.js';
+import { getServerTimeParam, setServerTimeParam } from './server-time-param.js';
 
-// `?serverTime=<ms>` simulates landing at a given instant; an origin, not a freeze — the clock
-// keeps advancing. Works in every environment, including production — matching the timing
-// framework's own `?timing=`/`?serverTime=` params, which have never been environment-gated.
+// `?servertime=<ms>` (legacy `?serverTime=` still works) simulates landing at a given instant; an
+// origin, not a freeze — the clock keeps advancing. Works in every environment, including
+// production — matching the timing framework's own `?timing=`/`?servertime=` params, which have
+// never been environment-gated.
 const SERVER_TIME_ORIGIN = (() => {
   try {
-    const raw = new URLSearchParams(window.location.search).get('serverTime');
+    const raw = getServerTimeParam();
     const ms = raw ? parseInt(raw, 10) : NaN;
     return Number.isFinite(ms) ? ms : null;
   } catch {
@@ -87,7 +89,7 @@ export function isBroadcastEligible(session) {
 
 export function buildWatchUrl(path, sessionId, nowMs = getNowMs()) {
   if (!path) return '';
-  const serverTime = new URLSearchParams(window.location.search).get('serverTime');
+  const serverTime = getServerTimeParam();
   if (!sessionId && !serverTime) return path;
 
   const hashIndex = path.indexOf('#');
@@ -97,17 +99,18 @@ export function buildWatchUrl(path, sessionId, nowMs = getNowMs()) {
   const base = queryIndex < 0 ? href : href.slice(0, queryIndex);
   const params = new URLSearchParams(queryIndex < 0 ? '' : href.slice(queryIndex + 1));
   if (sessionId) params.set('watch', sessionId);
-  if (serverTime) params.set('serverTime', String(nowMs));
+  if (serverTime) setServerTimeParam(params, String(nowMs));
   return `${base}?${params}${hash}`;
 }
 
-// Forwards a test `?serverTime` to an absolute URL (e.g. an MPC player iframe) as the simulated
-// current time; returns `url` unchanged without one, or when it can't be parsed.
+// Forwards a test `?servertime` to an absolute URL (e.g. an MPC player iframe, which only reads the
+// lowercase spelling) as the simulated current time; returns `url` unchanged without one, or when
+// it can't be parsed.
 export function withServerTime(url, nowMs = getNowMs()) {
-  if (!url || !new URLSearchParams(window.location.search).get('serverTime')) return url;
+  if (!url || !getServerTimeParam()) return url;
   try {
     const target = new URL(url);
-    target.searchParams.set('serverTime', String(nowMs));
+    setServerTimeParam(target.searchParams, String(nowMs));
     return target.href;
   } catch {
     return url;

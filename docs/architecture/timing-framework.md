@@ -109,10 +109,14 @@ all plugin channels; the current initializer has no general worker-disposal API.
 | Query parameter | Behavior |
 | --- | --- |
 | `timing=<epoch-ms>` | Position at the supplied time and stop subsequent timer polling. |
-| `serverTime=<epoch-ms>` | Start an offset clock at that time and continue advancing/polling. |
+| `servertime=<epoch-ms>` | Start an offset clock at that time and continue advancing/polling. |
 | `avoidStreamEndFlag=true` | Ignore MR overrun/stream-end rules and use timing for those transitions; MR players skip their stream-end listener. |
 
-`timing` takes precedence over `serverTime`. These switches are not
+`timing` takes precedence over `servertime`. The legacy camelCase `serverTime` is
+still read when `servertime` is absent, but forwarded links (Broadcast, MPC player
+iframes) always write the lowercase `servertime` that external players expect.
+Chrono-box passes the value to workers as `testingData.serverTime`, so deployed
+`worker-traditional.js` copies keep working. These switches are not
 production-environment gated. Never leave QA parameters on production links.
 See [testing](testing.md): unit tests import the module worker, not the deployed
 traditional entry, so parity and actual browser worker loading need attention.

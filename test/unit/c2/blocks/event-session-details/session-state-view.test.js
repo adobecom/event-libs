@@ -774,13 +774,13 @@ describe('session-state-view', () => {
         const { statusSlot, primaryCtaSlot } = slots();
         stop = mountSessionState({ statusSlot, primaryCtaSlot });
         const watch = primaryCtaSlot.querySelector('.session-watch-now');
-        expect(new URL(watch.href).searchParams.get('serverTime')).to.equal(String(originMs));
+        expect(new URL(watch.href).searchParams.get('servertime')).to.equal(String(originMs));
 
         clock.tick(70_000);
         watch.addEventListener('click', (e) => e.preventDefault());
         watch.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
         expect(primaryCtaSlot.querySelector('.session-watch-now')).to.equal(watch);
-        expect(new URL(watch.href).searchParams.get('serverTime')).to.equal(String(originMs + 70_000));
+        expect(new URL(watch.href).searchParams.get('servertime')).to.equal(String(originMs + 70_000));
       } finally {
         stop?.();
         clock.restore();
@@ -826,7 +826,7 @@ describe('session-state-view', () => {
         const url = new URL(watch.href);
         expect(url.pathname).to.match(/\/broadcast(\.html)?$/);
         expect(url.searchParams.get('watch')).to.equal('5e25cec1-7733-4c82-a583-d8ea7b96dd6f');
-        expect(url.searchParams.get('serverTime')).to.equal(String(originMs));
+        expect(url.searchParams.get('servertime')).to.equal(String(originMs));
       });
 
       it('keeps ?watch= when the link is refreshed at click time', () => {
@@ -837,7 +837,7 @@ describe('session-state-view', () => {
         watch.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
         const url = new URL(watch.href);
         expect(url.searchParams.get('watch')).to.equal('sid-1');
-        expect(url.searchParams.get('serverTime')).to.equal(String(originMs + 70_000));
+        expect(url.searchParams.get('servertime')).to.equal(String(originMs + 70_000));
       });
 
       it('still sends a livestreamed session to the homepage, without ?watch=', () => {
