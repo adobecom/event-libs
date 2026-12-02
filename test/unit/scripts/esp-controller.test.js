@@ -785,6 +785,35 @@ describe('Adobe Event Service API', () => {
     });
 
     [
+      ['the count is at the limit, isFull is unset and waitlisting is on', { attendeeCount: 1, attendeeLimit: 1, allowWaitlisting: true }, 'waitlisted'],
+      ['the count is over the limit and waitlisting is the string "true"', { attendeeCount: 3, attendeeLimit: 2, allowWaitlisting: 'true' }, 'waitlisted'],
+      ['the count is under the limit', { attendeeCount: 0, attendeeLimit: 1, allowWaitlisting: true }, 'registered'],
+      ['there is no attendeeLimit', { attendeeCount: 5, allowWaitlisting: true }, 'registered'],
+      ['the count is at the limit but waitlisting is off', { attendeeCount: 1, attendeeLimit: 1, allowWaitlisting: false }, 'registered'],
+      ['the count is at the limit but waitlisting is the string "false"', { attendeeCount: 1, attendeeLimit: 1, allowWaitlisting: 'false' }, 'registered'],
+    ].forEach(([title, eventData, expected]) => {
+      it(`sends registrationStatus ${expected} when ${title}`, async () => {
+        const fetchStub = stubFlow({ event: { eventId, isFull: false, ...eventData }, submit: { registrationStatus: expected } });
+
+        await api.registerForEvent(eventId, attendeeData);
+
+        expect(JSON.parse(writeCalls(fetchStub)[0].args[1].body).registrationStatus).to.equal(expected);
+      });
+    });
+
+    it('waitlists when the event is at its limit even though the campaign still has room', async () => {
+      const fetchStub = stubFlow({
+        event: { eventId, isFull: false, allowWaitlisting: true, attendeeCount: 1, attendeeLimit: 1 },
+        campaign: { json: () => ({ attendeeLimit: 10, attendeeCount: 0, waitlistAttendeeCount: 0 }), ok: true },
+        submit: { registrationStatus: 'waitlisted' },
+      });
+
+      await api.registerForEvent(eventId, { ...attendeeData, campaignId: 'camp-1' });
+
+      expect(JSON.parse(writeCalls(fetchStub)[0].args[1].body).registrationStatus).to.equal('waitlisted');
+    });
+
+    [
       ['has no attendeeLimit', { campaignId: 'camp-1', attendeeCount: 50, waitlistAttendeeCount: 0 }, 'registered'],
       ['has capacity and no waitlist', { campaignId: 'camp-1', attendeeLimit: 100, attendeeCount: 50, waitlistAttendeeCount: 0 }, 'registered'],
       ['attendeeLimit equals attendeeCount', { campaignId: 'camp-1', attendeeLimit: 100, attendeeCount: 100, waitlistAttendeeCount: 0 }, 'waitlisted'],
