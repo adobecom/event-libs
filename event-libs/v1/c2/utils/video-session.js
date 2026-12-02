@@ -4,7 +4,7 @@ import { getAttrText, getAttrValues } from './custom-attributes.js';
 import { hasOnDemandFormat, parseDvrDelayHours } from '../../services/sessions/sessions-api.js';
 import { getEventStartMs } from '../../utils/tier-1-event-config.js';
 import {
-  registerStreamIds, unregisterStreamIds, subscribe as subscribeToPoller,
+  registerStreamIds, unregisterStreamIds, subscribe as subscribeToPoller, isOutsideEventWindow,
 } from '../../services/sessions/poller.js';
 import { logError } from '../../utils/lana-log.js';
 
@@ -319,10 +319,15 @@ export function watchPlaybackPhase(session, onChange, { eventStartMs } = {}) {
       emitIfChanged();
     }, [session.mrStreamId]);
     registerStreamIds([session.mrStreamId]);
-    // Defer the first emit until the poll answers, so a live session doesn't briefly show DVR first.
-    // But if the poll never answers (endpoint down), fall back to a clock-based phase after a short
-    // wait so the player never stays blank; a later poll result still overrides it.
-    firstEmitTimerId = setTimeout(() => { if (!emitted) emitIfChanged(); }, POLL_FIRST_EMIT_FALLBACK_MS);
+    if (isOutsideEventWindow()) {
+      // The poller doesn't poll outside the event window, so the clock decides right away.
+      emitIfChanged();
+    } else {
+      // Defer the first emit until the poll answers, so a live session doesn't briefly show DVR
+      // first. But if the poll never answers (endpoint down), fall back to a clock-based phase
+      // after a short wait so the player never stays blank; a later poll result still overrides it.
+      firstEmitTimerId = setTimeout(() => { if (!emitted) emitIfChanged(); }, POLL_FIRST_EMIT_FALLBACK_MS);
+    }
   } else {
     emitIfChanged();
   }
