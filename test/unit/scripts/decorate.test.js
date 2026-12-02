@@ -391,6 +391,27 @@ describe('updateRSVPButtonState', () => {
     expect(rsvpBtn.el.classList.contains('disabled')).to.be.false;
   });
 
+  it('keeps toWaitlist when the event is at its limit but the campaign still has room', async () => {
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    window.history.replaceState({}, '', `${originalHref.split('?')[0]}?campaign=camp-1`);
+    stubFetchByUrl(sandbox, {
+      eventResponse: { json: () => ({ allowWaitlisting: true, attendeeCount: 1, attendeeLimit: 1 }), ok: true },
+      campaignResponse: { json: () => ({ attendeeLimit: 10, attendeeCount: 0, waitlistAttendeeCount: 0 }), ok: true },
+    });
+    await updateRSVPButtonState(rsvpBtn);
+    expect(rsvpBtn.el.textContent).to.equal('waitlist-cta-text');
+  });
+
+  it('shows eventClosed, not toWaitlist, when allowWaitlisting is the string "false" at the limit', async () => {
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    stubFetchByUrl(sandbox, {
+      eventResponse: { json: () => ({ allowWaitlisting: 'false', attendeeCount: 1, attendeeLimit: 1 }), ok: true },
+    });
+    await updateRSVPButtonState(rsvpBtn);
+    expect(rsvpBtn.el.textContent).to.equal('event-full-cta-text');
+    expect(rsvpBtn.el.classList.contains('disabled')).to.be.true;
+  });
+
   it('uses event capacity when campaign in URL but getCampaign fails', async () => {
     setMetadata('allow-wait-listing', 'false');
     window.history.replaceState({}, '', `${originalHref.split('?')[0]}?campaign=camp-1`);

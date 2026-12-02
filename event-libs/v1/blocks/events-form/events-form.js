@@ -335,16 +335,16 @@ export async function getFullState(eventId) {
     return { full: false, waitlistEnabled: false, usedCampaign: false };
   }
 
-  const { allowWaitlisting } = eventObj.data;
   full = isEventAtCapacity(eventObj.data);
-  waitlistEnabled = allowWaitlisting;
+  waitlistEnabled = isWaitlistingEnabled(eventObj);
 
   const campaignId = new URLSearchParams(window.location.search).get('campaign');
   if (campaignId && CAMPAIGN_ID_PATTERN.test(campaignId)) {
     const campaignInfo = await getCampaign(eventId, campaignId);
     if (campaignInfo.ok && campaignInfo.data.attendeeLimit != null) {
       const { attendeeLimit: campLimit, attendeeCount: campCount, waitlistAttendeeCount } = campaignInfo.data;
-      full = campLimit === campCount
+      // a campaign with room can't make a full event registrable: ESP checks event capacity too
+      full = full || campLimit === campCount
         || (campLimit > campCount && waitlistAttendeeCount > 0);
       usedCampaign = true;
     }
