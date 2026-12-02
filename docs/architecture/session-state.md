@@ -9,7 +9,7 @@ Unlike the timing plugin's one-time status fetch, this shared MR service polls
 off with jitter up to 5 minutes (or `Retry-After`) after 403/429/5xx/network
 errors, skipping scheduled polls in hidden tabs, and polling again as soon as the
 tab is shown. Polls only run inside the Tier 1 `eventStartDateTime`–`eventEndDateTime`
-window (by `getNowMs()`, so `?serverTime=` applies): before the start the first
+window (by `getNowMs()`, so `?servertime=` applies): before the start the first
 poll waits for it, and from the end on every registrant stops with no requests.
 At the end the poller also publishes every tracked stream as inactive, so a stream
 that was live at the cutoff doesn't stay "live" on an open page.

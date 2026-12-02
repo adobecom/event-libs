@@ -205,7 +205,7 @@ describe('event-card session routing', () => {
           endTimeUtc: iso(NOW + HOUR),
         }, NOW);
         expect(action).to.deep.equal({
-          type: 'navigate', url: `${MAX_EVENT_PAGES.broadcast}?serverTime=${NOW}`,
+          type: 'navigate', url: `${MAX_EVENT_PAGES.broadcast}?servertime=${NOW}`,
         });
       });
 
@@ -252,7 +252,7 @@ describe('event-card session routing', () => {
           endTimeUtc: iso(NOW + HOUR),
         }, NOW);
         expect(action).to.deep.equal({
-          type: 'navigate', url: `/configured-homepage.html?serverTime=${NOW}#live-marquee`,
+          type: 'navigate', url: `/configured-homepage.html?servertime=${NOW}#live-marquee`,
         });
       });
 

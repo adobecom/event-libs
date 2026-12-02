@@ -231,7 +231,7 @@ When `?avoidStreamEndFlag=true`:
 - **Disables `liveStreamEnd`** — stream ending does not trigger early advance.
 - **Disables landing skip** — `advancePastInactiveMrSlots()` does not skip dead MR slots.
 
-Schedule positioning follows **`toggleTime` only** (plus metadata). Use with `?serverTime=` to preview a specific moment without live MR streams affecting the timeline.
+Schedule positioning follows **`toggleTime` only** (plus metadata). Use with `?servertime=` to preview a specific moment without live MR streams affecting the timeline.
 
 ### Example Scenarios
 
@@ -351,7 +351,7 @@ Schedule positioning follows **`toggleTime` only** (plus metadata). Use with `?s
 ### Testing
 
 The framework includes a testing system that allows:
-- Time manipulation via URL parameters (`?timing=1234567890`, `?serverTime=1234567890`)
+- Time manipulation via URL parameters (`?timing=1234567890`, `?servertime=1234567890`)
 - Mobile Rider stream simulation via URL parameters (`?avoidStreamEndFlag=true`)
 - Simulation of plugin conditions via BroadcastChannel
 - Testing of schedule transitions
@@ -383,13 +383,13 @@ This would simulate the page as if it were running at December 31, 2021 (timesta
 
 **Note**: In testing mode with `timing`, the worker stops continuous polling since you're viewing a fixed point in time. This provides a more accurate representation of what users would see at that exact timestamp.
 
-##### 2. `serverTime` - Running Time Testing
+##### 2. `servertime` - Running Time Testing
 
-The `serverTime` parameter is similar to `timing`, but instead of freezing time at a specific point, it starts the clock at that timestamp and allows time to progress normally.
+The `servertime` parameter is similar to `timing`, but instead of freezing time at a specific point, it starts the clock at that timestamp and allows time to progress normally. Use the all-lowercase spelling: external players such as MPC only read `servertime`. The legacy `serverTime` is still accepted when `servertime` is absent.
 
 **Example Usage:**
 ```
-https://your-site.com/event-page?serverTime=1745510395000
+https://your-site.com/event-page?servertime=1745510395000
 ```
 
 This would simulate the page as if "now" is the specified timestamp, but time continues to advance from that point. Use this when you want to:
@@ -398,7 +398,7 @@ This would simulate the page as if "now" is the specified timestamp, but time co
 - Test schedule progression from a specific starting point
 - Debug transitions that depend on continuous time
 
-**Note**: Unlike `timing`, the worker continues polling with `serverTime`, so you'll see content transitions happen as they would in production, just starting from your specified time.
+**Note**: Unlike `timing`, the worker continues polling with `servertime`, so you'll see content transitions happen as they would in production, just starting from your specified time.
 
 ##### 3. `avoidStreamEndFlag` - Mobile Rider Stream Testing
 
@@ -408,7 +408,7 @@ The `avoidStreamEndFlag` parameter **disables MR stream status for schedule deci
 - No **`liveStreamEnd` underrun** (stream ending does not advance early)
 - No **landing skip** of dead MR slots (`advancePastInactiveMrSlots` is off)
 
-With the flag set, the worker follows **`toggleTime` only** (plus metadata). Combine with `serverTime` to preview a specific schedule window without waiting for live streams.
+With the flag set, the worker follows **`toggleTime` only** (plus metadata). Combine with `servertime` to preview a specific schedule window without waiting for live streams.
 
 **Example Usage:**
 ```
@@ -416,13 +416,13 @@ https://your-site.com/event-page?avoidStreamEndFlag=true
 ```
 
 This is useful for:
-- Previewing which fragment `toggleTime` selects at a given `serverTime`
+- Previewing which fragment `toggleTime` selects at a given `servertime`
 - Verifying schedule authoring without live MR streams blocking or skipping slots
 - Debugging transitions blocked by active streams in production (compare with and without the flag)
 
-You can combine this with `timing` or `serverTime`:
+You can combine this with `timing` or `servertime`:
 ```
-https://your-site.com/event-page?serverTime=1745510395000&avoidStreamEndFlag=true
+https://your-site.com/event-page?servertime=1745510395000&avoidStreamEndFlag=true
 ```
 
 **Note**: This flag only affects Mobile Rider stream checks. Other timing and metadata conditions are still evaluated normally.

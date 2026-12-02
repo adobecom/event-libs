@@ -110,7 +110,7 @@ function eventBounds() {
 }
 
 // 0 inside the event window (or when no bound is configured), the wait until the start
-// before it, and Infinity once it has ended. getNowMs() honors ?serverTime=.
+// before it, and Infinity once it has ended. getNowMs() honors ?servertime=.
 function msUntilEventWindow() {
   const { startMs, endMs } = eventBounds();
   const nowMs = getNowMs();
