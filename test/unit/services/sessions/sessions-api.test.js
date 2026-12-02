@@ -274,6 +274,32 @@ describe('services/sessions/sessions-api', () => {
       expect(full.thumbnailUrl).to.equal('card.jpg');
     });
 
+    it('preserves the video poster through normalization without replacing the card thumbnail', () => {
+      const poster = 'https://images-tv.adobe.com/mpcv3/poster-960x540.jpg';
+      const mapped = mapEslPayloadToRawSessions({
+        ...payload,
+        sessions: [{ ...payload.sessions[0], videoPosterUrl: ` ${poster} ` }],
+      });
+      const [normalized] = normalizeSessions(mapped);
+
+      expect(normalized.videoPosterUrl).to.equal(poster);
+      expect(normalized.thumbnailUrl).to.equal('card.jpg');
+    });
+
+    it('normalizes missing and blank video posters to null without changing card thumbnails', () => {
+      const mapped = mapEslPayloadToRawSessions({
+        ...payload,
+        sessions: [undefined, null, '', ' \t '].map((videoPosterUrl) => ({
+          ...payload.sessions[0], videoPosterUrl,
+        })),
+      });
+
+      normalizeSessions(mapped).forEach((session) => {
+        expect(session.videoPosterUrl).to.be.null;
+        expect(session.thumbnailUrl).to.equal('card.jpg');
+      });
+    });
+
     it('extracts the copyright disclaimer text', () => {
       expect(full.legalDisclaimer).to.equal('<p>Copyright.</p>');
     });

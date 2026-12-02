@@ -47,6 +47,12 @@ DVR-buffer, or on-demand phases. MR activity and DVR timing affect the result;
 simulive has a five-minute pre-roll. `session-video-playlist` renders only for
 on-demand, not DVR-buffer.
 
+Playlist thumbnails prefer the catalog session's `videoPosterUrl` (MPC poster),
+then the existing session thumbnail, then the authored `default-thumbnail`.
+Missing or blank poster values use that fallback chain; image-load failures do
+not switch sources. A current-session row synthesized from page metadata keeps
+its `og:image` fallback. Other session surfaces retain their existing images.
+
 `session-broadcast` has its own catalog schedule resolver and five-second refresh.
 Automatic advancement remains within a provider bucket; manual switching can
 cross buckets. Neither it nor the session-detail player is driven by the
