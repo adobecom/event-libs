@@ -1,5 +1,5 @@
 /*
- * C2 count-up (Summit migration POC): counts the big stat numbers of the Milo C2 base-cards in the same
+ * C2 count-up: counts the big stat numbers of the Milo C2 base-cards in the same
  * section up from 0 when the section scrolls into view, like the summit.adobe.com attendee stats
  * ("95%" counts 0 -> 95 in ~1.5s, linear). As on the source, every number counts again each time it
  * comes back into view (it starts as soon as any of it is visible) and keeps its final value while

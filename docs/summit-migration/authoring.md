@@ -2,6 +2,7 @@
 
 How the summit.adobe.com migration was done, and how to author the migrated pages in DA.
 Block details and commits: `blocks.md`. Paths and pages: `source-site.md`.
+Generic docs for the blocks and styles (not tied to this migration): `event-libs/v1/c2/blocks/<name>/docs/README.md` for `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero` and `count-up`, and `docs/c2-opt-in-styles.md` for the opt-in styles.
 
 ## How the migration was done
 
@@ -41,7 +42,7 @@ Block details and commits: `blocks.md`. Paths and pages: `source-site.md`.
 - **Layout:** `container` (page width); `two-up` / `three-up` / `four-up` card grids; `fill-last-row` stretches an odd last card.
 - **Spacing:** `spacing-xs | sm | md | lg | xl | 2xl | 5xl`, optionally `-top` / `-bottom`. At 1440px: 32, 40, 48, 64, 124, 124, 240px.
 - **Look:** `dark`, `scrim` (dark text background over a photo), a `background` row (image, or video link with `#_autoplay`).
-- **Summit styles:**
+- **Opt-in styles from event-libs:**
 
 | Style | Use for |
 |---|---|

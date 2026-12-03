@@ -1,9 +1,9 @@
 import { createTag } from '../../../utils/utils.js';
 
 /*
- * C2 quote-mosaic (Summit migration POC): a quote beside a mosaic of photo columns that drift past each
- * other while the section scrolls, like the summit.adobe.com quote section (.max-quote-animation
- * on agenda and summit-online).
+ * C2 quote-mosaic: a quote beside a mosaic of photo columns that drift past each other while the
+ * section scrolls. First built for the Adobe Summit migration POC, like the summit.adobe.com quote
+ * section (.max-quote-animation on agenda and summit-online).
  *
  * Authoring:
  *   | Quote Mosaic |

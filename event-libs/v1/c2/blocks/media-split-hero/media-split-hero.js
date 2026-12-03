@@ -1,10 +1,10 @@
 import { getEventConfig, LIBS } from '../../../utils/utils.js';
 
 /*
- * C2 media-split-hero (Summit migration POC): the summit.adobe.com online-page opener (section.marquee-module
- * on /na/faq/online, /na/sponsors/online, /na/speakers/online): a red panel with the white
- * heading (+ optional text and button) beside a looping video, stacked (video first) below
- * 1024px.
+ * C2 media-split-hero: a page opener with a coloured text panel (white heading, optional text and
+ * button) beside a looping video or a picture, stacked (media first) below 1024px. First built for
+ * the Adobe Summit migration POC, from the summit.adobe.com online-page openers
+ * (section.marquee-module, red panel).
  *
  * Authoring (one row, two cells, either order):
  *   | Media Split Hero (media-end) |
