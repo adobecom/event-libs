@@ -1,7 +1,7 @@
 import { createTag, getEventConfig, LIBS } from '../../../utils/utils.js';
 
 /*
- * C2 summit-faq (EMA POC): one FAQ group panel like the summit.adobe.com FAQ page
+ * C2 summit-faq (Summit migration POC): one FAQ group panel like the summit.adobe.com FAQ page
  * (.faq-accordion-container): a grey panel with the group title, then either an open card of
  * questions and answers ("Top questions") or category rows that open to their questions and
  * answers (all closed by default).

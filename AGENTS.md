@@ -94,13 +94,13 @@ Mock external services/SDKs in unit tests. Do not equate mocked Preact or player
 tests with browser verification. See [testing](docs/architecture/testing.md).
 Documentation-only changes need link/content checks, not the browser suite.
 
-## EMA POC (branch `ema-poc` only)
+## Summit migration POC (branch `ema-poc` only)
 
-The Experience Modernization Agent migrates Adobe Summit pages into `adobecom/da-events` (DA content under `/drafts/ema-poc/`). When no Milo or event-libs block fits a Summit pattern, the new block is built here.
+An agentic AI app migrates Adobe Summit pages into `adobecom/da-events` (DA content under `/drafts/ema-poc/`). When no Milo or event-libs block fits a Summit pattern, the new block is built here.
 
 - Migrated Summit pages are C2 (`foundation: c2`), and C2 pages load only `EVENT_BLOCKS_C2` from `event-libs/v1/c2/blocks/`. Put POC block code for those pages there and register it in `EVENT_BLOCKS_C2`; use `event-libs/v1/blocks/` + `EVENT_BLOCKS` only for C1 pages.
 - Prefer reusing or extending an existing block with **opt-in** options (no change unless authored) over a new block; changing an existing block needs approval first. Done so far: a C2 `image-links` (sizes, `ticker`) and `event-card` options (`media-auto`, `card-fluid`, `card-tile`, `card-rich`, `list-columns`).
 - If a new block is unavoidable, name it `summit-<name>` (`summit-<name>.js` + `.css`) so it can't collide with Milo block names, which load from Milo first. Don't change shared code without asking.
 - Test on a migrated page: `https://main--da-events--adobecom.aem.page/drafts/ema-poc/na/<page>?eventlibs=ema-poc`.
-- Record each new block (purpose, authoring structure, pages) in `project/blocks.md` on the `ema-poc` branch of `adobecom/da-events`.
+- Record each new block (purpose, authoring structure, pages) in `docs/summit-migration/blocks.md` (this repo, `ema-poc`); migration notes and rules are in `docs/summit-migration/`.
 - Push only to `ema-poc`. Never push to `dev`, `stage`, or `main`.

@@ -20,7 +20,7 @@ These classes change nothing unless authored, so session cards built by `feature
 | `card-rich` | Keep the authored structure: first heading (or paragraph) is the title, other paragraphs are descriptions, lists become `.card-list`, and the last link-only paragraph is the CTA. Without it, the first three paragraphs are read by position. |
 | `list-columns` | Flow `.card-list` into 2 columns, and from 1024px put the title/description beside a 4-column list (for full-width cards). |
 
-Example (Adobe Summit "experience" pods, EMA POC): `Event Card (media-auto, card-fluid, card-tile, card-rich)`
+Example (Adobe Summit "experience" pods, Summit migration POC): `Event Card (media-auto, card-fluid, card-tile, card-rich)`
 in `two-up, product-grid` sections; the full-width pod adds `list-columns`.
 
 ## Theme

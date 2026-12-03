@@ -1,7 +1,7 @@
 import { getEventConfig, LIBS } from '../../../utils/utils.js';
 
 /*
- * C2 summit-split-hero (EMA POC): the summit.adobe.com online-page opener (section.marquee-module
+ * C2 summit-split-hero (Summit migration POC): the summit.adobe.com online-page opener (section.marquee-module
  * on /na/faq/online, /na/sponsors/online, /na/speakers/online): a red panel with the white
  * heading (+ optional text and button) beside a looping video, stacked (video first) below
  * 1024px.

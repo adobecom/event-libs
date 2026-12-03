@@ -1,7 +1,7 @@
 import { createTag } from '../../../utils/utils.js';
 
 /*
- * C2 summit-price-table (EMA POC): a grey pricing panel with one row per pass, like the
+ * C2 summit-price-table (Summit migration POC): a grey pricing panel with one row per pass, like the
  * summit.adobe.com pricing tables (.pricing-table-module: "Full conference passes",
  * "Preconference and add-ons").
  *
