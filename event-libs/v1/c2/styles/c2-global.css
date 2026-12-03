@@ -151,7 +151,8 @@
  *   grid     from 768px two columns of at most 385px, centred, 22px apart; 46px between rows,
  *            26px from 1024px. Mobile keeps Milo's single column.
  *   photos   the source's 385:400 shape on every viewport (Milo default 4:3)
- *   text     24px above the card title (Milo 16px)
+ *   text     24px above the card title (Milo 16px); title 24px / 1.1 at every width (Milo scales
+ *            it down to 18-20px below 1440px); text #707070 (Milo's subtle grey is darker)
  *   link     a card's own link reads as the source's outlined pill button (Milo's outline
  *            button look: 2px border, 40px tall, 24px side padding), 24px below the text. The
  *            whole card stays clickable (Milo's base-card link overlay).
@@ -179,6 +180,16 @@
 
 :root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground {
   padding-top: 24px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different sections (card-pair vs card-hover) */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground p {
+  color: #707070;
 }
 
 :root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground .standalone-link {

@@ -17,7 +17,7 @@ These styles live in `event-libs/v1/c2/styles/c2-global.css`. They only apply on
 | `info-grid` | Card grids with 56px between rows. `three-up` shows 2 columns from 768px. Photos are 768:610 |
 | `media-natural` | Card photos keep their own shape instead of being cropped to 4:3 |
 | `media-portrait` | Portrait card photos (309:377) |
-| `card-pair` | A centred pair of narrow cards (up to 385px each), with outline-button links |
+| `card-pair` | A centred pair of narrow cards (up to 385px each): 24px titles, grey text, outline-button links |
 | `card-hover` | Cards turn black with white text on hover; the whole card is clickable |
 | `photo-tile` | Photo tiles that reveal a list on hover |
 | `photo-quote` | A quote over a `background` photo |
