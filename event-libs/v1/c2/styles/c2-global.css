@@ -120,32 +120,32 @@
 }
 
 /*
- * Opt-in `summit-grid` section style for Milo C2 `-up` card sections, like the summit.adobe.com
+ * Opt-in `info-grid` section style for Milo C2 `-up` card sections, like the summit.adobe.com
  * information grids (.information-grid on agenda and summit-online): 56px between card rows
  * from 768px (Milo's 8px gutter stays between columns), a `three-up` grid shows 2 columns
  * from 768px and 3 only from 1024px, and card photos use the source's 768:610 shape. Mobile
  * keeps Milo's single column.
  */
 @media (min-width: 768px) {
-  :root:has(meta[name="foundation"][content="c2"]) .section.summit-grid[class*="up"] {
+  :root:has(meta[name="foundation"][content="c2"]) .section.info-grid[class*="up"] {
     row-gap: 56px;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  :root:has(meta[name="foundation"][content="c2"]) .section.summit-grid.three-up {
+  :root:has(meta[name="foundation"][content="c2"]) .section.info-grid.three-up {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* card photos in the source's fixed 768:610 shape (Milo default 4:3); with `media-natural` (e.g.
    the attend grid and its wide banner card) the photos keep their own shape instead (below) */
-:root:has(meta[name="foundation"][content="c2"]) .section.summit-grid .base-card .media picture:not(.icon) img {
+:root:has(meta[name="foundation"][content="c2"]) .section.info-grid .base-card .media picture:not(.icon) img {
   aspect-ratio: 768 / 610;
 }
 
 /*
- * Opt-in `summit-pair` section style for a Milo C2 `two-up` base-card section, like the
+ * Opt-in `card-pair` section style for a Milo C2 `two-up` base-card section, like the
  * summit.adobe.com hotel cards (.hotels-and-travel-information-cards on /na/hotels). Values from
  * the source:
  *   grid     from 768px two columns of at most 385px, centred, 22px apart; 46px between rows,
@@ -159,7 +159,7 @@
  * the source card's own layout, not page spacing.
  */
 @media (min-width: 768px) {
-  :root:has(meta[name="foundation"][content="c2"]) .section.summit-pair[class*="up"] {
+  :root:has(meta[name="foundation"][content="c2"]) .section.card-pair[class*="up"] {
     grid-template-columns: repeat(2, minmax(0, 385px));
     justify-content: center;
     column-gap: 22px;
@@ -168,20 +168,20 @@
 }
 
 @media (min-width: 1024px) {
-  :root:has(meta[name="foundation"][content="c2"]) .section.summit-pair[class*="up"] {
+  :root:has(meta[name="foundation"][content="c2"]) .section.card-pair[class*="up"] {
     row-gap: 26px;
   }
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .media picture:not(.icon) img {
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .media picture:not(.icon) img {
   aspect-ratio: 385 / 400;
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .foreground {
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground {
   padding-top: 24px;
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .foreground .standalone-link {
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground .standalone-link {
   display: inline-flex;
   align-items: center;
   height: 40px;
@@ -192,7 +192,7 @@
   border-radius: 999px;
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .section.summit-pair .base-card .foreground .standalone-link::after {
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground .standalone-link::after {
   content: none;
 }
 
@@ -353,8 +353,8 @@
 }
 
 /*
- * Opt-in `summit-intro` option for Milo C2 rich-content (`Rich Content (heading-1, center,
- * summit-intro[, w-800|w-900|w-1000|w-1100])`): the summit.adobe.com page intro (.max-marquee on
+ * Opt-in `page-intro` option for Milo C2 rich-content (`Rich Content (heading-1, center,
+ * page-intro[, w-800|w-900|w-1000|w-1100])`): the summit.adobe.com page intro (.max-marquee on
  * agenda, pricing, sponsors, summit-online). Values from the source:
  *   eyebrow      16px / 800, #505050
  *   heading      normal (not balanced) line wrapping; 40px below 768px, 80px / 76px from 768px
@@ -363,18 +363,18 @@
  *   w-<px>       the intro is at most that wide from 1024px (source .max-marquee-container.w-<px>)
  * Spacing stays Milo's (8px between lines, section spacing from section metadata).
  */
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content .eyebrow {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content .eyebrow {
   font-weight: 800;
   color: #505050;
 }
 
 /* stylelint-disable-next-line no-descending-specificity -- different elements (rich-content vs card-hover cards) */
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content :is(h1, h2, h3, h4, h5, h6) {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content :is(h1, h2, h3, h4, h5, h6) {
   text-wrap: wrap;
   letter-spacing: -0.03em;
 }
 
-:root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
   min-width: unset;
   width: auto;
   max-width: none;
@@ -382,36 +382,36 @@
 }
 
 @media (min-width: 768px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content :is(h1, h2, h3, h4, h5, h6) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content :is(h1, h2, h3, h4, h5, h6) {
     font-size: 80px;
     line-height: 76px;
     letter-spacing: -0.04em;
   }
 
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
     font-size: 18px;
     line-height: 24px;
   }
 }
 
 @media (min-width: 1024px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content :is(h1, h2, h3, h4, h5, h6) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content :is(h1, h2, h3, h4, h5, h6) {
     letter-spacing: -0.036em;
   }
 
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content {
-    max-width: var(--summit-intro-width, none);
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content {
+    max-width: var(--page-intro-width, none);
     margin-inline: auto;
   }
 
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-800 { --summit-intro-width: 800px; }
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-900 { --summit-intro-width: 900px; }
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-1000 { --summit-intro-width: 1000px; }
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro.w-1100 { --summit-intro-width: 1100px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-800 { --page-intro-width: 800px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-900 { --page-intro-width: 900px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-1000 { --page-intro-width: 1000px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-1100 { --page-intro-width: 1100px; }
 }
 
 @media (min-width: 1440px) {
-  :root:has(meta[name="foundation"][content="c2"]) .rich-content.summit-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
     font-size: 20px;
   }
 }
@@ -735,10 +735,10 @@
 /* stylelint-enable no-descending-specificity */
 
 /*
- * `summit-grid` with `media-natural` (e.g. the attend grid with its wide banner card): the grid's
- * 56px row gap, but photos keep their own shape (media-natural) instead of summit-grid's 768:610.
+ * `info-grid` with `media-natural` (e.g. the attend grid with its wide banner card): the grid's
+ * 56px row gap, but photos keep their own shape (media-natural) instead of info-grid's 768:610.
  * Last in the file so it overrides both.
  */
-:root:has(meta[name="foundation"][content="c2"]) .section.summit-grid.media-natural .base-card .media picture:not(.icon) img {
+:root:has(meta[name="foundation"][content="c2"]) .section.info-grid.media-natural .base-card .media picture:not(.icon) img {
   aspect-ratio: auto 4 / 3;
 }

@@ -43,11 +43,11 @@ const EVENT_BLOCKS_C2 = [
   'event-session-resources',
   'event-youtube',
   'image-links',
-  'summit-count-up',
-  'summit-quote-mosaic',
-  'summit-price-table',
-  'summit-faq',
-  'summit-split-hero',
+  'count-up',
+  'quote-mosaic',
+  'pricing-panel',
+  'faq-panel',
+  'media-split-hero',
 ];
 
 // Only the utilities scripts.js actually needs directly

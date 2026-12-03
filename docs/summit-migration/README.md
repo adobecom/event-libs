@@ -9,7 +9,7 @@ Notes for migrating summit.adobe.com into `adobecom/da-events` with an agentic A
 - Resolve Milo through `LIBS` and event-libs through `EVENT_LIBS`; never hard-code their URLs.
 - **No block code in this repo.** Don't add or change files under `events/` (or `head.html`, config) without asking first.
 - **New blocks go in [adobecom/event-libs](https://github.com/adobecom/event-libs), branch `ema-poc` only:** `event-libs/v1/blocks/<name>/<name>.js` + `<name>.css`, registered in the `EVENT_BLOCKS` array in `event-libs/v1/libs.js`. Follow event-libs' own `AGENTS.md`.
-- Name POC blocks `summit-*` (for example `summit-hotel-list`) so they can't collide with a Milo block, which would load instead.
+- Give new blocks generic, event-agnostic names that describe what they do (for example `faq-panel`, `quote-mosaic`), never an event prefix such as `summit-`: event-libs serves every event. Check the name doesn't collide with a Milo block, which would load instead.
 - Create a new block only when no Milo or event-libs block fits. Author the page content in da-events DA using the new block's name, and record it in `blocks.md` (Gaps and "New blocks in event-libs").
 - Test on the migrated page with `?eventlibs=ema-poc`, e.g. `https://main--da-events--adobecom.aem.page/drafts/ema-poc/na/hotels?eventlibs=ema-poc`.
 - `.hlxignore` excludes markdown; all other committed files are served.
