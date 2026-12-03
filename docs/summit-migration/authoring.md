@@ -1,102 +1,66 @@
-# Authoring guide: migrated Adobe Summit pages (Summit migration POC)
-
-How the summit.adobe.com migration was done, and how to author the migrated pages in DA.
-Block details and commits: `blocks.md`. Paths and pages: `source-site.md`.
-Generic docs for the blocks and styles (not tied to this migration): `event-libs/v1/c2/blocks/<name>/docs/README.md` for `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero` and `count-up`, and `docs/c2-opt-in-styles.md` for the opt-in styles.
+# Authoring guide
 
 ## How the migration was done
 
-1. **Setup (2026-11-24/25).** Goal: prove summit.adobe.com (AEM Sites) can move into Document Authoring (DA) on Edge Delivery through an agentic AI app, without hand-authoring. Rules (`README.md` and the other notes in this folder): content only under `/drafts/ema-poc/` (destination = `/drafts/ema-poc` + source path); reuse Milo, then event-libs; new block code only in `adobecom/event-libs` branch `ema-poc`, with generic names (first named `summit-*`, renamed 2026-12-03); upload and preview only on explicit request; nothing published live.
-2. **Scoping.** `sitemap.xml` has 30 URLs: 15 pages and 15 redirects (redirects not migrated). Pages grouped into 5 templates: info page, landing page, logo directory, form page, FAQ page.
-3. **First pass.** Per template: sample page analysed, page parts mapped to Milo / event-libs blocks, import scripts written and run on all 15 pages, each compared with the source and the scripts corrected. Also built: gnav and footer, 3 speaker-grid fragments and 537 speaker-bio fragments, 4 hero videos and 11 sponsor logos. All uploaded to DA and previewed.
-4. **Milo C2 and page-by-page fixes (2026-11-26 to 12-01).** All pages moved to Milo C2 (`foundation: c2`). Each difference found when comparing with the original was measured on the source, fixed in the import scripts or in event-libs, re-imported, checked in the preview, then uploaded on request.
-5. **event-libs (`ema-poc`, draft PR #622 into `dev`).**
-   - New C2 blocks: `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up`.
-   - C2 support on existing blocks: `image-links`, `event-card` options, `event-carousel` with base-cards.
-   - About 20 opt-in section and text styles in `c2/styles/c2-global.css`; none applies unless authored.
+1. **Scope:** the sitemap has 30 URLs, 15 pages and 15 redirects. The 15 pages were grouped into 5 templates.
+2. **Import:** for each template, the page parts were mapped to Milo and event-libs blocks, import scripts were written, and all pages were imported and compared with the original.
+3. **Extras:** nav and footer, 3 speaker-grid fragments, 537 speaker-bio fragments, 4 hero videos and 11 sponsor logos.
+4. **Milo C2:** all pages moved to C2 (`foundation: c2`). Each difference from the original was fixed in the import scripts or in event-libs, then re-imported and checked.
+5. **event-libs:**
+   - 5 new blocks: `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up`.
+   - C2 support for `image-links`, plus options on `event-card` and `event-carousel`.
+   - About 20 opt-in styles.
 
-**Status.** 15 pages in DA and previewed on EDS, none published. View them with `?eventlibs=ema-poc` until PR #622 is merged. Known gaps:
-- registration, sign-in and live session data (out of scope)
-- pricing "Terms" and sponsor detail side panels
-- the sponsor form (links to the source site)
-- per-viewport hero videos
-- minor spacing and line-break differences
+**Status:** 15 pages are in DA and previewed; none are published.
 
-## Authoring kitchen sink
+**Gaps:** registration and sign-in (out of scope), pricing "Terms" and sponsor detail panels, the sponsor form fields, per-viewport hero videos.
 
-### Before you edit
-- Edit at https://da.live/#/adobecom/da-events/drafts/ema-poc, then **Preview** from DA.
-- Check the preview URL with `?eventlibs=ema-poc`, and hard refresh (Cmd+Shift+R): styles can be cached for up to 2 hours.
-- Every page needs a `Metadata` block with Title, Description, Image and **`foundation | c2`**. Without it, none of the styles below apply.
-- Prefer default content (headings, paragraphs, images, links). Use blocks only for layout.
+## Before you edit
 
-### Buttons and links
-| You type | You get |
+- Edit in [DA](https://da.live/#/adobecom/da-events/drafts/ema-poc), then **Preview**.
+- Check the preview with `?eventlibs=ema-poc`, and hard refresh (Cmd+Shift+R).
+- Every page's `Metadata` needs `foundation | c2`, or none of the styles apply.
+- Re-importing a page replaces DA edits to it. Agree who owns a page first.
+
+## Buttons
+
+| Type | Result |
 |---|---|
-| Link alone in a paragraph, **bold** | Filled button (blue; white on dark sections) |
-| Link alone in a paragraph, *italic* | Outline button |
-| `#_button-fill` at the end of the link URL | Black pill on light sections, white pill on dark ones |
+| **Bold** link alone in a paragraph | Filled button |
+| *Italic* link alone in a paragraph | Outline button |
+| `#_button-fill` at the end of the URL | Black pill (white on dark sections) |
 | Plain link | Text link |
 
-### Sections (`Section Metadata` → `style`)
-- **Layout:** `container` (page width); `two-up` / `three-up` / `four-up` card grids; `fill-last-row` stretches an odd last card.
-- **Spacing:** `spacing-xs | sm | md | lg | xl | 2xl | 5xl`, optionally `-top` / `-bottom`. At 1440px: 32, 40, 48, 64, 124, 124, 240px.
-- **Look:** `dark`, `scrim` (dark text background over a photo), a `background` row (image, or video link with `#_autoplay`).
-- **Opt-in styles from event-libs:**
+## Sections
 
-| Style | Use for |
-|---|---|
-| `rounded-below` | On a photo opener: the next section overlaps it with rounded top corners |
-| `rounded-overlap` | On a dark band: the section above gets rounded bottom corners |
-| `info-grid` | Card grid with 56px between rows |
-| `media-natural` | Card photos keep their own shape (wide banners) |
-| `media-portrait` | Portrait speaker photos |
-| `photo-tile` | Agenda day tiles, schedule shown on hover |
-| `card-pair` | Hotel-style pair of narrow cards with outline buttons |
-| `photo-quote` | Quote over a photo (photo in `background`) |
-| `card-hover` | Speaker cards turn black on hover |
-| `max-width-10` | Narrower centred content |
-| `tab` row (e.g. `agenda, 1`) | Section is panel 1 of the `Tabs` block with that id |
+In `Section Metadata` → `style`:
 
-### Text: `Rich Content (options)`
-One cell holding eyebrow, heading, text and buttons. Options:
+- **Layout:** `container`, `two-up` / `three-up` / `four-up`, `fill-last-row`.
+- **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`.
+- **Look:** `dark`, `scrim`, plus a `background` row (an image, or a video link ending `#_autoplay`).
+- **Opt-in styles:** `info-grid`, `media-natural`, `rounded-below` and more; see [c2-opt-in-styles.md](../c2-opt-in-styles.md).
+- **Tabs:** a `tab | <id>, <n>` row makes the section panel *n* of `Tabs` with that `id`.
 
-| Option | Effect |
-|---|---|
-| `heading-1`, `heading-3`, `heading-4` | Heading size |
-| `center` | Centred text |
-| `page-intro` + `w-800`, `w-900`, `w-1000` or `w-1100` | Page intro sizes and width |
-| `small-title` | Small title line above a large headline (home hero) |
-| `inline-list` | Short list of facts side by side (event dates) |
-| `list-columns` | List in two columns |
-| `narrow-text` | Paragraphs at most 500px wide |
+## Blocks
 
-### Blocks
 | Block | Structure |
 |---|---|
-| `Base Card` (`heading-super` stats, `badge-light`) | Cell 1: heading, text, link. Cell 2: image |
-| `Event Carousel` | Before the cards in a section; the cards become one swipeable row |
-| `Image Links` (`large` / `medium` / `small`, `ticker`) | Row 1: title. Then one linked logo per cell. `ticker` scrolls |
-| `Tabs (center)` | Row 1: a list of tab labels. Row 2: `id` and the tab name. Sections join a tab via their `tab` metadata row |
-| `FAQ Panel` | Optional h2 title row. Then one row per category: h3, then h4 questions with answers |
-| `FAQ Panel (plain)` | No panel; grey rows with a +/x icon |
-| `FAQ Panel (nested)` | Each h4 is itself a closed row (certification exams) |
-| `FAQ Panel (courses)` | One row per course: h3, then description, product, *italic* Register link. An h3-only row is a group heading ("Morning sessions") |
-| `Pricing Panel` | Row 1: h2 and note. One row per pass: name and note, then one cell per price (amount, **label** with date) |
-| `Quote Mosaic` | Row 1: quote (h2 starting with “) and attribution. Row 2: three cells of photos |
-| `Media Split Hero` (`media-end`) | One cell with the video link, one with text and buttons |
-| `Count Up` | Empty block after the stat cards; numbers count up whenever they come into view |
-| `Modal Metadata`, `style` → `drawer` | In a speaker fragment: the bio opens as a right-hand panel |
+| `Rich Content (options)` | One cell: eyebrow, heading, text, buttons. Options include `center`, `page-intro`, `small-title`, `narrow-text` |
+| `Base Card` | Cell 1: text and link. Cell 2: image |
+| `Event Carousel` | Empty block before the cards; the cards become one swipeable row |
+| `Image Links` (`large` / `medium` / `small`, `ticker`) | Row 1: title. Then one linked logo per cell |
+| `Tabs (center)` | Row 1: a list of labels. Row 2: `id`, then the name |
+| `FAQ Panel` (`plain` / `nested` / `courses`) | Rows: h3 category, then h4 questions and answers |
+| `Pricing Panel` | Row 1: title. Then one row per offer: name, then up to 4 prices |
+| `Quote Mosaic` | Row 1: quote and attribution. Row 2: three cells of photos |
+| `Media Split Hero` (`media-end`) | One cell with the video or picture, one with the text |
+| `Count Up` | Empty block after the stat cards |
+| `Modal Metadata` → `style \| drawer` | In a fragment: the modal opens as a side panel |
 
-### Media and fragments
-- **Videos:**
-  1. Upload the mp4 to `/drafts/ema-poc/media/` and preview it.
-  2. Author the `…aem.page/…/media_<hash>.mp4` link it redirects to, with the URL as the link text.
-  3. `content.da.live` links do not play.
-- **Images:** paste them into the page and keep meaningful alt text.
-- **Fragments:** reusable content goes in `/drafts/ema-poc/fragments/`; speaker bios are `fragments/speakers/<name>`.
+Details for each block: `event-libs/v1/c2/blocks/<name>/docs/README.md`.
 
-### Cautions
-- Stay inside `/drafts/ema-poc/`.
-- Re-importing and uploading a page from the agent replaces direct DA edits to that page. Agree who owns a page before re-running an import.
-- Registration, sign-in and live sessions still link to summit.adobe.com.
+## Media and fragments
+
+- **Video:** upload the mp4 to `/drafts/ema-poc/media/` and preview it. Then link the `…/media_<hash>.mp4` address it redirects to. `content.da.live` links don't play.
+- **Images:** paste them in and keep meaningful alt text.
+- **Fragments:** in `/drafts/ema-poc/fragments/`; speaker bios are in `fragments/speakers/<name>`.

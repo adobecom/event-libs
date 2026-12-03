@@ -1,42 +1,31 @@
-# Adobe Summit migration POC (branch `ema-poc`)
+# Adobe Summit migration POC
 
-Notes for migrating summit.adobe.com into `adobecom/da-events` with an agentic AI app. Moved here from `adobecom/da-events` (`ema-poc`, `AGENTS.md` and `project/`) on 2026-12-03; the context below describes how `da-events` loads this library.
+Proof of concept: migrate summit.adobe.com (AEM Sites) into Document Authoring (DA) on Edge Delivery with an agentic AI app, without hand-authoring.
 
-`da-events`: Adobe events pages on Edge Delivery Services with Document Authoring (DA). Code is served under `/events/` (`codeRoot: '/events'`); pages load Milo (`LIBS`) and event-libs (`EVENT_LIBS`) at runtime from `events/scripts/scripts.js`. Milo resolves each block by name: Milo blocks from `LIBS`, event-libs blocks from `EVENT_LIBS`, and any other name from `/events/blocks/<name>/<name>.js` and `.css`. Append `?eventlibs=<branch>` to a preview URL to load event-libs from `<branch>--event-libs--adobecom.aem.live`.
+- **Content:** `adobecom/da-events`, DA folder [`/drafts/ema-poc/`](https://da.live/#/adobecom/da-events/drafts/ema-poc). A copy is in `adobecom/da-bacom` under `/drafts/summit-na/`.
+- **Code:** this repo (`adobecom/event-libs`), branch `ema-poc`, draft PR #622.
+- **Preview:** add `?eventlibs=ema-poc`, e.g. https://main--da-events--adobecom.aem.page/drafts/ema-poc/na/hotels?eventlibs=ema-poc
 
-## Code rules
-- Entry points: `head.html`, `events/scripts/scripts.js`, `events/scripts/utils.js`, `events/styles/styles.css`. Read them before changing loading behavior.
-- Resolve Milo through `LIBS` and event-libs through `EVENT_LIBS`; never hard-code their URLs.
-- **No block code in this repo.** Don't add or change files under `events/` (or `head.html`, config) without asking first.
-- **New blocks go in [adobecom/event-libs](https://github.com/adobecom/event-libs), branch `ema-poc` only:** `event-libs/v1/blocks/<name>/<name>.js` + `<name>.css`, registered in the `EVENT_BLOCKS` array in `event-libs/v1/libs.js`. Follow event-libs' own `AGENTS.md`.
-- Give new blocks generic, event-agnostic names that describe what they do (for example `faq-panel`, `quote-mosaic`), never an event prefix such as `summit-`: event-libs serves every event. Check the name doesn't collide with a Milo block, which would load instead.
-- Create a new block only when no Milo or event-libs block fits. Author the page content in da-events DA using the new block's name, and record it in `blocks.md` (Gaps and "New blocks in event-libs").
-- Test on the migrated page with `?eventlibs=ema-poc`, e.g. `https://main--da-events--adobecom.aem.page/drafts/ema-poc/na/hotels?eventlibs=ema-poc`.
-- `.hlxignore` excludes markdown; all other committed files are served.
+## Rules
 
-## Summit migration POC (branch `ema-poc` only)
+1. Content goes only under `/drafts/ema-poc/`, at `/drafts/ema-poc` + source path (`/na/hotels/` → `/drafts/ema-poc/na/hotels`).
+2. Reuse blocks in this order: Milo, then event-libs. Prefer default content (headings, text, images, links).
+3. Build a new block only when nothing fits: C2 code in `event-libs/v1/c2/blocks/`, registered in `EVENT_BLOCKS_C2`.
+4. Give blocks and styles generic names that say what they do (`faq-panel`, not `summit-faq`), and check they don't clash with a Milo block.
+5. No block code in `da-events`; nothing for the POC is committed there.
+6. Push only to `ema-poc`. Never push to `dev`, `stage` or `main`.
+7. Upload to DA or preview only when asked; never publish live.
+8. Keep import scripts and other migration tooling out of git.
 
-Migrating AEM Sites pages from `https://summit.adobe.com` (page list: `https://summit.adobe.com/sitemap.xml`, 30 URLs) into DA at `https://da.live/#/adobecom/da-events/drafts/ema-poc/`, to prove the migration can be done through an agentic AI app without hand-authoring.
+## Files
 
-Rules for every task:
-- **All content goes under `/drafts/ema-poc/`.** Destination = `/drafts/ema-poc` + source path, e.g. `https://summit.adobe.com/na/hotels/` → `/drafts/ema-poc/na/hotels`. Never create, upload, or overwrite content anywhere else.
-- **Reuse blocks in this order:** Milo (`adobecom/milo`, `libs/blocks/`) → event-libs (`adobecom/event-libs`, `event-libs/v1/blocks/`, catalog in `docs/architecture/blocks.md`). Author content in the structure those blocks expect. See `blocks.md`.
-- Prefer default content (headings, text, images, links) over blocks.
-- Never type secrets in chat or files.
-
-Read these files when the task needs them:
-
-| File | Read when |
+| File | What's in it |
 |---|---|
-| `source-site.md` | Choosing pages, paths, batches, or template groups |
-| `blocks.md` | Choosing a block or authoring its content |
-| `content.md` | Importing, writing, or restructuring content |
-| `design.md` | Changing colors, typography, spacing, or other styles |
-| `decisions.md` | Before changing an agreed convention |
+| [authoring.md](authoring.md) | How the migration was done, and how to edit the pages |
+| [blocks.md](blocks.md) | Which block or style each page pattern uses, and what's still missing |
+| [content.md](content.md) | Content conventions (links, images, metadata, videos, fragments) |
+| [design.md](design.md) | Where the styling comes from |
+| [source-site.md](source-site.md) | Source pages, destination paths, redirects, the bacom copy |
+| [decisions.md](decisions.md) | Agreed conventions and why |
 
-## After each request
-- Migration notes live in `adobecom/event-libs` under `docs/summit-migration/`; commit their changes there on `ema-poc`, with a message that summarizes the request. Nothing for the POC is committed in `adobecom/da-events`. Push **only to `ema-poc`** (or a PR into `ema-poc`). Never push to `main`, `stage`, `dev`, or any other branch.
-- Block code is committed in `adobecom/event-libs` on `ema-poc` only. If this workspace can't push there, describe the block (files and contents) and stop.
-- Never commit migration scaffolding: import scripts, `catalog/`, `migration-work/`, `.hlxignore` edits. They stay in the AI app's workspace.
-- If pages changed, list them and ask whether to upload them to Experience Workspace (only under `/drafts/ema-poc/`).
-- Keep answers short: what changed, where, and anything that needs a decision.
+Block and style reference (generic): `event-libs/v1/c2/blocks/<name>/docs/README.md` and [`docs/c2-opt-in-styles.md`](../c2-opt-in-styles.md).

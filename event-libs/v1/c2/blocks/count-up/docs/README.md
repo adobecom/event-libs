@@ -1,22 +1,16 @@
 # count-up
 
-C2 behaviour-only block: the big stat numbers of the Milo C2 base-cards in the same section count up from 0 each time they come into view.
+Makes the big stat numbers on base-cards count up from 0 each time they scroll into view.
 
 ## Authoring
 
-An empty `Count Up` block in the section, after the stat cards:
-
-| Count Up |
-| --- |
-| |
-
-- Targets: base-card headings with `heading-super` (for example `Base Card (heading-super)` cards whose heading is "95%").
-- The first number in the heading is animated; text around it (`%`, `+`, `$`, grouping commas, decimals) is kept.
-- The block renders nothing (hidden, so it takes no grid cell in a `four-up` section).
+Put an empty `Count Up` block in the same section, after the stat cards (`Base Card (heading-super)`, with headings like "95%").
 
 ## Behaviour
 
-- Each number counts 0 → value in about 1.5s (linear) when any part of it enters the viewport, and again every time it comes back into view; it keeps its final value while out of view. A restart replaces a count still running.
-- The authored value is what search engines, no-JS and reduced-motion users get; while counting, the heading carries the final value as its accessible name.
+- **What counts:** the first number in each `heading-super` heading. Text around it, such as `%`, `+`, `$` or commas, is kept.
+- **When:** about 1.5s, every time the number comes into view. It keeps the final value while out of view.
+- **The block itself:** renders nothing and takes no grid cell.
+- **Without animation:** search engines, no-JS and reduced-motion users see the authored number.
 
-First built for the Adobe Summit migration POC (`/na/attend` attendee stats).
+First used on the Adobe Summit attend page.

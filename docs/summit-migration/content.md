@@ -1,12 +1,22 @@
 # Content
 
-Follow [David's Model](https://www.aem.live/docs/davidsmodel): lean structures, mostly default content.
+Keep structures lean and use mostly default content ([David's Model](https://www.aem.live/docs/davidsmodel)).
 
-- **Text, links, and images:** preserve the source text exactly. Keep links relative when the target page is in this migration (see `source-site.md`); keep absolute `https://summit.adobe.com/...` links for pages that are not migrated or out of scope.
-- **Images:** import into the page's content so they're stored in DA. Keep meaningful alt text from the source; add descriptive alt text where the source has none.
-- **Metadata:** every page gets a `metadata` block with `title`, `description`, and `og:image` from the source page head.
-- **Sections:** use `section-metadata` with a `style` for background or layout variants (for example `dark`, `centered`). Document new styles in `design.md`.
-- **Variants of the same page** (`/email/`, `/media/`, `/online/` children): reuse the parent page's structure; only the text and images change.
-- **Dynamic content** (live sessions, speaker data from APIs, registration): don't fake data. Import what's in the rendered HTML, and list the dynamic parts as gaps in the import report.
-- **Videos (mp4):** upload the file to DA under `/drafts/ema-poc/media/`, then preview it. Edge Delivery moves it to the media bus, and the file's preview redirects to `media_<hash>.mp4`. Author the link as `https://main--da-events--adobecom.aem.page/drafts/ema-poc/media/media_<hash>.mp4` (link text = URL; add `#_autoplay` for background videos). Milo only plays links on a trusted host whose text matches `media_*.mp4`, so a `content.da.live` link is never played (and needs a DA sign-in). If the file changes, preview it again and update the `media_` name.
-- **Fragments:** content repeated across pages (for example the register banner) goes in `/drafts/ema-poc/fragments/` and is included with the Milo `fragment` block.
+| Topic | Rule |
+|---|---|
+| Text | Keep the source text exactly. |
+| Links | Make links relative when the target page is migrated. Otherwise keep the absolute `https://summit.adobe.com/…` link. |
+| Images | Store them in DA with the page. Keep the source alt text, or add descriptive alt text. |
+| Metadata | Every page has a `Metadata` block with title, description, image and `foundation \| c2`. |
+| Sections | Use `Section Metadata` → `style` for layout and look; see [blocks.md](blocks.md). |
+| Page variants (`/online/` etc.) | Reuse the parent page's structure; only the text and images change. |
+| Dynamic content (sessions, registration) | Don't fake it. Import what the page shows and list the rest as a gap. |
+| Fragments | Put repeated content in `/drafts/ema-poc/fragments/` and include it with Milo `fragment`. |
+
+## Videos
+
+1. Upload the mp4 to `/drafts/ema-poc/media/` and preview it.
+2. The preview redirects to `media_<hash>.mp4`. Link that address, with the URL as the link text: `https://main--da-events--adobecom.aem.page/drafts/ema-poc/media/media_<hash>.mp4`.
+3. Add `#_autoplay` for background or looping videos.
+
+Milo only plays `media_*.mp4` links on a trusted host. `content.da.live` links don't play. If the file changes, preview it again and update the `media_` name.

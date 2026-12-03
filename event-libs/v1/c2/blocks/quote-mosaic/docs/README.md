@@ -1,21 +1,23 @@
 # quote-mosaic
 
-C2 quote beside a mosaic of photo columns that drift past each other while the section scrolls.
+A quote beside columns of photos that drift past each other as the page scrolls.
 
 ## Authoring
 
-| Quote Mosaic |  |  |
-| --- | --- | --- |
-| heading = quote (may start with “), paragraph(s) = attribution | | |
-| column 1 photos | column 2 photos | column 3 photos |
+| Row | Content |
+|---|---|
+| 1 | The quote as a heading (it may start with “), then the attribution |
+| 2 | Three cells, one per photo column |
 
-- Photos are decorative (empty alt). Each column repeats its first photo at the end so moving columns never show a gap.
-- Put it in a section with `style: dark` for light text on dark.
+- Photos are decorative, so leave their alt text empty.
+- Use a `dark` section for light text.
 
 ## Layout
 
-- Below 576px: quote above 2 photo columns; from 576px: 3 columns; from 768px: quote beside 2 columns; from 1024px: quote beside 3 columns.
-- From 1024px the columns move vertically with scroll (column 1 up, column 2 down, column 3 up from a lower start).
-- Static, staggered layout below 1024px and with reduced motion.
+| Width | Layout |
+|---|---|
+| Below 768px | Quote above the photos |
+| 768px and up | Quote beside the photos |
+| 1024px and up | Three columns that move as the page scrolls |
 
-First built for the Adobe Summit migration POC (`/na/agenda`, `/na/summit-online`).
+The photos stay still below 1024px and with reduced motion. First used on the Adobe Summit agenda and online pages.
