@@ -1,0 +1,90 @@
+import { createTag } from '../../../utils/utils.js';
+
+/*
+ * C2 image-links: linked logo grid (sponsor tiers, partner logos).
+ *
+ * Authoring matches the C1 block (event-libs/v1/blocks/image-links):
+ *   | Image Links (large | medium | small | ticker) |
+ *   | title row: heading, optional text (may be empty) |
+ *   | [logo](https://partner) | [logo](https://partner) | ... |
+ * Row 1 is always the title row. Every following cell that holds an image becomes one logo;
+ * the image sits inside a link or next to one, and its alt text names the link.
+ * Variants: `large` | `medium` (default) | `small` set the tile size; `ticker` scrolls the
+ * logos in one row with a pause/play button (static grid with reduced motion).
+ * Logos are never cropped (object-fit: contain).
+ */
+
+const SIZES = ['large', 'medium', 'small'];
+
+function getLogo(cell) {
+  const img = cell.querySelector('img');
+  if (!img) return null;
+  const picture = img.closest('picture') || img;
+  const link = cell.querySelector('a[href]');
+  const name = img.getAttribute('alt')?.trim() || link?.textContent.trim() || '';
+  return { picture, img, href: link?.getAttribute('href'), name };
+}
+
+function buildItem({ picture, img, href, name }) {
+  if (!img.getAttribute('alt')) img.setAttribute('alt', name);
+  const tile = href
+    ? createTag('a', { class: 'image-links-tile', href }, picture)
+    : createTag('span', { class: 'image-links-tile' }, picture);
+  return createTag('li', { class: 'image-links-item' }, tile);
+}
+
+function decorateTicker(el, list) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const track = createTag('div', { class: 'image-links-track' }, list);
+  // A hidden copy makes the loop seamless; assistive tech reads the first copy only.
+  const copy = list.cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true');
+  copy.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
+  track.append(copy);
+  const viewport = createTag('div', { class: 'image-links-viewport' }, track);
+
+  const button = createTag('button', {
+    class: 'image-links-toggle',
+    type: 'button',
+    'aria-pressed': 'false',
+  }, 'Pause logo animation');
+  const setPaused = (paused) => {
+    el.classList.toggle('is-paused', paused);
+    button.setAttribute('aria-pressed', String(paused));
+    button.textContent = paused ? 'Play logo animation' : 'Pause logo animation';
+  };
+  button.addEventListener('click', () => setPaused(!el.classList.contains('is-paused')));
+  const applyMotion = () => {
+    button.hidden = reduceMotion.matches;
+    if (reduceMotion.matches) setPaused(true);
+  };
+  reduceMotion.addEventListener('change', applyMotion);
+  applyMotion();
+  return [viewport, button];
+}
+
+export default function init(el) {
+  const rows = [...el.querySelectorAll(':scope > div')];
+  if (!rows.length) {
+    el.remove();
+    return;
+  }
+  if (!SIZES.some((size) => el.classList.contains(size))) el.classList.add('medium');
+
+  const headerRow = rows.shift();
+  const header = createTag('div', { class: 'image-links-header' });
+  [...headerRow.children].forEach((cell) => header.append(...cell.childNodes));
+
+  const logos = rows.flatMap((row) => [...row.children].map(getLogo).filter(Boolean));
+  if (!logos.length) {
+    el.remove();
+    return;
+  }
+
+  const list = createTag('ul', { class: 'image-links-container' });
+  logos.forEach((logo) => list.append(buildItem(logo)));
+
+  const content = el.classList.contains('ticker') ? decorateTicker(el, list) : [list];
+  const hasHeader = header.textContent.trim() || header.querySelector('img, picture');
+  el.replaceChildren(...(hasHeader ? [header] : []), ...content);
+}

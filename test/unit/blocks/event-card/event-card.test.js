@@ -224,4 +224,55 @@ describe('event-card', () => {
       window.history.replaceState(null, '', originalPath);
     }
   });
+  describe('opt-in options (card-rich, media-auto, card-fluid, card-tile, list-columns)', () => {
+    it('keeps the authored heading, paragraphs and list with card-rich', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      const title = el.querySelector('.card-title');
+      expect(title.tagName).to.equal('H3');
+      expect(title.textContent).to.equal('Level up your skills.');
+      expect(el.querySelectorAll('.card-description').length).to.equal(2);
+      expect(el.querySelectorAll('.card-list li').length).to.equal(3);
+    });
+
+    it('turns the link-only paragraph into the CTA with card-rich', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      const cta = el.querySelector('.card-cta');
+      expect(cta.textContent).to.equal('Browse exams');
+      expect(cta.getAttribute('href')).to.equal('https://adobe.com/certifications');
+      expect(cta.getAttribute('daa-ll')).to.equal('Browse exams-1|Level up your skills.');
+      expect(el.querySelector('.card-body > p > a')).to.be.null;
+    });
+
+    it('uses the media-auto variant without a fixed aspect ratio', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      expect(el.dataset.cardVariant).to.equal('media-auto');
+    });
+
+    it('keeps modifier classes so card-fluid, card-tile and list-columns styles apply', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      ['card-fluid', 'card-tile', 'list-columns'].forEach((cls) => expect(el.classList.contains(cls)).to.be.true);
+    });
+
+    it('still reads the first three paragraphs by position without card-rich', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      el.classList.remove('card-rich');
+      await init(el);
+
+      expect(el.querySelector('.card-title').tagName).to.equal('P');
+      expect(el.querySelector('.card-list')).to.be.null;
+    });
+  });
 });

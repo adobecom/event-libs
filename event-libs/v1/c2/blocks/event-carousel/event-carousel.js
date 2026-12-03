@@ -4,6 +4,9 @@ const ICON_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="
 
 const BLOCK_CSS_URL = new URL('./event-carousel.css', import.meta.url).href;
 
+// Cards a track can hold: event-libs event-card, and Milo C2 base-card (e.g. speaker cards).
+const CARD_SELECTOR = '.event-card, .base-card';
+
 let autoId = 0;
 
 function nextAutoId() {
@@ -20,7 +23,7 @@ function locateTrack(el) {
 
   const forward = [];
   sib = el.nextElementSibling;
-  while (sib?.classList.contains('event-card')) {
+  while (sib?.matches(CARD_SELECTOR)) {
     forward.push(sib);
     sib = sib.nextElementSibling;
   }
@@ -33,7 +36,7 @@ function locateTrack(el) {
 
   const backward = [];
   sib = el.previousElementSibling;
-  while (sib?.classList.contains('event-card')) {
+  while (sib?.matches(CARD_SELECTOR)) {
     backward.unshift(sib);
     sib = sib.previousElementSibling;
   }
@@ -142,7 +145,7 @@ function buildArrows(track) {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollByCard = (direction) => {
-    const card = track.querySelector('.event-card');
+    const card = track.querySelector(CARD_SELECTOR);
     const distance = card ? card.getBoundingClientRect().width + 8 : track.clientWidth;
     track.scrollBy({ left: direction * distance, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
@@ -154,7 +157,7 @@ function buildArrows(track) {
   track.addEventListener('scroll', refresh);
   const resizeObserver = new ResizeObserver(refresh);
   resizeObserver.observe(track);
-  const firstCard = track.querySelector('.event-card');
+  const firstCard = track.querySelector(CARD_SELECTOR);
   if (firstCard) resizeObserver.observe(firstCard);
   refresh();
 

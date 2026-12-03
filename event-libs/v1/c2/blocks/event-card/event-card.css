@@ -142,3 +142,80 @@
     line-height: 20px;
   }
 }
+
+/* ---- Opt-in options (no effect unless the class is authored) ---- */
+
+/* media-auto: keep the image's own ratio (no crop, no fixed box) */
+.event-card[data-card-variant="media-auto"] .card-media {
+  aspect-ratio: auto;
+}
+
+.event-card[data-card-variant="media-auto"] .card-media picture,
+.event-card[data-card-variant="media-auto"] .card-media img {
+  height: auto;
+}
+
+/* card-fluid: fill the grid cell instead of the fixed carousel card width */
+.event-card.card-fluid {
+  width: 100%;
+  min-width: 0;
+  flex: auto;
+}
+
+/* card-tile: grey rounded tile; the card fills its grid row (pair with a stretching section,
+   e.g. style `two-up, product-grid`). The body padding is internal to the tile (all viewports),
+   not page spacing. */
+.event-card.card-tile {
+  height: 100%;
+  overflow: hidden;
+  background: #f8f8f8;
+  border-radius: 16px;
+}
+
+.event-card.card-tile .card-media {
+  border-radius: 0;
+}
+
+.event-card.card-tile .card-body {
+  flex: 1;
+  padding: 24px 24px 32px;
+}
+
+/* card-rich: lists kept from the authored content */
+.event-card .card-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgb(0 0 0 / 64%);
+}
+
+.event-card .card-list li {
+  break-inside: avoid;
+}
+
+/* list-columns: flow the list into columns (2, then 4 with the title beside it from 1024px) */
+.event-card.list-columns .card-list {
+  columns: 2;
+  column-gap: 24px;
+}
+
+@media (width >= 1024px) {
+  .event-card.list-columns .card-body {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 3fr;
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .event-card.list-columns .card-body > :not(.card-list) {
+    grid-column: 1;
+  }
+
+  .event-card.list-columns .card-list {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    columns: 4;
+  }
+}
