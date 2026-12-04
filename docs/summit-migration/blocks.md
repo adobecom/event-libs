@@ -14,11 +14,11 @@ Counted from the migrated content in `/drafts/summit-na/`: 15 pages, nav, footer
 |---|---|---|---|
 | 1 | Milo blocks used as is | 10 | `rich-content`, `base-card`, `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`), `metadata`, `global-navigation`, `global-footer` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 6 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
+| 3 | Variations on Milo blocks | 5 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 3 | `image-links`, `event-card`, `event-carousel` (below) |
 | 5 | Net new blocks | 5 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up` (below) |
 
-### Variations on Milo blocks (6, Milo branch `summit-na`)
+### Variations on Milo blocks (5, Milo branch `summit-na`)
 
 | Milo block | Variant | Why |
 |---|---|---|
@@ -26,7 +26,6 @@ Counted from the migrated content in `/drafts/summit-na/`: 15 pages, nav, footer
 | `base-card` | `photo-tile` (+ `badge-light`) | Tall photo tile with a badge; the schedule appears on hover |
 | `base-card` | `media-natural` | The photo keeps its own shape (wide banner cards) |
 | `base-card` | `media-portrait` | Portrait speaker photos |
-| `modal` | `drawer` (Modal Metadata `style`) | Speaker bios open as a side panel |
 | Section | `photo-quote` | Quote banner over a background photo |
 
 Also on the branch: a `base-card` fix that keeps authored buttons centred.
@@ -62,7 +61,7 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | Hotel cards | `Base Card` in a `two-up` section | hotels |
 | Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center)` | agenda |
 | Featured speakers row | **`Event Carousel`** + **`Base Card (media-portrait, card-hover)`** | home |
-| Speaker grid with bio panel | **`Base Card (card-hover)`**; each bio is a fragment with **`drawer`** | home, speakers/online |
+| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment that opens in Milo's standard modal | home, speakers/online |
 | Experience tiles | **`Event Card (media-auto, card-fluid, card-tile, card-rich)`** | home |
 | Sponsor logos, scrolling ribbon | **`Image Links`** (`large` / `medium` / `small`, `ticker`) | home, sponsors, sponsors/online |
 | Stats that count up | `Base Card (heading-super)` + **`Count Up`** | attend |

@@ -68,7 +68,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `media-split-hero` | Page opener with media beside a coloured text panel: one row of video (Milo autoplay video link) or picture, and heading, optional text and buttons. Side by side from 1024px (`media-end` puts the media on the right), stacked below. Docs: `c2/blocks/media-split-hero/docs/README.md`. |
 | `session-state-demo` | Developer reference for reading shared signals and invoking session actions; not a production event-page surface. |
 
-Visual variants for Milo blocks used on C2 pages (`card-hover`, `photo-tile`, `drawer`, …) are on Milo branch
+Visual variants for Milo blocks used on C2 pages (`card-hover`, `photo-tile`, `photo-quote`, …) are on Milo branch
 `summit-na`; see [C2 page styles](../c2-opt-in-styles.md).
 
 For behavior beyond the catalog, read [timing](timing-framework.md),

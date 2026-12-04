@@ -10,7 +10,6 @@ Test with `?milolibs=summit-na`.
 | `photo-tile` (+ `badge-light`) | same | `Base Card (photo-tile)` |
 | `media-natural` | same | `Base Card (media-natural)` |
 | `media-portrait` | same | `Base Card (media-portrait)` |
-| `drawer` | `libs/c2/blocks/modal/modal.css` | In a modal fragment: `Modal Metadata` → `style \| drawer` |
 | `photo-quote` | `libs/c2/blocks/section-metadata/section-metadata.css` | `Section Metadata` → `style \| …, photo-quote` |
 
 For rounded overlaps, use Milo's own section styles: `rounded-corners`, `rounded-corners-top` and `rounded-corners-bottom`.

@@ -57,7 +57,6 @@ In `Section Metadata` → `style`:
 | `Quote Mosaic` | Row 1: quote and attribution. Row 2: three cells of photos |
 | `Media Split Hero` (`media-end`) | One cell with the video or picture, one with the text |
 | `Count Up` | Empty block after the stat cards |
-| `Modal Metadata` → `style \| drawer` | In a fragment: the modal opens as a side panel (Milo branch) |
 
 Details for each block: `event-libs/v1/c2/blocks/<name>/docs/README.md`.
 
