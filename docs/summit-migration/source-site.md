@@ -1,7 +1,8 @@
 # Source site
 
 - **Source:** https://summit.adobe.com (AEM Sites). Its sitemap has 30 URLs: 15 pages and 15 redirects.
-- **Destination:** `/drafts/ema-poc` + source path, without the trailing slash.
+- **Destination:** `/drafts/summit-na/`, with the source `/na` folder as its root: `/na` → `/drafts/summit-na/` (`index`), `/na/hotels/` → `/drafts/summit-na/hotels`.
+- **First round:** `/drafts/ema-poc/` + source path (e.g. `/drafts/ema-poc/na/hotels`), with event-libs branch `ema-poc`.
 
 ## Pages
 
@@ -27,7 +28,7 @@ All of it is previewed; nothing is published.
 | Server 301 | `/na/agendas-by-role/` (+ `/email/`, `/media/`), `/na/email/`, `/na/nab/` | business.adobe.com Summit page |
 | Client-side | `/`, `/na/ai-at-summit/` (+ `/email/`), `/na/certifications/media/`, `/na/mailing/`, `/na/media/`, `/na/preconference/media/`, `/na/sessions/`, `/na/speakers/`, `/na/sponsors/sponsorship/` | `/na/` |
 
-Links to redirected pages stay absolute, except `/`, which points to `/drafts/ema-poc/na`.
+Links to redirected pages stay absolute, except `/`, which points to `/drafts/summit-na/`.
 
 ## Copy in da-bacom
 

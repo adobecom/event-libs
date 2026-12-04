@@ -9,16 +9,17 @@
 5. **event-libs:**
    - 5 new blocks: `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up`.
    - C2 support for `image-links`, plus options on `event-card` and `event-carousel`.
-   - About 20 opt-in styles.
+   - Visual variants for Milo blocks: Milo branch `summit-na`.
+6. **Second round (`/drafts/summit-na/`):** after a front-end review, the pages follow the C2 typography and spacing tokens. The typography and spacing overrides were dropped, and the visual variants moved to a Milo branch.
 
-**Status:** 15 pages are in DA and previewed; none are published.
+**Status:** 15 pages are in DA under `/drafts/summit-na/` and previewed; none are published.
 
 **Gaps:** registration and sign-in (out of scope), pricing "Terms" and sponsor detail panels, the sponsor form fields, per-viewport hero videos.
 
 ## Before you edit
 
-- Edit in [DA](https://da.live/#/adobecom/da-events/drafts/ema-poc), then **Preview**.
-- Check the preview with `?eventlibs=ema-poc`, and hard refresh (Cmd+Shift+R).
+- Edit in [DA](https://da.live/#/adobecom/da-events/drafts/summit-na), then **Preview**.
+- Check the preview with `?eventlibs=summit-na&milolibs=summit-na`, and hard refresh (Cmd+Shift+R).
 - Every page's `Metadata` needs `foundation | c2`, or none of the styles apply.
 - Re-importing a page replaces DA edits to it. Agree who owns a page first.
 
@@ -38,15 +39,16 @@ In `Section Metadata` → `style`:
 - **Layout:** `container`, `two-up` / `three-up` / `four-up`, `fill-last-row`.
 - **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`.
 - **Look:** `dark`, `scrim`, plus a `background` row (an image, or a video link ending `#_autoplay`).
-- **Opt-in styles:** `info-grid`, `media-natural`, `rounded-below` and more; see [c2-opt-in-styles.md](../c2-opt-in-styles.md).
+- **Rounded edges:** `rounded-corners`, `rounded-corners-top`, `rounded-corners-bottom` (Milo).
+- **Quote banner:** `photo-quote` (Milo branch).
 - **Tabs:** a `tab | <id>, <n>` row makes the section panel *n* of `Tabs` with that `id`.
 
 ## Blocks
 
 | Block | Structure |
 |---|---|
-| `Rich Content (options)` | One cell: eyebrow, heading, text, buttons. Options include `center`, `page-intro`, `small-title`, `narrow-text` |
-| `Base Card` | Cell 1: text and link. Cell 2: image |
+| `Rich Content (options)` | One cell: eyebrow, heading, text, buttons. Options include `heading-1`, `center` |
+| `Base Card (options)` | Cell 1: text and link. Cell 2: image. Variants (Milo branch): `card-hover`, `photo-tile`, `media-natural`, `media-portrait` |
 | `Event Carousel` | Empty block before the cards; the cards become one swipeable row |
 | `Image Links` (`large` / `medium` / `small`, `ticker`) | Row 1: title. Then one linked logo per cell |
 | `Tabs (center)` | Row 1: a list of labels. Row 2: `id`, then the name |
@@ -55,12 +57,12 @@ In `Section Metadata` → `style`:
 | `Quote Mosaic` | Row 1: quote and attribution. Row 2: three cells of photos |
 | `Media Split Hero` (`media-end`) | One cell with the video or picture, one with the text |
 | `Count Up` | Empty block after the stat cards |
-| `Modal Metadata` → `style \| drawer` | In a fragment: the modal opens as a side panel |
+| `Modal Metadata` → `style \| drawer` | In a fragment: the modal opens as a side panel (Milo branch) |
 
 Details for each block: `event-libs/v1/c2/blocks/<name>/docs/README.md`.
 
 ## Media and fragments
 
-- **Video:** upload the mp4 to `/drafts/ema-poc/media/` and preview it. Then link the `…/media_<hash>.mp4` address it redirects to. `content.da.live` links don't play.
+- **Video:** upload the mp4 to `/drafts/summit-na/media/` and preview it. Then link the `…/media_<hash>.mp4` address it redirects to. `content.da.live` links don't play.
 - **Images:** paste them in and keep meaningful alt text.
-- **Fragments:** in `/drafts/ema-poc/fragments/`; speaker bios are in `fragments/speakers/<name>`.
+- **Fragments:** in `/drafts/summit-na/fragments/`; speaker bios are in `fragments/speakers/<name>`.

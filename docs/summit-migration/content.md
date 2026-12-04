@@ -11,12 +11,12 @@ Keep structures lean and use mostly default content ([David's Model](https://www
 | Sections | Use `Section Metadata` → `style` for layout and look; see [blocks.md](blocks.md). |
 | Page variants (`/online/` etc.) | Reuse the parent page's structure; only the text and images change. |
 | Dynamic content (sessions, registration) | Don't fake it. Import what the page shows and list the rest as a gap. |
-| Fragments | Put repeated content in `/drafts/ema-poc/fragments/` and include it with Milo `fragment`. |
+| Fragments | Put repeated content in `/drafts/summit-na/fragments/` and include it with Milo `fragment`. |
 
 ## Videos
 
-1. Upload the mp4 to `/drafts/ema-poc/media/` and preview it.
-2. The preview redirects to `media_<hash>.mp4`. Link that address, with the URL as the link text: `https://main--da-events--adobecom.aem.page/drafts/ema-poc/media/media_<hash>.mp4`.
+1. Upload the mp4 to `/drafts/summit-na/media/` and preview it.
+2. The preview redirects to `media_<hash>.mp4`. Link that address, with the URL as the link text: `https://main--da-events--adobecom.aem.page/drafts/summit-na/media/media_<hash>.mp4`.
 3. Add `#_autoplay` for background or looping videos.
 
 Milo only plays `media_*.mp4` links on a trusted host. `content.da.live` links don't play. If the file changes, preview it again and update the `media_` name.

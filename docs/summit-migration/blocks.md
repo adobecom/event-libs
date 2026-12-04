@@ -1,30 +1,37 @@
 # Blocks
 
-What each Summit page pattern uses. Everything is Milo C2 unless marked **event-libs**.
+What each Summit page pattern uses. Everything is Milo C2 unless marked **event-libs** or **Milo branch**.
 
-- Block reference: `event-libs/v1/c2/blocks/<name>/docs/README.md`.
-- Style reference: [c2-opt-in-styles.md](../c2-opt-in-styles.md).
+- **event-libs blocks:** `event-libs/v1/c2/blocks/<name>/docs/README.md`.
+- **Milo branch variants:** Milo branch `summit-na`, in `libs/c2/blocks/base-card`, `modal` and `section-metadata`.
+- **Typography and spacing:** follow the Milo C2 tokens; no overrides.
 
 ## Report
 
-Counted from the migrated content: 15 pages, nav, footer and fragments.
+Counted from the migrated content in `/drafts/summit-na/`: 15 pages, nav, footer and fragments.
 
 | # | Category | Count | Blocks |
 |---|---|---|---|
-| 1 | Milo blocks used as is | 10 | `rich-content`, `base-card`, `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata`, `metadata`, `global-navigation`, `global-footer` |
+| 1 | Milo blocks used as is | 10 | `rich-content`, `base-card`, `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`), `metadata`, `global-navigation`, `global-footer` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 16 | Opt-in styles in event-libs `c2-global.css` (below) |
+| 3 | Variations on Milo blocks | 6 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 3 | `image-links`, `event-card`, `event-carousel` (below) |
 | 5 | Net new blocks | 5 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up` (below) |
 
-### Variations on Milo blocks (16)
+### Variations on Milo blocks (6, Milo branch `summit-na`)
 
-| Milo block | Variations | Why |
+| Milo block | Variant | Why |
 |---|---|---|
-| `rich-content` | `page-intro` (+ `w-800`…`w-1100`), `small-title`, `inline-list`, `list-columns`, `narrow-text` | Source intro sizes, widths and list layouts |
-| `base-card` (section styles) | `info-grid`, `media-natural`, `media-portrait`, `card-pair`, `card-hover`, `photo-tile` | Source grid spacing, photo shapes, hover and tile looks |
-| Section (`section-metadata`) | `photo-quote`, `rounded-below`, `rounded-overlap`, `max-width-10` | Quote banners, rounded overlaps, narrower content |
-| `modal` | `drawer` | Speaker bios open as a side panel |
+| `base-card` | `card-hover` | Black card with a "+" icon on hover / focus; the whole card opens the bio |
+| `base-card` | `photo-tile` (+ `badge-light`) | Tall photo tile with a badge; the schedule appears on hover |
+| `base-card` | `media-natural` | The photo keeps its own shape (wide banner cards) |
+| `base-card` | `media-portrait` | Portrait speaker photos |
+| `modal` | `drawer` (Modal Metadata `style`) | Speaker bios open as a side panel |
+| Section | `photo-quote` | Quote banner over a background photo |
+
+Also on the branch: a `base-card` fix that keeps authored buttons centred.
+
+**Dropped:** these styles only tuned typography or spacing to match the published pages, so the pages now follow C2. They were `page-intro`, `w-800`…`w-1100`, `small-title`, `inline-list`, `list-columns`, `narrow-text`, `info-grid`, `card-pair` and `max-width-10`. The rounded overlaps use Milo's own `rounded-corners` styles.
 
 ### Variations on event-libs blocks (3)
 
@@ -48,26 +55,25 @@ Counted from the migrated content: 15 pages, nav, footer and fragments.
 
 | Pattern | Block or style | Pages |
 |---|---|---|
-| Photo or video opener with Register | `Rich Content (heading-1, center)` in a `dark, scrim` section with a `background`; photo openers add **`rounded-below`** | `/na`, attend, certifications, preconference |
-| Home hero title and dates | `Rich Content` with **`small-title`**, **`inline-list`** | `/na` |
+| Photo or video opener with Register | `Rich Content (heading-1, center)` in a `dark, scrim` section with a `background`; photo openers add `rounded-corners-bottom` | home, attend, certifications, preconference |
 | Online opener: video beside a red panel | **`Media Split Hero`** | faq/online, speakers/online, sponsors/online |
-| Page intro (eyebrow, big heading, text) | `Rich Content (…, page-intro, w-800…w-1100)` | agenda, pricing, sponsors, summit-online, hotels |
-| Card grid | `Base Card` in `two-up` / `three-up` sections with **`info-grid`**; wide banner cards add **`media-natural`** | agenda, summit-online, attend, certifications, preconference |
-| Hotel cards | `Base Card` with **`card-pair`** | hotels |
-| Agenda day tiles, in-person / online toggle | `Base Card` with **`photo-tile`**, plus `Tabs (center)` | agenda |
-| Featured speakers row | **`Event Carousel`** + `Base Card`, with **`media-portrait`** and **`card-hover`** | `/na` |
-| Speaker grid with bio panel | `Base Card` with **`card-hover`**; each bio is a fragment with **`drawer`** | `/na`, speakers/online |
-| Experience tiles | **`Event Card (media-auto, card-fluid, card-tile, card-rich)`** | `/na` |
-| Sponsor logos, scrolling ribbon | **`Image Links`** (`large` / `medium` / `small`, `ticker`) | `/na`, sponsors, sponsors/online |
+| Page intro | `Rich Content (heading-1, center)` | agenda, pricing, sponsors, summit-online, hotels |
+| Card grid | `Base Card` in `two-up` / `three-up` sections; wide banner cards are **`Base Card (media-natural)`** | agenda, summit-online, attend, certifications, preconference |
+| Hotel cards | `Base Card` in a `two-up` section | hotels |
+| Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center)` | agenda |
+| Featured speakers row | **`Event Carousel`** + **`Base Card (media-portrait, card-hover)`** | home |
+| Speaker grid with bio panel | **`Base Card (card-hover)`**; each bio is a fragment with **`drawer`** | home, speakers/online |
+| Experience tiles | **`Event Card (media-auto, card-fluid, card-tile, card-rich)`** | home |
+| Sponsor logos, scrolling ribbon | **`Image Links`** (`large` / `medium` / `small`, `ticker`) | home, sponsors, sponsors/online |
 | Stats that count up | `Base Card (heading-super)` + **`Count Up`** | attend |
 | Quote over a photo | **`photo-quote`** section | attend, pricing |
 | Quote beside a photo mosaic | **`Quote Mosaic`** | agenda, summit-online |
-| Dark promo band | `dark` section with **`rounded-overlap`**, **`list-columns`**, **`max-width-10`** | agenda, summit-online |
+| Dark promo band | `dark` section with `rounded-corners` | agenda, summit-online |
 | Pricing passes | **`Pricing Panel`** | pricing |
 | FAQ groups | **`FAQ Panel`** (`plain` on the online page) | faq, faq/online |
 | Certification exams | **`FAQ Panel (nested)`** | certifications |
 | Course lists | **`FAQ Panel (courses)`** | preconference |
-| Text over a photo band | `Rich Content (heading-3, narrow-text)` | hotels |
+| Text over a photo band | `Rich Content (heading-3)` | hotels |
 | Video beside text | `Aside (media-first)` with an Adobe TV video | become-a-sponsor, thank-you |
 
 ## Still missing
