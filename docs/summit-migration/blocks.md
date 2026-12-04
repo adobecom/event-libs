@@ -3,7 +3,7 @@
 What each Summit page pattern uses. Everything is Milo C2 unless marked **event-libs** or **Milo branch**.
 
 - **event-libs blocks:** `event-libs/v1/c2/blocks/<name>/docs/README.md`.
-- **Milo branch variants:** Milo branch `summit-na`, in `libs/c2/blocks/base-card`, `modal` and `section-metadata`.
+- **Milo branch variants:** Milo branch `summit-na`, in `libs/c2/blocks/base-card` and `section-metadata`.
 - **Typography and spacing:** follow the Milo C2 tokens; no overrides.
 
 ## Report
