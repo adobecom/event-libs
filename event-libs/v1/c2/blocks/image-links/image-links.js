@@ -15,6 +15,8 @@ import { createTag } from '../../../utils/utils.js';
  */
 
 const SIZES = ['large', 'medium', 'small'];
+// width of one ticker tile (.image-links.ticker .image-links-item in image-links.css)
+const TICKER_ITEM_WIDTH = 180;
 
 function getLogo(cell) {
   const img = cell.querySelector('img');
@@ -61,11 +63,28 @@ function decorateTicker(el, list) {
   };
   button.addEventListener('click', () => setPaused(!el.classList.contains('is-paused')));
   const applyMotion = () => {
-    button.hidden = reduceMotion.matches;
+    button.hidden = reduceMotion.matches || el.classList.contains('is-static');
     if (reduceMotion.matches) setPaused(true);
+  };
+  // A list narrower than the ticker would leave an empty gap before the loop restarts: show it
+  // as a static row instead (re-checked on resize). The width comes from the item count, not
+  // the rendered row, so switching modes cannot change the result.
+  const count = list.children.length;
+  const applyFit = () => {
+    const width = el.clientWidth;
+    if (!width) return;
+    const gap = parseFloat(getComputedStyle(el).getPropertyValue('--il-gap')) || 8;
+    const listWidth = count * TICKER_ITEM_WIDTH + Math.max(0, count - 1) * gap;
+    const isStatic = listWidth <= width;
+    if (isStatic === el.classList.contains('is-static')) return;
+    el.classList.toggle('is-static', isStatic);
+    applyMotion();
   };
   reduceMotion.addEventListener('change', applyMotion);
   applyMotion();
+  // toggle on the next frame, so the layout change is not made inside the observer callback
+  applyFit();
+  if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(applyFit)).observe(el);
   return [viewport, button];
 }
 

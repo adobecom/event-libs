@@ -8,6 +8,13 @@ const tickerBody = await readFile({ path: './mocks/ticker.html' });
 const emptyBody = await readFile({ path: './mocks/empty.html' });
 const hydratedBody = await readFile({ path: './mocks/hydrated.html' });
 
+const settle = async (check) => {
+  for (let i = 0; i < 30 && !check(); i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((resolve) => { setTimeout(resolve, 16); });
+  }
+};
+
 function stubReducedMotion(matches) {
   return sinon.stub(window, 'matchMedia').returns({
     matches,
@@ -104,6 +111,35 @@ describe('C2 image-links', () => {
   });
 
   describe('ticker', () => {
+    it('shows a short logo list as a static row in a wide ticker', async () => {
+      stubReducedMotion(false);
+      document.body.innerHTML = tickerBody;
+      const el = document.querySelector('.image-links');
+      el.style.width = '1024px';
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = new URL('../../../../../event-libs/v1/c2/blocks/image-links/image-links.css', import.meta.url).href;
+      const loaded = new Promise((resolve) => { css.onload = resolve; });
+      document.head.append(css);
+      await loaded;
+      init(el);
+      await settle(() => el.classList.contains('is-static'));
+      expect(el.classList.contains('is-static')).to.equal(true);
+      expect(el.querySelector('.image-links-toggle').hidden).to.equal(true);
+      expect(getComputedStyle(el.querySelector('.image-links-track')).animationName).to.equal('none');
+    });
+
+    it('keeps scrolling when the logo list is wider than the ticker', async () => {
+      stubReducedMotion(false);
+      document.body.innerHTML = tickerBody;
+      const el = document.querySelector('.image-links');
+      el.style.width = '300px';
+      init(el);
+      await settle(() => false);
+      expect(el.classList.contains('is-static')).to.equal(false);
+      expect(el.querySelector('.image-links-toggle').hidden).to.equal(false);
+    });
+
     it('adds a hidden copy of the logos for the loop', () => {
       document.body.innerHTML = tickerBody;
       stubReducedMotion(false);
@@ -120,6 +156,7 @@ describe('C2 image-links', () => {
       document.body.innerHTML = tickerBody;
       stubReducedMotion(false);
       const el = document.querySelector('.image-links');
+      el.style.width = '300px'; // narrower than the logo list, so the ticker scrolls
       init(el);
 
       const button = el.querySelector('button.image-links-toggle');
