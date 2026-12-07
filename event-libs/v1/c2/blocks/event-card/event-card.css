@@ -181,6 +181,20 @@
   padding: 24px 24px 32px;
 }
 
+/* card-tile keeps its light surface in a dark section or with dark-card, so its text stays dark:
+   the dark-theme white text would be unreadable on #f8f8f8 (about 1.06:1). */
+.event-card.card-tile.dark-card .card-title,
+.section.dark .event-card.card-tile .card-title,
+.event-card.card-tile.dark-card .card-cta,
+.section.dark .event-card.card-tile .card-cta {
+  color: #000;
+}
+
+.event-card.card-tile.dark-card .card-description,
+.section.dark .event-card.card-tile .card-description {
+  color: rgb(0 0 0 / 64%);
+}
+
 /* card-rich: lists kept from the authored content */
 .event-card .card-list {
   margin: 0;
