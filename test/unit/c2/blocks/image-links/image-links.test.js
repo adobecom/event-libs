@@ -6,6 +6,7 @@ import init from '../../../../../event-libs/v1/c2/blocks/image-links/image-links
 const tierBody = await readFile({ path: './mocks/tier.html' });
 const tickerBody = await readFile({ path: './mocks/ticker.html' });
 const emptyBody = await readFile({ path: './mocks/empty.html' });
+const hydratedBody = await readFile({ path: './mocks/hydrated.html' });
 
 function stubReducedMotion(matches) {
   return sinon.stub(window, 'matchMedia').returns({
@@ -62,6 +63,17 @@ describe('C2 image-links', () => {
     expect(links.length).to.equal(2);
     expect(links[0].getAttribute('href')).to.equal('https://partner-a.example');
     expect(links[0].querySelector('img').getAttribute('alt')).to.equal('Partner A');
+  });
+
+  it('keeps the authored link attributes (target, rel, title) on the logo tile', () => {
+    document.body.innerHTML = hydratedBody;
+    init(document.querySelector('.image-links'));
+    const tile = document.querySelector('a.image-links-tile');
+    expect(tile.getAttribute('href')).to.equal('https://sponsor.example');
+    expect(tile.getAttribute('target')).to.equal('_blank');
+    expect(tile.getAttribute('rel')).to.equal('noopener noreferrer');
+    expect(tile.getAttribute('title')).to.equal('Sponsor A');
+    expect(tile.querySelector('img').getAttribute('alt')).to.equal('Sponsor A');
   });
 
   it('keeps unlinked logos as non-interactive tiles', () => {

@@ -22,14 +22,20 @@ function getLogo(cell) {
   const picture = img.closest('picture') || img;
   const link = cell.querySelector('a[href]');
   const name = img.getAttribute('alt')?.trim() || link?.textContent.trim() || '';
-  return { picture, img, href: link?.getAttribute('href'), name };
+  return { picture, img, link, name };
 }
 
-function buildItem({ picture, img, href, name }) {
+function buildItem({ picture, img, link, name }) {
   if (!img.getAttribute('alt')) img.setAttribute('alt', name);
-  const tile = href
-    ? createTag('a', { class: 'image-links-tile', href }, picture)
-    : createTag('span', { class: 'image-links-tile' }, picture);
+  // Reuse the authored (or hydrated) anchor so target, rel, title and other link attributes stay.
+  let tile;
+  if (link) {
+    link.classList.add('image-links-tile');
+    link.replaceChildren(picture);
+    tile = link;
+  } else {
+    tile = createTag('span', { class: 'image-links-tile' }, picture);
+  }
   return createTag('li', { class: 'image-links-item' }, tile);
 }
 
