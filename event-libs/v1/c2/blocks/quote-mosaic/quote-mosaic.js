@@ -68,8 +68,23 @@ function animate(el, columns) {
   const media = window.matchMedia(MOTION_QUERY);
   let frame = 0;
   let active = false;
+  let observer = null;
+  // Everything registered here is released once the block has left the page (e.g. a replaced
+  // fragment), so no callback keeps reading the layout of a detached mosaic.
+  const teardown = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    observer?.disconnect();
+    // eslint-disable-next-line no-use-before-define
+    window.removeEventListener('scroll', onScroll);
+    // eslint-disable-next-line no-use-before-define
+    window.removeEventListener('resize', request);
+    // eslint-disable-next-line no-use-before-define
+    media.removeEventListener?.('change', request);
+  };
   const update = () => {
     frame = 0;
+    if (!el.isConnected) { teardown(); return; }
     const offsets = media.matches
       ? columnOffsets(scrollProgress(el.getBoundingClientRect(), window.innerHeight))
       : null;
@@ -77,13 +92,17 @@ function animate(el, columns) {
       col.style.transform = offsets ? `translate3d(0, ${offsets[i] ?? 0}px, 0)` : '';
     });
   };
-  const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+  const request = () => {
+    if (!el.isConnected) { teardown(); return; }
+    if (!frame) frame = requestAnimationFrame(update);
+  };
   const onScroll = () => { if (active) request(); };
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
+    observer = new IntersectionObserver((entries) => {
       active = entries.some((e) => e.isIntersecting);
       if (active) request();
-    }, { rootMargin: '100px 0px' }).observe(el);
+    }, { rootMargin: '100px 0px' });
+    observer.observe(el);
   } else {
     active = true;
   }
@@ -91,6 +110,7 @@ function animate(el, columns) {
   window.addEventListener('resize', request);
   media.addEventListener?.('change', request);
   update();
+  return teardown;
 }
 
 export default function init(el) {

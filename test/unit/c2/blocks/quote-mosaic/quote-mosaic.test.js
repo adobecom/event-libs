@@ -73,4 +73,20 @@ describe('C2 quote-mosaic', () => {
     const transforms = [...el.querySelectorAll('.quote-mosaic-column')].map((c) => c.style.transform);
     expect(transforms.every((t) => t.startsWith('translate3d(0'))).to.equal(true);
   });
+
+  it('releases its listeners and reads no layout once the block is removed', () => {
+    stubMotion(true);
+    const el = document.querySelector('.quote-mosaic');
+    init(el);
+    const rect = sinon.spy(el, 'getBoundingClientRect');
+    const removeListener = sinon.spy(window, 'removeEventListener');
+    el.remove();
+
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+
+    expect(rect.called).to.equal(false);
+    expect(removeListener.calledWith('resize')).to.equal(true);
+    expect(removeListener.calledWith('scroll')).to.equal(true);
+  });
 });

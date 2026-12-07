@@ -15,7 +15,14 @@
 
 export const DURATION = 1500;
 const NUMBER_RE = /^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/;
-const TARGETS = '.base-card :is(h1, h2, h3, h4, h5, h6).heading-super, .base-card.heading-super .foreground > :is(h1, h2, h3, h4, h5, h6)';
+const H = ':is(h1, h2, h3, h4, h5, h6)';
+// Stat headings, before or after Milo decorates the base-card (decoration adds `.foreground` to
+// the text cell; Count Up can load first, as Milo loads a section's blocks in parallel).
+const TARGETS = [
+  `.base-card ${H}.heading-super`,
+  `.base-card.heading-super .foreground > ${H}`,
+  `.base-card.heading-super > div > div > ${H}`,
+].join(', ');
 
 export function parseStat(text) {
   const match = (text || '').trim().match(NUMBER_RE);
@@ -77,17 +84,28 @@ export default function init(el) {
 
   if (!('IntersectionObserver' in window)) return;
   const stats = new Map();
-  section.querySelectorAll(TARGETS).forEach((heading) => {
-    const stat = parseStat(heading.textContent);
-    if (stat && heading.children.length === 0) stats.set(heading, stat);
-  });
-  if (!stats.size) return;
-
   // Each entry into view (re)starts that number's count; leaving the view changes nothing.
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) countUp(entry.target, stats.get(entry.target));
+      if (entry.isIntersecting && stats.has(entry.target)) countUp(entry.target, stats.get(entry.target));
     });
   }, { threshold: 0 });
-  stats.forEach((stat, heading) => observer.observe(heading));
+  const scan = () => {
+    section.querySelectorAll(TARGETS).forEach((heading) => {
+      if (stats.has(heading) || heading.children.length) return;
+      const stat = parseStat(heading.textContent);
+      if (!stat) return;
+      stats.set(heading, stat);
+      observer.observe(heading);
+    });
+  };
+  scan();
+  if (stats.size || !('MutationObserver' in window)) return;
+  // Nothing to count yet: the stat cards may not be in place or decorated. Scan again when the
+  // section changes, until the first stats are found.
+  const mutations = new MutationObserver(() => {
+    scan();
+    if (stats.size) mutations.disconnect();
+  });
+  mutations.observe(section, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 }

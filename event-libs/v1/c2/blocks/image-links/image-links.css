@@ -129,6 +129,18 @@
 
 .image-links.ticker .image-links-toggle[hidden] { display: none; }
 
+/* a logo list narrower than the ticker: a static row, no loop (set by image-links.js) */
+.image-links.ticker.is-static .image-links-viewport { mask-image: none; }
+
+/* stylelint-disable-next-line no-descending-specificity -- static mode overrides the running track */
+.image-links.ticker.is-static .image-links-track {
+  width: auto;
+  justify-content: center;
+  animation: none;
+}
+
+.image-links.ticker.is-static .image-links-container[aria-hidden='true'] { display: none; }
+
 @keyframes image-links-scroll {
   from { transform: translateX(0); }
 

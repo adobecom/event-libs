@@ -46,7 +46,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | Block | Primary use/input |
 | --- | --- |
 | `event-card` | Media/text/CTA card with layout variants; optional session dataset drives time/status-dependent CTA behavior. |
-| `event-carousel` | Heading/controls around an adjacent `.carousel-track` or consecutive sibling `event-card` (or Milo C2 `base-card`) blocks. |
+| `event-carousel` | Heading/controls around an adjacent `.carousel-track` or consecutive sibling `event-card` blocks (also Milo C2 `base-card` blocks with the `base-cards` option). |
 | `featured-sessions` | Curated entries from `data-featured-sessions-config`; composes `event-card` and `event-carousel`. |
 | `upcoming-sessions` | Entries from `data-upcoming-sessions-config`, removing past sessions and synchronizing favorite/schedule actions. |
 | `event-marquee` | Optional background row plus final foreground text/asset row; section metadata configures video title/countdown. `attach-upcoming` requires an immediately following `upcoming-sessions` block. Rotation belongs to the surrounding schedule, not the marquee. |
