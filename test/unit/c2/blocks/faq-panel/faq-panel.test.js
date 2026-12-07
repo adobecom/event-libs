@@ -76,4 +76,13 @@ describe('C2 faq-panel', () => {
     expect(row.querySelectorAll('.faq-panel-intro p')).to.have.lengthOf(3);
     expect(row.querySelector('.faq-panel-intro a').getAttribute('href')).to.equal('/pricing');
   });
+
+  it('skips a blank row between categories and keeps both categories', () => {
+    const el = document.querySelector('#blank-row');
+    const rows = el.querySelectorAll('.faq-panel-rows > li > details');
+    expect(rows).to.have.lengthOf(2);
+    expect(rows[0].querySelector('.faq-panel-category').textContent).to.equal('First category');
+    expect(rows[1].querySelector('.faq-panel-category').textContent).to.equal('Second category');
+    expect(rows[1].querySelector('.faq-panel-question').textContent).to.equal('Question two?');
+  });
 });

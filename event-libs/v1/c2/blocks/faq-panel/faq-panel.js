@@ -88,6 +88,8 @@ export default async function init(el) {
     const cells = [...row.children];
     if (!cells.length) return;
     const filled = cells.filter((c) => c.textContent.trim());
+    // a blank authoring row (cells without text) is skipped instead of failing the whole block
+    if (!filled.length) return;
     if (filled.length === 1 && headingOnly(filled[0])) {
       const heading = filled[0].firstElementChild;
       list = null;
@@ -109,7 +111,7 @@ export default async function init(el) {
         if (group) group.append(list);
         else out.push(list);
       }
-      list.append(buildCategory(cells[0], cells[1], nested));
+      list.append(buildCategory(filled[0], filled[1], nested));
       return;
     }
     const items = buildItems([...filled[0].childNodes]);
