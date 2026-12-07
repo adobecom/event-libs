@@ -14,10 +14,10 @@ the event-carousel block.
 
 ## Milo base-card cards
 
-The track can also hold Milo C2 `base-card` blocks (e.g. speaker cards that open a bio modal):
+With the `base-cards` option (`Event Carousel (base-cards)`), the track can also hold Milo C2 `base-card` blocks (e.g. speaker cards that open a bio modal). Without it, only `event-card` blocks are picked up, so a Base Card next to a carousel stays in its own layout:
 place the `event-carousel` block directly before the cards, in a section without an `-up` grid
 style. `locateTrack`, the arrow scroll step and the resize observer use the `CARD_SELECTOR`
-(`.event-card, .base-card`). Base-cards have no width of their own, so `event-carousel.css`
+(`.event-card, .base-card` with the option, `.event-card` without). Base-cards have no width of their own, so `event-carousel.css`
 sizes them with a peek of the next card (`--carousel-per-view`: 1.5 below 768px, 2.5 from
 768px, 4.5 from 1024px, 5.5 from 1600px, 6.5 from 1920px; 8px gaps), starts the track after a
 16px / 24px / 12px leading gutter, keeps the arrows at the inline end on mobile and keeps the
