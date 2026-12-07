@@ -4,6 +4,7 @@ import sinon from 'sinon';
 import init, { parseStat, formatStat, countUp } from '../../../../../event-libs/v1/c2/blocks/count-up/count-up.js';
 
 const statsBody = await readFile({ path: './mocks/stats.html' });
+const undecoratedBody = await readFile({ path: './mocks/undecorated.html' });
 
 function stubReducedMotion(matches) {
   return sinon.stub(window, 'matchMedia').returns({
@@ -122,5 +123,27 @@ describe('C2 count-up', () => {
     expect(el.hidden).to.equal(true);
     expect(observers).to.have.lengthOf(0);
     expect(document.querySelector('h3').textContent).to.equal('95%');
+  });
+
+  it('finds stats on base-cards that Milo has not decorated yet', () => {
+    stubReducedMotion(false);
+    document.body.innerHTML = undecoratedBody;
+    init(document.querySelector('.count-up'));
+    const [first, second] = document.querySelectorAll('h3');
+    expect(observers[0].observe.calledWith(first)).to.equal(true);
+    expect(observers[0].observe.calledWith(second)).to.equal(true);
+    observers[0].callback([{ target: first, isIntersecting: true }]);
+    expect(first.textContent).to.equal('0%');
+  });
+
+  it('scans again when the stat cards appear after Count Up', async () => {
+    stubReducedMotion(false);
+    document.body.innerHTML = '<div class="section four-up"><div class="count-up"><div><div></div></div></div></div>';
+    const section = document.querySelector('.section');
+    init(section.querySelector('.count-up'));
+    expect(observers[0].observe.called).to.equal(false);
+    section.insertAdjacentHTML('afterbegin', '<div class="base-card heading-super"><div><div><h3>94%</h3></div><div></div></div></div>');
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    expect(observers[0].observe.calledWith(section.querySelector('h3'))).to.equal(true);
   });
 });
