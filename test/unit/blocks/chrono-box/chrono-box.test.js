@@ -1,7 +1,65 @@
 import { expect } from '@esm-bundle/chai';
-import { setMetadata } from '../../../../event-libs/v1/utils/utils.js';
+import sinon from 'sinon';
+import { getEventConfig, setMetadata, updateEventConfig } from '../../../../event-libs/v1/utils/utils.js';
 
 describe('Chrono Box', () => {
+  [
+    ['v1', '../../../../event-libs/v1/blocks/chrono-box/chrono-box.js'],
+    ['c2', '../../../../event-libs/v1/c2/blocks/chrono-box/chrono-box.js'],
+  ].forEach(([label, modulePath]) => {
+    describe(`server time worker payload (${label})`, () => {
+      let originalConfig;
+      let originalUrl;
+      let worker;
+      let deliveryTimer;
+
+      beforeEach(() => {
+        originalConfig = getEventConfig();
+        originalUrl = window.location.href;
+        updateEventConfig(originalConfig, {
+          ...originalConfig.miloConfig,
+          miloLibs: '/test/unit/blocks/promotional-content/mocks/libs',
+        });
+        document.head.innerHTML = '';
+        document.body.innerHTML = '<div class="chrono-box"><div><div>schedule</div><div>[]</div></div></div>';
+        worker = new EventTarget();
+        worker.postMessage = sinon.stub().callsFake(() => {
+          deliveryTimer = setTimeout(() => worker.onmessage({ data: { pathToFragment: '' } }), 0);
+        });
+        sinon.stub(window, 'Worker').returns(worker);
+      });
+
+      afterEach(() => {
+        clearTimeout(deliveryTimer);
+        sinon.restore();
+        updateEventConfig(originalConfig, originalConfig.miloConfig);
+        history.replaceState(null, '', originalUrl);
+        document.body.innerHTML = '';
+        document.head.innerHTML = '';
+      });
+
+      [
+        ['lowercase', 'servertime=1794339000000'],
+        ['legacy', 'serverTime=1794339000000'],
+        ['both spellings', 'serverTime=1000&servertime=1794339000000'],
+      ].forEach(([source, query]) => {
+        it(`reads ${source} input into the existing testing.serverTime worker field`, async () => {
+          history.replaceState(null, '', `?${query}`);
+          const { default: init } = await import(modulePath);
+
+          await init(document.querySelector('.chrono-box'));
+
+          expect(worker.postMessage.calledOnce).to.be.true;
+          expect(worker.postMessage.firstCall.args[0].testing).to.deep.equal({
+            toggleTime: null,
+            serverTime: '1794339000000',
+            avoidStreamEndFlag: null,
+          });
+        });
+      });
+    });
+  });
+
   describe('exports', () => {
     it('exports init and fragment outbound helpers', async () => {
       const mod = await import('../../../../event-libs/v1/blocks/chrono-box/chrono-box.js');

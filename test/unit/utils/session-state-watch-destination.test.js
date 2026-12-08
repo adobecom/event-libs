@@ -62,19 +62,19 @@ describe('getWatchDestination — authored event pages', () => {
     expect(getWatchDestination(session(), 'live')).to.equal('');
   });
 
-  describe('serverTime navigation', () => {
+  describe('servertime navigation', () => {
     const nowMs = 1_794_339_070_000;
 
     beforeEach(() => {
       history.replaceState(null, '', '/summit?serverTime=1794339000000&sessions=&campaign=test');
     });
 
-    it('carries the homepage serverTime to broadcast with the selected session id', () => {
+    it('forwards legacy homepage serverTime as servertime with the selected session id', () => {
       expect(getWatchDestination(session({ isOnline: true }), 'live', nowMs))
         .to.equal('/summit/broadcast?watch=s1&servertime=1794339070000');
     });
 
-    it('carries serverTime back to the homepage for livestreamed sessions', () => {
+    it('forwards legacy serverTime as servertime back to the homepage for livestreamed sessions', () => {
       history.replaceState(null, '', '/summit/broadcast?serverTime=1794339000000&session=s1');
       expect(getWatchDestination(session({ isLivestreamed: true }), 'live', nowMs))
         .to.equal('/summit?servertime=1794339070000');
@@ -84,6 +84,23 @@ describe('getWatchDestination — authored event pages', () => {
       const onDemand = session({ sessionPageUrl: '/sessions/s1?lang=en#player' });
       expect(getWatchDestination(onDemand, 'on-demand', nowMs))
         .to.equal('/sessions/s1?lang=en&servertime=1794339070000#player');
+    });
+
+    [
+      ['lowercase', 'servertime=1794339000000'],
+      ['both spellings', 'serverTime=1000&servertime=1794339000000'],
+    ].forEach(([label, query]) => {
+      it(`forwards ${label} source clocks as one servertime to Watch destinations`, () => {
+        history.replaceState(null, '', `/summit?${query}&sessions=&campaign=test`);
+        expect(getWatchDestination(session({ isOnline: true }), 'live', nowMs))
+          .to.equal('/summit/broadcast?watch=s1&servertime=1794339070000');
+
+        const onDemand = session({
+          sessionPageUrl: '/sessions/s1?lang=en&serverTime=1000&servertime=2000#player',
+        });
+        expect(getWatchDestination(onDemand, 'on-demand', nowMs))
+          .to.equal('/sessions/s1?lang=en&servertime=1794339070000#player');
+      });
     });
 
     it('uses the current page override rather than a stale destination serverTime', () => {
@@ -107,7 +124,7 @@ describe('getWatchDestination — authored event pages', () => {
         .to.equal('/summit/broadcast?watch=s+1%262&servertime=0');
     });
 
-    it('does not turn an absent destination into a serverTime-only link', () => {
+    it('does not turn an absent destination into a servertime-only link', () => {
       expect(getWatchDestination(session(), 'live')).to.equal('');
       expect(getWatchDestination(session({ isOnline: true }), 'upcoming')).to.equal('');
       expect(getWatchDestination(session(), 'on-demand')).to.equal('');
@@ -123,10 +140,21 @@ describe('getWatchDestination — authored event pages', () => {
   describe('withServerTime', () => {
     const MPC = 'https://video.tv.adobe.com/v/3492665?autoplay=true&quality=9';
 
-    it('adds the simulated time to an MPC player url, keeping its params', () => {
+    it('forwards legacy serverTime to an MPC player as servertime, keeping its params', () => {
       history.replaceState(null, '', '/sessions/s1?serverTime=1794339000000');
       expect(withServerTime(MPC, 1794339070000))
         .to.equal('https://video.tv.adobe.com/v/3492665?autoplay=true&quality=9&servertime=1794339070000');
+    });
+
+    [
+      ['lowercase', 'servertime=1794339000000'],
+      ['both spellings', 'serverTime=1000&servertime=1794339000000'],
+    ].forEach(([label, query]) => {
+      it(`forwards ${label} source clocks to MPC as one servertime, replacing stale clocks`, () => {
+        history.replaceState(null, '', `/sessions/s1?${query}`);
+        expect(withServerTime(`${MPC}&serverTime=1&servertime=2`, 1794339070000))
+          .to.equal(`${MPC}&servertime=1794339070000`);
+      });
     });
 
     it('replaces a serverTime already on the url', () => {
