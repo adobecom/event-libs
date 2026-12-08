@@ -77,7 +77,21 @@ function namespaceSvgIds(svg) {
   return svg;
 }
 
-async function fetchSvgFrom(url) {
+// Fetches cancelled by navigation or unload aren't real failures, and every icon on the page
+// fails together when they happen, so those stay out of lana; other failures log once per URL.
+let pageUnloading = false;
+const loggedFailureUrls = new Set();
+window.addEventListener('pagehide', () => { pageUnloading = true; });
+window.addEventListener('pageshow', () => { pageUnloading = false; });
+
+function logFetchFailure(url, err) {
+  if (err?.name === 'AbortError' || pageUnloading || loggedFailureUrls.has(url)) return;
+  loggedFailureUrls.add(url);
+  logError('federal-icons', `failed to fetch ${url}`, err);
+}
+
+// Exported for tests: the per-namespace caches never re-request a URL themselves.
+export async function fetchSvgFrom(url) {
   try {
     const resp = await fetch(url);
     if (!resp.ok) {
@@ -88,7 +102,7 @@ async function fetchSvgFrom(url) {
     const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     return doc.querySelector('svg');
   } catch (err) {
-    logError('federal-icons', `failed to fetch ${url}`, err);
+    logFetchFailure(url, err);
     return null;
   }
 }
