@@ -17,7 +17,7 @@ const CONFIG = {
     VIDEO_ID: 'idPlayer',
     VIDEO_CLASS: 'mobileRider_viewport',
   },
-  ASL: { TOGGLE_CLASS: 'isASL', BUTTON_ID: 'asl-button', CHECK_INTERVAL: 100, MAX_CHECKS: 50 },
+  ASL: { TOGGLE_CLASS: 'isASL' },
   STORE: { ATTACH_RETRIES: 20, ATTACH_INTERVAL_MS: 5 },
 };
 
@@ -52,6 +52,8 @@ class MobileRider {
   #embedGeneration = 0;
 
   #streamEnded = false;
+
+  #aslObserver = null;
 
   constructor(el) {
     this.el = el;
@@ -133,6 +135,7 @@ class MobileRider {
     this.isEmbedding = true;
     this.#streamEnded = false;
     this.#cancelPendingEmbed();
+    this.#disconnectASL();
     const generation = this.#embedGeneration + 1;
     this.#embedGeneration = generation;
 
@@ -239,6 +242,7 @@ class MobileRider {
     window.__mr_player?.on?.('streamend', () => {
       this.#streamEnded = true;
       this.#cancelPendingEmbed();
+      this.#disconnectASL();
 
       this.wrap?.querySelector('.mobile-rider-container')?.classList.add('is-hidden');
 
@@ -304,39 +308,36 @@ class MobileRider {
     return item;
   }
 
+  #disconnectASL() {
+    this.#aslObserver?.disconnect();
+    this.#aslObserver = null;
+  }
+
+  // MR's own ASL button (inline onclick → window.__mr_player.toggleMedia()) disposes the player
+  // and synchronously re-embeds an absolutely positioned one into the container, which collapses
+  // to 0px without isASL. Watching the container catches every re-embed — late or re-rendered
+  // buttons and programmatic toggles included. Start after the initial embed (also synchronous).
   #initASL(container, vid) {
-    let currentCheck = null;
-    const poll = () => {
-      clearInterval(currentCheck);
-      let attempts = 0;
-      currentCheck = setInterval(() => {
-        const btn = container.querySelector(`#${CONFIG.ASL.BUTTON_ID}`);
-        if (btn) {
-          clearInterval(currentCheck);
-          currentCheck = null;
-          btn.addEventListener('click', () => {
-            if (!container.classList.contains(CONFIG.ASL.TOGGLE_CLASS)) {
-              container.classList.add(CONFIG.ASL.TOGGLE_CLASS);
-            }
-            // ASL toggle may replace window.__mr_player; defer so new player is ready
-            if (this.store) {
-              requestAnimationFrame(() => {
-                try {
-                  this.#maybeAttachEndListener(vid);
-                } catch (e) {
-                  logError('mobile-rider', 'ASL end-listener error', e);
-                }
-              });
-            }
-            poll();
-          }, { once: true });
-        } else if (++attempts > CONFIG.ASL.MAX_CHECKS) {
-          clearInterval(currentCheck);
-          currentCheck = null;
-        }
-      }, CONFIG.ASL.CHECK_INTERVAL);
-    };
-    poll();
+    this.#disconnectASL();
+    this.#aslObserver = new MutationObserver((records, observer) => {
+      // The block was swapped out (e.g. by chrono-box) without a new injectPlayer().
+      if (!container.isConnected) {
+        observer.disconnect();
+        return;
+      }
+      const reembedded = records.some((r) => [...r.addedNodes]
+        .some((n) => n.id === CONFIG.PLAYER.VIDEO_ID));
+      if (!reembedded) return;
+      container.classList.add(CONFIG.ASL.TOGGLE_CLASS);
+      // The toggle replaced window.__mr_player, so the end listener must move to the new player.
+      if (!this.store) return;
+      try {
+        this.#maybeAttachEndListener(vid);
+      } catch (e) {
+        logError('mobile-rider', 'ASL end-listener error', e);
+      }
+    });
+    this.#aslObserver.observe(container, { childList: true });
   }
 
   #parseCfg() {
