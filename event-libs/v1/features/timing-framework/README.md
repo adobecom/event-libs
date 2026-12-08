@@ -177,7 +177,10 @@ The framework uses a sophisticated trigger system that considers multiple factor
 
 ### Trigger Evaluation Order
 
-Each `runTimer()` tick calls `advancePastInactiveMrSlots()` first, then `shouldTriggerNextSchedule()`:
+Each `runTimer()` tick calls `advancePastInactiveMrSlots()` first, then `shouldTriggerNextSchedule()`,
+and repeats both while the next item is already due (`advanceToLatestDueItem()`). Only the item the
+schedule settles on is posted, so a tab that fell behind by several items sends a single message.
+Each step evaluates:
 
 1. **Mobile Rider (MR) status** — see [Mobile Rider edge cases](#mobile-rider-edge-cases) below
 2. **Metadata conditions** — all conditions on the next item must pass
