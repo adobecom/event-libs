@@ -20,6 +20,7 @@ import {
   sessions, sessionsStatus, favorited, pendingActions, liveStreamActiveIds,
 } from '../../../../../event-libs/v1/utils/session-store.js';
 import { PLAYBACK_PHASE } from '../../../../../event-libs/v1/c2/utils/video-session.js';
+import { normalizeSessions } from '../../../../../event-libs/v1/services/sessions/sessions-api.js';
 import BlockMediator from '../../../../../event-libs/v1/deps/block-mediator.min.js';
 
 const PROGRESS_STORAGE_KEY = 'session-video-playlist:progress';
@@ -940,7 +941,7 @@ describe('session-video-playlist', () => {
       const { playlist } = buildPage();
       addConfigRow(playlist, 'minimum-sessions', '2');
       addConfigRow(playlist, 'default-thumbnail', 'https://example.com/default.png');
-      sessions.value = catalog;
+      sessions.value = normalizeSessions(catalog);
       await initAndPlay(playlist);
       return playlist;
     }

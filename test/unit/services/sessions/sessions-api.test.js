@@ -294,10 +294,43 @@ describe('services/sessions/sessions-api', () => {
         })),
       });
 
-      normalizeSessions(mapped).forEach((session) => {
-        expect(session.videoPosterUrl).to.be.null;
-        expect(session.thumbnailUrl).to.equal('card.jpg');
+      const lanaLog = sinon.spy(window.lana, 'log');
+      try {
+        normalizeSessions(mapped).forEach((session) => {
+          expect(session.videoPosterUrl).to.be.null;
+          expect(session.thumbnailUrl).to.equal('card.jpg');
+        });
+        expect(lanaLog.called).to.be.false;
+      } finally {
+        lanaLog.restore();
+      }
+    });
+
+    it('keeps the catalog usable when poster values are not strings and logs the invalid rows', () => {
+      const poster = 'https://images-tv.adobe.com/mpcv3/poster-960x540.jpg';
+      const invalidPosters = [42, false, {}, []];
+      const mapped = mapEslPayloadToRawSessions({
+        ...payload,
+        sessions: [...invalidPosters, ` ${poster} `].map((videoPosterUrl, index) => ({
+          ...payload.sessions[0], sessionId: `poster-${index}`, videoPosterUrl,
+        })),
       });
+      const lanaLog = sinon.spy(window.lana, 'log');
+
+      try {
+        const normalized = normalizeSessions(mapped);
+
+        expect(normalized.map((session) => session.videoPosterUrl))
+          .to.deep.equal([...invalidPosters.map(() => null), poster]);
+        normalized.forEach((session) => {
+          expect(session.thumbnailUrl).to.equal('card.jpg');
+        });
+        expect(lanaLog.callCount).to.equal(invalidPosters.length);
+        expect(lanaLog.firstCall.args[0]).to.include('non-string videoPosterUrl for session poster-0');
+        expect(lanaLog.firstCall.args[1]).to.include({ tags: 'sessions-api', severity: 'warning' });
+      } finally {
+        lanaLog.restore();
+      }
     });
 
     it('extracts the copyright disclaimer text', () => {
