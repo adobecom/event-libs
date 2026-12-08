@@ -12,8 +12,7 @@ import { mountToast } from '../features/toast/toast.js';
 import {
   reconcileSwanNotifications, notifySessionScheduled, notifySessionUnscheduled,
 } from '../features/swan-notifications/swan-notifications.js';
-import { getSwanMode } from '../features/swan-notifications/swan-config.js';
-import { mountNotificationWidget } from '../features/swan-notifications/notification-widget.js';
+import { getSwanMode, isGnavNotificationsEnabled } from '../features/swan-notifications/swan-config.js';
 import { logError, logWarning } from './lana-log.js';
 
 // Preact reads `.value` directly; non-Preact code uses `.subscribe()`/`.peek()`.
@@ -94,6 +93,26 @@ async function exchangeRfAuthToken(clientId) {
   maybeLoadMyData();
 }
 
+function isSignedIn(profile) {
+  return !!(profile && !profile.noProfile && profile.account_type !== 'guest');
+}
+
+function canMountNotificationWidget() {
+  return getSwanMode() === 'feds' && isGnavNotificationsEnabled()
+    && isSignedIn(BlockMediator.get('imsProfile'));
+}
+
+async function maybeMountNotificationWidget() {
+  if (!canMountNotificationWidget()) return;
+
+  try {
+    const { mountNotificationWidget } = await import('../features/swan-notifications/notification-widget.js');
+    if (canMountNotificationWidget()) mountNotificationWidget();
+  } catch (err) {
+    logError('session-store,swan-notifications', 'failed to mount notification widget', err);
+  }
+}
+
 // isRegistered comes from resolveRegistrationAndAuth() or loadMyData(), not here.
 function syncAuth() {
   const profile = BlockMediator.get('imsProfile');
@@ -101,12 +120,12 @@ function syncAuth() {
   realAuthConfirmed = true;
   auth.value = {
     ...auth.value,
-    isLoggedIn: !!(profile && !profile.noProfile && profile.account_type !== 'guest'),
+    isLoggedIn: isSignedIn(profile),
     userFirstName: profile?.first_name ?? null,
   };
   // Gated on real login: an anonymous visitor's bell would render empty. Idempotent, so
   // re-firing on later profile updates is harmless. unc mode uses gnav's own bell instead.
-  if (auth.value.isLoggedIn && getSwanMode() === 'feds') mountNotificationWidget();
+  maybeMountNotificationWidget();
 
   if (useEventsApiForAuth) {
     // Auth is resolveRegistrationAndAuth()'s job; just let myData run if it's ready.
@@ -338,9 +357,9 @@ export async function toggleSchedule(session) {
     else addToSet(scheduled, session.id);
     setPending(session.id, false);
   });
-  // Fire-and-forget — a SWAN failure must never roll back the RF mutation.
-  if (isScheduled) notifySessionUnscheduled(session);
-  else notifySessionScheduled(session);
+  const notification = isScheduled ? notifySessionUnscheduled(session) : notifySessionScheduled(session);
+  // Keep the local write part of the completed toggle; don't wait on UNC's network calls.
+  if (getSwanMode() === 'feds') await notification;
 }
 
 export async function toggleFavorite(session) {

@@ -180,8 +180,9 @@ actually configured and initialized — i.e., `universal-nav` page metadata enab
 
 ## Configuration
 
-A page opts in with the `swan-notifications` metadata flag, whose value selects which
-implementation runs — no authoring app, no per-event sheet:
+A page opts in with the `swan-notifications` metadata flag. SWAN lazy-loads only the
+implementation selected by an exact value — importing `v1/libs.js` alone does not
+initialize either implementation:
 
 - `feds` — this repo's local widget (`notification-widget.js`), mounted into federal's
   `.feds-notifications-wrapper` placeholder. Also requires the page to carry
@@ -192,7 +193,8 @@ implementation runs — no authoring app, no per-event sheet:
   described above. Depends on `universal-nav` metadata enabling the notifications component
   (see "Verifying the chain end-to-end" below) — unrelated to `gnav-notifications`, which
   only gates feds mode's placeholder.
-- `off`, missing, or any other value — nothing runs.
+- `off`, missing, or any other value — neither implementation loads, and SWAN does
+  not read the FEDS inbox or attach its `storage` listener.
 
 Everything else is either derived from data already available (`eventName` from the
 `tier-1-event-config` metadata already parsed elsewhere in this repo) or a hardcoded default
