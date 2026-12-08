@@ -40,6 +40,12 @@ function normalizeSession(s) {
   // `white-space: pre-line` for the latter. `descriptionText` is the tag-free form for previews,
   // search, and calendar files.
   const description = normalizeMultilineText(s.description);
+  let videoPosterUrl = null;
+  if (typeof s.videoPosterUrl === 'string') {
+    videoPosterUrl = s.videoPosterUrl.trim() || null;
+  } else if (s.videoPosterUrl !== null && s.videoPosterUrl !== undefined) {
+    logWarning('sessions-api', `non-string videoPosterUrl for session ${s.id}`);
+  }
   return {
     id: s.id || '',
     // What an author searches RainFocus by; not to be confused with rfCode/rfSessionId.
@@ -87,6 +93,7 @@ function normalizeSession(s) {
     videoDuration: s.videoDuration || '',
     sessionPageUrl: sessionPageUrlForEnv(s.sessionPageUrl),
     isKeynote: Boolean(s.isKeynote),
+    videoPosterUrl,
     thumbnailUrl: s.thumbnailUrl ?? null,
     customAttributeValues: s.customAttributeValues || {},
     customAttributeLabels: s.customAttributeLabels || {},
@@ -427,6 +434,7 @@ export function mapEslPayloadToRawSessions(payload) {
       isLivestreamed,
       sessionPageUrl: session.url || '',
       isKeynote: type === 'Keynote',
+      videoPosterUrl: session.videoPosterUrl ?? null,
       thumbnailUrl: thumbnail?.imageUrl ?? null,
       legalDisclaimer: extractCustomAttributeValue(session, ['Legal Disclaimer', 'LegalDisclaimer']) || undefined,
       customAttributeValues,

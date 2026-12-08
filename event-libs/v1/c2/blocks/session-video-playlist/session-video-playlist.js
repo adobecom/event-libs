@@ -550,7 +550,7 @@ function buildTopicView(el, allRows, {
         rfSessionId: session.rfSessionId,
         sessionCode: session.sessionCode,
         title: session.title,
-        thumbnailUrl: session.thumbnailUrl || defaultThumbnail,
+        thumbnailUrl: session.videoPosterUrl || session.thumbnailUrl || defaultThumbnail,
 
         durationLabel: (() => {
           const watchedLengthSeconds = getVideoProgress(session.id)?.length;
