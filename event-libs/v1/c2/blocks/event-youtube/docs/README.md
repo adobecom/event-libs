@@ -28,7 +28,9 @@ The block calls `window._satellite.track('trackYoutube')` once per inserted vide
 iframe, after it is connected to the document and `document.readyState` is
 `complete`. Click-to-play does not register until the facade is activated.
 Chat iframes are not registered. Players removed before document completion are
-not registered.
+not registered. If Launch (`_satellite.track`) isn't ready yet, registration waits
+for alloy's first `alloy_sendEvent` or polls every 500ms for up to 30s; one warning
+per page is logged if Launch never loads.
 
 Launch owns the YouTube plugin, Heartbeat libraries, and play/pause/progress/
 completion reporting. The block does not install an IFrame API readiness

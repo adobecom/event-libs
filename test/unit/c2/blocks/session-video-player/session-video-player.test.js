@@ -812,8 +812,10 @@ describe('session-video-player', () => {
     ['missing', 'throwing'].forEach((failure) => {
       it(`logs ${failure} Launch without blocking the existing YT.Player`, async () => {
         window._satellite = failure === 'missing' ? undefined : { track: sinon.stub().throws(new Error('Launch failed')) };
+        const clock = sinon.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
         const apiPlayer = sinon.spy(window.YT, 'Player');
         const el = await mountPlayer();
+        clock.tick(30000);
         const iframe = el.querySelector('iframe.youtube');
         expect(iframe.isConnected).to.be.true;
         expect(el.dataset.embedded).to.equal('true');

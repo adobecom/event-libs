@@ -114,8 +114,9 @@ inserted replacement iframes register separately. An iframe removed before
 document completion is not registered. Unrecognized YouTube sources keep
 the existing raw-URL fallback and are not registered with Launch.
 
-Missing Launch or registration errors are logged without preventing
-playback. Registration is not retried when Launch is absent. The existing
+Registration errors are logged without preventing playback. If Launch
+isn't ready, registration waits for alloy's first `alloy_sendEvent` or polls
+every 500ms for up to 30s, then logs one warning per page. The existing
 `YT.Player` callbacks still own local resume, progress, and playlist state;
 Launch owns Heartbeat delivery to Adobe Analytics. No additional YouTube
 API readiness callback or analytics script is introduced by this integration.
