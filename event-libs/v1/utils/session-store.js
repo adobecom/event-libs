@@ -14,7 +14,7 @@ import {
 } from '../features/swan-notifications/swan-notifications.js';
 import { getSwanMode } from '../features/swan-notifications/swan-config.js';
 import { mountNotificationWidget } from '../features/swan-notifications/notification-widget.js';
-import { logError, logWarning } from './lana-log.js';
+import { logError, logInfo, logWarning } from './lana-log.js';
 
 // Preact reads `.value` directly; non-Preact code uses `.subscribe()`/`.peek()`.
 export const sessions = signal([]);
@@ -49,6 +49,8 @@ let realAuthConfirmed = false;
 let rfAuthToken = null;
 let rfAuthTokenStarted = false;
 let rfAuthTokenSettled = false;
+// RF jwt responseCode when the exchange returned no token; null if it never answered.
+let rfAuthResponseCode = null;
 // Only a successful myData response is authoritative for notification cleanup.
 let scheduleKnown = false;
 // True once the real isRegistered has landed, so loadMyData()'s fallback can't overwrite it.
@@ -70,6 +72,13 @@ function defaultRfApiUrlForEnv() {
   return isProd ? DEFAULT_RF_API_URL : STAGE_RF_API_URL;
 }
 
+// RF jwt codes that mean "no token for this user" rather than a failure: 104 = no identity linked yet.
+const EXPECTED_NO_TOKEN_CODES = ['0', '104'];
+
+function isExpectedNoToken(responseCode) {
+  return EXPECTED_NO_TOKEN_CODES.includes(responseCode);
+}
+
 // Fallback only — see resolveRegistrationAndAuth() for the primary path.
 async function exchangeRfAuthToken(clientId) {
   if (rfAuthTokenStarted) return;
@@ -82,9 +91,16 @@ async function exchangeRfAuthToken(clientId) {
       rfAuthStatus.value = 'ready';
     } else {
       // RF 104 means no identity is linked yet, not a failed credential lookup.
-      const lookupFailed = data?.responseCode && !['0', '104'].includes(String(data.responseCode));
+      rfAuthResponseCode = data?.responseCode == null ? null : String(data.responseCode);
+      const lookupFailed = data?.responseCode && !isExpectedNoToken(rfAuthResponseCode);
       rfAuthStatus.value = lookupFailed ? 'error' : 'missing';
-      logWarning('session-store,rf-auth-token', 'jwt exchange returned no recognizable token field');
+      if (isExpectedNoToken(rfAuthResponseCode)) {
+        logInfo('session-store,rf-auth-token', 'jwt exchange returned no token for this user', { responseCode: rfAuthResponseCode });
+      } else {
+        // Top-level key names only — never values, which can hold tokens or personal data.
+        const keys = data && typeof data === 'object' ? Object.keys(data) : [];
+        logWarning('session-store,rf-auth-token', 'jwt exchange returned no recognizable token field', { responseCode: rfAuthResponseCode, keys });
+      }
     }
   } catch (err) {
     rfAuthStatus.value = 'error';
@@ -182,7 +198,8 @@ function maybeLoadMyData() {
   myDataAttempted = true;
   if (!rfAuthToken) {
     // null, not undefined, so isAuthResolved() doesn't spin forever.
-    logWarning('session-store,my-data', 'no RF auth token — skipping myData, falling back for registration status');
+    const log = isExpectedNoToken(rfAuthResponseCode) ? logInfo : logWarning;
+    log('session-store,my-data', 'no RF auth token — skipping myData, falling back for registration status', { responseCode: rfAuthResponseCode });
     if (!realRegistrationKnown) auth.value = { ...auth.value, isRegistered: null };
     return;
   }
