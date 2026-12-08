@@ -7,6 +7,22 @@ six aspect-ratio variants authored via class name: `media-square`, `media-standa
 If no media image is found, the card removes itself — a card with no image is not a
 valid authored card.
 
+## Opt-in options
+
+These classes change nothing unless authored, so session cards built by `featured-sessions`
+/ `upcoming-sessions` are unaffected.
+
+| Class | Effect |
+| --- | --- |
+| `media-auto` | Aspect variant: the image keeps its own ratio (no crop, no fixed box). |
+| `card-fluid` | Fill the grid cell instead of the fixed carousel width (327px / 400px from 768px). |
+| `card-tile` | Grey rounded tile with padded body; fills its grid row when the section stretches items (e.g. section style `two-up, product-grid`). Keeps its light surface and dark text in dark sections and with `dark-card`. |
+| `card-rich` | Keep the authored structure: first heading (or paragraph) is the title, other paragraphs are descriptions, lists become `.card-list`, and the last link-only paragraph is the CTA. Without it, the first three paragraphs are read by position. |
+| `list-columns` | Flow `.card-list` into 2 columns, and from 1024px put the title/description beside a 4-column list (for full-width cards). |
+
+Example (Adobe Summit "experience" pods, Summit migration POC): `Event Card (media-auto, card-fluid, card-tile, card-rich)`
+in `two-up, product-grid` sections; the full-width pod adds `list-columns`.
+
 ## Theme
 
 Light (the default) or dark. Pure CSS, no JS involved: `event-card.css` styles

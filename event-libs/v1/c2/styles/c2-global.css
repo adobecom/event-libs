@@ -13,3 +13,743 @@
     padding-bottom: 0;
   }
 }
+
+/*
+ * Milo C2 base-card marks every link that is alone in its paragraph as `.standalone-link`
+ * (display: inline-block), including authored buttons (`.con-button`), which then lose the
+ * button's inline-flex centring: the label sits at the top of the pill. Restore the button
+ * layout for that combination only; plain standalone links are unchanged.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .base-card .con-button.standalone-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/*
+ * Opt-in `card-hover` section style (section metadata `style: …, card-hover`) for Milo C2
+ * base-cards that open something (e.g. speaker cards linking to a bio modal): on hover or
+ * keyboard focus the card turns black with white text and a 4px outline, the photo eases from
+ * 105% to 100%, and a "+" icon fades in at the photo's top-right corner. No effect elsewhere.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card {
+  position: relative;
+  border-radius: 16px;
+  outline: 0 solid transparent;
+  transition: background-color 0.425s ease, outline-width 0.425s ease, outline-color 0.425s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .media {
+  position: relative;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .media::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  transition: opacity 0.425s ease;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23000'/%3E%3Cpath d='M11 6v10M6 11h10' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .media picture:not(.icon) img {
+  transform: scale(1.05);
+  transition: transform 0.51s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card :is(.foreground :is(h1, h2, h3, h4, h5, h6, p, a)) {
+  transition: color 0.425s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) {
+  background-color: #000;
+  outline: 4px solid #000;
+  outline-offset: 0;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) .media::after {
+  opacity: 1;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- hover/focus state deliberately follows the base state */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) .media picture:not(.icon) img {
+  transform: scale(1);
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- hover/focus state deliberately follows the base state */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card:is(:hover, :has(a:focus-visible)) .foreground :is(h1, h2, h3, h4, h5, h6, p, a) {
+  color: #fff;
+}
+
+/* card-hover: the card's heading link (e.g. the speaker name) reads as the heading, not as a
+   small standalone link, and covers the whole card so the card is one click target. */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .foreground :is(h1, h2, h3, h4, h5, h6) a {
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+  text-decoration: none;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .foreground :is(h1, h2, h3, h4, h5, h6) a::after {
+  content: none;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-hover .base-card .foreground :is(h1, h2, h3, h4, h5, h6) a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+/*
+ * Opt-in `media-natural` section style (section metadata `style: …, media-natural`) for Milo C2
+ * base-cards: card photos keep their own shape instead of Milo's 4:3 crop, like the
+ * summit.adobe.com information grids (attend, certifications, preconference), where a wide banner
+ * card spans both columns (`two-up, fill-last-row`) without being cropped ~900px tall.
+ * `auto 4 / 3`: the photo's own shape once it has loaded, Milo's 4:3 until then. A plain `auto`
+ * left a not-yet-loaded photo with no height (its width/height attributes are ignored), so on
+ * Edge Delivery, where card photos load lazily, the photo never came into view and never loaded.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.media-natural .base-card .media picture:not(.icon) img {
+  aspect-ratio: auto 4 / 3;
+  height: auto;
+}
+
+/*
+ * Opt-in `info-grid` section style for Milo C2 `-up` card sections, like the summit.adobe.com
+ * information grids (.information-grid on agenda and summit-online): 56px between card rows
+ * from 768px (Milo's 8px gutter stays between columns), a `three-up` grid shows 2 columns
+ * from 768px and 3 only from 1024px, and card photos use the source's 768:610 shape. Mobile
+ * keeps Milo's single column.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.info-grid[class*="up"] {
+    row-gap: 56px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.info-grid.three-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* card photos in the source's fixed 768:610 shape (Milo default 4:3); with `media-natural` (e.g.
+   the attend grid and its wide banner card) the photos keep their own shape instead (below) */
+:root:has(meta[name="foundation"][content="c2"]) .section.info-grid .base-card .media picture:not(.icon) img {
+  aspect-ratio: 768 / 610;
+}
+
+/*
+ * Opt-in `card-pair` section style for a Milo C2 `two-up` base-card section, like the
+ * summit.adobe.com hotel cards (.hotels-and-travel-information-cards on /na/hotels). Values from
+ * the source:
+ *   grid     from 768px two columns of at most 385px, centred, 22px apart; 46px between rows,
+ *            26px from 1024px. Mobile keeps Milo's single column.
+ *   photos   the source's 385:400 shape on every viewport (Milo default 4:3)
+ *   text     24px above the card title (Milo 16px); title 24px / 1.1 at every width (Milo scales
+ *            it down to 18-20px below 1440px); text #707070 (Milo's subtle grey is darker)
+ *   link     a card's own link reads as the source's outlined pill button (Milo's outline
+ *            button look: 2px border, 40px tall, 24px side padding), 24px below the text. The
+ *            whole card stays clickable (Milo's base-card link overlay).
+ * Documented exception to authored vertical spacing: the row gaps and the 24px text rhythm are
+ * the source card's own layout, not page spacing.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.card-pair[class*="up"] {
+    grid-template-columns: repeat(2, minmax(0, 385px));
+    justify-content: center;
+    column-gap: 22px;
+    row-gap: 46px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.card-pair[class*="up"] {
+    row-gap: 26px;
+  }
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .media picture:not(.icon) img {
+  aspect-ratio: 385 / 400;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground {
+  padding-top: 24px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different sections (card-pair vs card-hover) */
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground p {
+  color: #707070;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground .standalone-link {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  box-sizing: border-box;
+  margin-top: 24px;
+  padding: 0 24px;
+  border: 2px solid currentcolor;
+  border-radius: 999px;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.card-pair .base-card .foreground .standalone-link::after {
+  content: none;
+}
+
+/*
+ * Opt-in `media-portrait` section style (section metadata `style: …, media-portrait`) for Milo C2
+ * base-cards: the card photo is cropped to the portrait 309:377 shape of the summit.adobe.com
+ * featured speaker cards (Milo default 4:3), on every viewport. No effect elsewhere.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.media-portrait .base-card .media picture:not(.icon) img {
+  aspect-ratio: 309 / 377;
+}
+
+/*
+ * Opt-in `inline-list` option for Milo C2 rich-content (`Rich Content (…, inline-list)`): a short
+ * list of facts (e.g. the Summit hero dates "March 22 / Preconference in Las Vegas" and
+ * "March 23–25 / Las Vegas and online") reads as plain text without bullets or indent, items
+ * side by side 36px apart from 768px and stacked below, like the source. The browser's list
+ * margins are removed so the list follows the block's own 8px rhythm between paragraphs.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.inline-list .content ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.inline-list .content ul {
+    flex-flow: row wrap;
+    column-gap: 36px;
+  }
+}
+
+/*
+ * Opt-in `small-title` option for Milo C2 rich-content (`Rich Content (…, small-title)`), for
+ * openers whose page title (h1) is a small line above a large headline paragraph, like the
+ * summit.adobe.com /na hero (.max-marquee-title + .max-marquee-headline). The block's first
+ * heading becomes a 16px / 800 title line; the paragraph right after it becomes the headline:
+ * 40px below 768px, 48px from 768px (wrapping at 435px from 1024px), in Milo's heading (display)
+ * font like the source headline. Values from the source.
+ * The heading keeps its level (h1) for SEO; only its size changes. The 8px gap between the
+ * two is the block's own paragraph rhythm.
+ * Selectors are position-based (first child = title, second child = headline) with a
+ * `.prosemirror-editor` twin, so the DA quick-edit canvas (which wraps each paragraph and heading)
+ * shows the same styling.
+ */
+/* stylelint-disable-next-line no-descending-specificity -- different elements (rich-content vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > :is(h1, h2, h3, h4, h5, h6):first-child,
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:first-child :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > p:nth-child(2),
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:nth-child(2) p {
+  min-width: 0;
+  width: auto;
+  font-family: var(--heading-font-family);
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > p:nth-child(2),
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:nth-child(2) p {
+    font-size: 48px;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > p:nth-child(2),
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.small-title .content > .prosemirror-editor:nth-child(2) p {
+    max-width: 435px;
+  }
+}
+
+/*
+ * Opt-in `rounded-overlap` section style (on a dark band): the section before it gets 32px rounded
+ * bottom corners and sits over the band's top edge, like the summit.adobe.com rounded white area
+ * (.max-rounded-bottom-wrapper) above the dark promo band. The band moves up 32px and gets a 32px
+ * transparent top border, so its own (authored) top spacing is unchanged and its background
+ * colour shows behind the corners. Documented exception: the 32px is the corner radius, not page
+ * spacing.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section:has(+ .section.rounded-overlap) {
+  position: relative;
+  z-index: 1;
+  border-radius: 0 0 32px 32px;
+  background-color: var(--s2a-color-background-default, #fff);
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-overlap {
+  margin-top: -32px;
+  border-top: 32px solid transparent;
+}
+
+/*
+ * Opt-in `rounded-below` section style (on a photo or dark opener): the section after it gets
+ * 32px rounded top corners and sits over the opener's bottom edge, like the summit.adobe.com
+ * white area (.max-rounded-top-wrapper) after the attend, certifications and preconference
+ * openers. The opener gets a 32px transparent bottom border that its background photo fills, so
+ * its own (authored) bottom spacing stays visible above the overlap. Documented exception: the
+ * 32px is the corner radius, not page spacing.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-below {
+  border-bottom: 32px solid transparent;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-below > .section-background {
+  inset-block-end: -33px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different sections (after a rounded-below opener vs before a rounded-overlap band) */
+:root:has(meta[name="foundation"][content="c2"]) .section.rounded-below + .section {
+  position: relative;
+  z-index: 1;
+  margin-top: -32px;
+  border-radius: 32px 32px 0 0;
+  background-color: var(--s2a-color-background-default, #fff);
+}
+
+/*
+ * Opt-in `max-width-10` section style (with `container`): from 768px the section content uses
+ * 10 of the 12 grid columns of the current content width, centred (at most Milo's
+ * --grid-width-10), e.g. the summit-online agenda day cards (two ~482px cards centred in
+ * ~1000px at 1440px). Milo's --grid-width-10 alone is 10/12 of the 1920px grid maximum, so it
+ * would not narrow anything below that width. Mobile is unchanged.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.container.max-width-10 {
+    --grid-content-width: min(var(--grid-width-10), calc((100% - 2 * var(--grid-margin-width)) * 10 / 12));
+  }
+}
+
+/*
+ * Opt-in `list-columns` option for Milo C2 rich-content (`Rich Content (…, list-columns)`): from
+ * 768px a list flows into two 375px columns (top to bottom), like the two benefit columns of the
+ * summit-online "Upgrade to the full Adobe Summit experience" band. Mobile stays one column.
+ */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.list-columns .content ul {
+    columns: 2;
+    column-gap: 0;
+    max-width: 750px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.list-columns .content li {
+    break-inside: avoid;
+  }
+}
+
+/*
+ * Opt-in `page-intro` option for Milo C2 rich-content (`Rich Content (heading-1, center,
+ * page-intro[, w-800|w-900|w-1000|w-1100])`): the summit.adobe.com page intro (.max-marquee on
+ * agenda, pricing, sponsors, summit-online). Values from the source:
+ *   eyebrow      16px / 800, #505050
+ *   heading      normal (not balanced) line wrapping; 40px below 768px, 80px / 76px from 768px
+ *   description  #292929, as wide as the intro; 16px / 20px, 18px / 24px from 768px,
+ *                20px / 24px from 1440px
+ *   w-<px>       the intro is at most that wide from 1024px (source .max-marquee-container.w-<px>)
+ * Spacing stays Milo's (8px between lines, section spacing from section metadata).
+ */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content .eyebrow {
+  font-weight: 800;
+  color: #505050;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different elements (rich-content vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: wrap;
+  letter-spacing: -0.03em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+  min-width: unset;
+  width: auto;
+  max-width: none;
+  color: #292929;
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content :is(h1, h2, h3, h4, h5, h6) {
+    font-size: 80px;
+    line-height: 76px;
+    letter-spacing: -0.04em;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content :is(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: -0.036em;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content {
+    max-width: var(--page-intro-width, none);
+    margin-inline: auto;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-800 { --page-intro-width: 800px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-900 { --page-intro-width: 900px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-1000 { --page-intro-width: 1000px; }
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro.w-1100 { --page-intro-width: 1100px; }
+}
+
+@media (min-width: 1440px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.page-intro .content p[class*="body-"]:not(.eyebrow, .action-area, .supplemental-text) {
+    font-size: 20px;
+  }
+}
+
+/*
+ * Opt-in `narrow-text` option for Milo C2 rich-content (`Rich Content (…, narrow-text)`): from
+ * 1024px the block's paragraphs are at most 500px wide (Milo 560–680px), like the text of the
+ * summit.adobe.com photo bands (.safety-is-our-priority on /na/hotels), so the photo stays clear.
+ * Below 1024px Milo's widths apply.
+ */
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .rich-content.narrow-text .content p[class*="body-"]:not(.action-area) {
+    min-width: 0;
+    max-width: 500px;
+  }
+}
+
+/*
+ * Opt-in `photo-quote` section style (with a `background` photo and one rich-content quote:
+ * heading = quote, paragraph = attribution), like the summit.adobe.com quote banners
+ * (.max-quote-carousel on attend and pricing). Values from the source:
+ *   banner height  1003px below 768px (quote 132px from the top, photo anchored top), 771px from 768px,
+ *                  692px from 1024px, 770px from 1920px (quote vertically centred from 768px).
+ *                  Documented exception to authored vertical spacing: the banner is sized to its
+ *                  photo, as on the source; from 768px the section's own padding applies.
+ *   quote          40px / 0.94, -2% (48px from 1024px), at most 500px wide (295px from 768px,
+ *                  555px from 1024px) so it stays left of the photo's subject; the opening
+ *                  quote mark hangs in the margin (Milo rich-content span.opening-quote).
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-height: 1003px;
+}
+
+@media (width < 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    padding-top: 132px;
+  }
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- section background, not card media */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .section-background img {
+  object-position: top center;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different elements (quote banner vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  max-width: 500px;
+  font-size: 40px;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) .opening-quote {
+  position: absolute;
+  transform: translateX(-100%);
+}
+
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    justify-content: center;
+    min-height: 771px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .section-background img {
+    object-position: center;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 295px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    min-height: 692px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 555px;
+    font-size: 48px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-quote {
+    min-height: 770px;
+  }
+}
+
+/*
+ * Opt-in `drawer` modal style (fragment `Modal Metadata` block, `style | drawer`) for Milo C2
+ * modals: instead of a centred dialog, the modal is a full-height panel docked to the inline end
+ * of the screen that slides in (0.3s), with rounded start corners over a black 50% curtain, and
+ * scrolls inside. Widths (from summit.adobe.com speaker panels): 375px (at most the viewport
+ * minus 15px) below 1024px, 537px from 1024px.
+ * Baked-in spacing (documented exception; panel chrome, not page spacing): inline padding 24px
+ * below 1024px and 56px from 1024px; below 1024px a 40px block-start offset keeps the first
+ * content clear of the 28px close button (17px from the top). From 1024px the close button sits
+ * 12px from the top, above the section's own (authored) top spacing. Vertical spacing of the
+ * content otherwise comes from the fragment's section metadata.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer {
+  --drawer-width: min(375px, 100% - 15px);
+  --drawer-inline-padding: 24px;
+  --drawer-offset: 40px;
+  --drawer-close-inset: 17px;
+  --drawer-slide-from: 100%;
+  --dialog-modal-close-size: 28px;
+  --dialog-modal-close-line-width: 14px;
+
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: var(--drawer-width);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 24px 0 0 24px;
+  animation: drawer-slide-in 0.3s ease-in-out;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) [dir="rtl"] .dialog-modal.drawer,
+:root:has(meta[name="foundation"][content="c2"])[dir="rtl"] .dialog-modal.drawer {
+  --drawer-slide-from: -100%;
+
+  inset: 0 auto 0 0;
+  border-radius: 0 24px 24px 0;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer > .fragment {
+  height: 100%;
+  max-height: none;
+  padding-block-start: var(--drawer-offset);
+  box-sizing: border-box;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer > .fragment > .section {
+  padding-inline: var(--drawer-inline-padding);
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer button.dialog-close {
+  top: var(--drawer-close-inset);
+  inset-inline-end: 17px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different elements (drawer modal vs card-hover cards) */
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer > .fragment > .section picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+}
+
+/* Milo C2 rich-content sizes body copy to 8 grid columns (min 560px) from 1024px; in the narrower
+   drawer it fills the panel instead, as Milo does inside `-up` sections. */
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer .rich-content .content [class*="body-"] {
+  min-width: unset;
+  width: unset;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer + .modal-curtain.is-open {
+  background: rgb(0 0 0 / 50%);
+}
+
+@media (min-width: 1024px) {
+  :root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer {
+    --drawer-width: 537px;
+    --drawer-inline-padding: 56px;
+    --drawer-offset: 0;
+    --drawer-close-inset: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(meta[name="foundation"][content="c2"]) .dialog-modal.drawer {
+    animation: none;
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(var(--drawer-slide-from));
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+/*
+ * Opt-in `photo-tile` section style for Milo C2 base-cards (eyebrow, heading, list, photo), like
+ * the summit.adobe.com agenda day cards (.max-in-person-agenda-grid-item): the photo fills a tall
+ * tile (400:582), the eyebrow becomes a translucent badge (blue; `Base Card (badge-light)` =
+ * white) and the heading sits on the photo in white; the list (day schedule) appears over an 85%
+ * black overlay on hover or keyboard focus. Without hover (touch) the schedule stays visible over
+ * a lighter overlay. The list stays in the accessibility tree (opacity, not display). Two tiles in
+ * a four-up grid are centred (columns 2-3) from 768px.
+ */
+/* stylelint-disable no-descending-specificity -- photo-tile targets different elements than the other card styles */
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  color: #fff;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card > div {
+  display: block;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .media picture:not(.icon) img {
+  aspect-ratio: 400 / 582;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 85%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground .eyebrow {
+  padding: 8px;
+  border: 0.7px solid rgb(20 115 230 / 50%);
+  border-radius: 6.3px;
+  background: rgb(20 115 230 / 50%);
+  backdrop-filter: blur(20px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card.badge-light .foreground .eyebrow {
+  border-color: rgb(255 255 255 / 50%);
+  background: rgb(255 255 255 / 50%);
+  color: #000;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground :is(h1, h2, h3, h4, h5, h6) {
+  margin: 8px 0;
+  color: #fff;
+  font-size: 32px;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground li {
+  padding-bottom: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card:is(:hover, :focus-within) .foreground::before,
+:root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card:is(:hover, :focus-within) .foreground ul {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground::before {
+    opacity: 0.6;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground ul {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground {
+    padding: 24px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground :is(h1, h2, h3, h4, h5, h6) {
+    margin: 12px 0;
+    font-size: 42px;
+  }
+
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile .base-card .foreground li {
+    padding-bottom: 8px;
+  }
+}
+
+/* two tiles in a four-up grid sit in the middle columns from 768px (source spacer cells) */
+@media (min-width: 768px) {
+  :root:has(meta[name="foundation"][content="c2"]) .section.photo-tile.four-up:not(:has(> :nth-child(3 of .base-card))) > :nth-child(1 of .base-card) {
+    grid-column-start: 2;
+  }
+}
+
+/* stylelint-enable no-descending-specificity */
+
+/*
+ * `info-grid` with `media-natural` (e.g. the attend grid with its wide banner card): the grid's
+ * 56px row gap, but photos keep their own shape (media-natural) instead of info-grid's 768:610.
+ * Last in the file so it overrides both.
+ */
+:root:has(meta[name="foundation"][content="c2"]) .section.info-grid.media-natural .base-card .media picture:not(.icon) img {
+  aspect-ratio: auto 4 / 3;
+}

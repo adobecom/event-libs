@@ -224,4 +224,88 @@ describe('event-card', () => {
       window.history.replaceState(null, '', originalPath);
     }
   });
+  describe('card-tile contrast in dark contexts', () => {
+    const CSS_URL = new URL('../../../../event-libs/v1/c2/blocks/event-card/event-card.css', import.meta.url).href;
+    const tileMarkup = (cardClass) => `<div class="event-card card-tile ${cardClass}"><div class="card-body">
+      <h3 class="card-title">Tile</h3><p class="card-description">Text</p><a class="card-cta" href="#">Go</a></div></div>`;
+
+    beforeEach(async () => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = CSS_URL;
+      const loaded = new Promise((resolve) => { link.onload = resolve; });
+      document.head.append(link);
+      await loaded;
+    });
+
+    ['section dark', 'dark-card'].forEach((mode) => {
+      it(`keeps dark text on the light tile (${mode})`, () => {
+        document.body.innerHTML = mode === 'dark-card'
+          ? tileMarkup('dark-card')
+          : `<div class="section dark">${tileMarkup('')}</div>`;
+        const tile = document.querySelector('.card-tile');
+        expect(getComputedStyle(tile).backgroundColor).to.equal('rgb(248, 248, 248)');
+        expect(getComputedStyle(tile.querySelector('.card-title')).color).to.equal('rgb(0, 0, 0)');
+        expect(getComputedStyle(tile.querySelector('.card-cta')).color).to.equal('rgb(0, 0, 0)');
+        expect(getComputedStyle(tile.querySelector('.card-description')).color).to.equal('rgba(0, 0, 0, 0.64)');
+      });
+    });
+
+    it('still uses white text for a plain card in a dark section', () => {
+      document.body.innerHTML = '<div class="section dark"><div class="event-card"><div class="card-body"><h3 class="card-title">Card</h3></div></div></div>';
+      expect(getComputedStyle(document.querySelector('.card-title')).color).to.equal('rgb(255, 255, 255)');
+    });
+  });
+
+  describe('opt-in options (card-rich, media-auto, card-fluid, card-tile, list-columns)', () => {
+    it('keeps the authored heading, paragraphs and list with card-rich', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      const title = el.querySelector('.card-title');
+      expect(title.tagName).to.equal('H3');
+      expect(title.textContent).to.equal('Level up your skills.');
+      expect(el.querySelectorAll('.card-description').length).to.equal(2);
+      expect(el.querySelectorAll('.card-list li').length).to.equal(3);
+    });
+
+    it('turns the link-only paragraph into the CTA with card-rich', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      const cta = el.querySelector('.card-cta');
+      expect(cta.textContent).to.equal('Browse exams');
+      expect(cta.getAttribute('href')).to.equal('https://adobe.com/certifications');
+      expect(cta.getAttribute('daa-ll')).to.equal('Browse exams-1|Level up your skills.');
+      expect(el.querySelector('.card-body > p > a')).to.be.null;
+    });
+
+    it('uses the media-auto variant without a fixed aspect ratio', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      expect(el.dataset.cardVariant).to.equal('media-auto');
+    });
+
+    it('keeps modifier classes so card-fluid, card-tile and list-columns styles apply', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      await init(el);
+
+      ['card-fluid', 'card-tile', 'list-columns'].forEach((cls) => expect(el.classList.contains(cls)).to.be.true);
+    });
+
+    it('still reads the first three paragraphs by position without card-rich', async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/rich-tile.html' });
+      const el = document.querySelector('.event-card');
+      el.classList.remove('card-rich');
+      await init(el);
+
+      expect(el.querySelector('.card-title').tagName).to.equal('P');
+      expect(el.querySelector('.card-list')).to.be.null;
+    });
+  });
 });

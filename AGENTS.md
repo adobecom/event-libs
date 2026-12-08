@@ -93,3 +93,14 @@ npx wtr test/unit/features/timing-framework/worker.test.js --node-resolve --port
 Mock external services/SDKs in unit tests. Do not equate mocked Preact or player
 tests with browser verification. See [testing](docs/architecture/testing.md).
 Documentation-only changes need link/content checks, not the browser suite.
+
+## Summit migration POC (branch `ema-poc` only)
+
+An agentic AI app migrates Adobe Summit pages into `adobecom/da-events` (DA content under `/drafts/ema-poc/`). When no Milo or event-libs block fits a Summit pattern, the new block is built here.
+
+- Migrated Summit pages are C2 (`foundation: c2`), and C2 pages load only `EVENT_BLOCKS_C2` from `event-libs/v1/c2/blocks/`. Put POC block code for those pages there and register it in `EVENT_BLOCKS_C2`; use `event-libs/v1/blocks/` + `EVENT_BLOCKS` only for C1 pages.
+- Prefer reusing or extending an existing block with **opt-in** options (no change unless authored) over a new block; changing an existing block needs approval first. Done so far: a C2 `image-links` (sizes, `ticker`) and `event-card` options (`media-auto`, `card-fluid`, `card-tile`, `card-rich`, `list-columns`).
+- If a new block is unavoidable, give it a generic, event-agnostic name that describes what it does (for example `faq-panel`, `quote-mosaic`, `count-up`), never an event or brand prefix such as `summit-`: event-libs serves every event. Check the name doesn't collide with a Milo block (Milo loads its own blocks first). Don't change shared code without asking.
+- Test on a migrated page: `https://main--da-events--adobecom.aem.page/drafts/ema-poc/na/<page>?eventlibs=ema-poc`.
+- Record each new block (purpose, authoring structure, pages) in `docs/summit-migration/blocks.md` (this repo, `ema-poc`); migration notes and rules are in `docs/summit-migration/`.
+- Push only to `ema-poc`. Never push to `dev`, `stage`, or `main`.
