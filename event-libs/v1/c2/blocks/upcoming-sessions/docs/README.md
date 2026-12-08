@@ -69,16 +69,16 @@ A full rebuild (`renderTrack`) only happens on initial render and when the tab b
 visible again; it captures and restores the track's `scrollLeft` so it doesn't yank a
 mid-browse user back to the start of the carousel.
 
-## `?serverTime=<epoch-ms>` override
+## `?servertime=<epoch-ms>` override
 
 Lets QA simulate "now" as any instant (e.g. right before a session starts, or mid-live)
 without waiting for real time to pass. Uses the shared `getNowMs()` override from
 `utils/session-state.js` — read once at page load as an origin (not a frozen value), so
 time still advances in real time from that point, and the capped `setTimeout`-based
-timers keep firing correctly relative to it. Absent/invalid `serverTime` falls back to
+timers keep firing correctly relative to it. Absent/invalid `servertime` falls back to
 the real `Date.now()`. The same override drives `utils/session-routing.js` (used by
 `event-card`), `sessions-guide`, and the rest of the Timing Framework, so one
-`serverTime` value simulates "now" consistently across every time-aware block on the
+`servertime` value simulates "now" consistently across every time-aware block on the
 page.
 
 ## Re-decoration cleanup

@@ -55,7 +55,7 @@ of duplicating them here or creating a second manual.
 
 - `avoidStreamEndFlag=true` is supported by the Timing Framework **and** MR
   players. Preserve it when changing C1/C2 playback or timing integration.
-  `timing` and `serverTime` have different polling behavior; remove QA parameters
+  `timing` and `servertime` have different polling behavior; remove QA parameters
   from production links.
 - Timing changes must keep both chrono-box implementations, `worker.js`,
   deployed `worker-traditional.js`, and the testing manager aligned. Check

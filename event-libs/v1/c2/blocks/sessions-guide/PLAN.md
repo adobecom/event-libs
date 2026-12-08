@@ -1,5 +1,7 @@
 # Sessions Guide Block — Implementation Plan
 
+> **Time-travel parameter:** Use canonical `?servertime=`; historical `?serverTime=` examples remain supported. An empty lowercase value falls back to the legacy value.
+
 **Ticket:** MWPW-194331 · **Epic:** MWPW-192677  
 **Assignee:** Daniel Oliva  
 **Stack:** Preact · Preact Signals (shared session state) · ES Modules · BlockMediator (IMS + RSVP) · Milo/IMS · FEDS

@@ -1,5 +1,6 @@
 import { getMetadata, getEventConfig, LIBS, getCurrentTabId } from '../../../utils/utils.js';
 import { logError, logWarning } from '../../../utils/lana-log.js';
+import { getServerTimeParam } from '../../../utils/server-time-param.js';
 
 /** @param {HTMLElement} host */
 function ensureReparentSet(host) {
@@ -242,7 +243,7 @@ async function setScheduleToScheduleWorker(schedule, plugins, tabId, logContext 
 
   const params = new URLSearchParams(document.location.search);
   const testTiming = params.get('timing');
-  const serverTime = params.get('serverTime');
+  const serverTime = getServerTimeParam(params);
   const avoidStreamEndFlag = params.get('avoidStreamEndFlag');
 
   const testing = (testTiming || serverTime || avoidStreamEndFlag) ? {
