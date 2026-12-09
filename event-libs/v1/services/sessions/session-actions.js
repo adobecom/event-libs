@@ -1,6 +1,6 @@
 import {
-  auth, sessions, scheduled, pendingActions, liveStreamActiveIds, toggleSchedule, toggleFavorite,
-  getEventApiConfig,
+  auth, sessions, scheduled, favorited, pendingActions, liveStreamActiveIds, toggleSchedule,
+  toggleFavorite, getEventApiConfig, provisionRfAttendee, setPending,
 } from '../../utils/session-store.js';
 import { isPostEvent, getNowMs } from '../../utils/session-state.js';
 import { RfAccessError, RfAuthRequiredError } from './rainfocus.js';
@@ -61,17 +61,43 @@ export async function toggleScheduleAction(session, { showConflictModal = false 
   }
 }
 
+// Creates the user's RF record (or recovers its token), then retries the favorite once.
+async function favoriteWithNewRfAttendee(session, wantFavorited) {
+  // Held across provisioning so a second click can't send a second toggle.
+  setPending(session.id, true);
+  try {
+    await provisionRfAttendee();
+  } catch (err) {
+    setPending(session.id, false);
+    // 403: VEAL hasn't enabled creation for this event (or it's still live).
+    if (err.status === 403) throw new SessionActionError('rf-auth-required');
+    throw new SessionActionError('network', { cause: err });
+  }
+  // An existing RF record may already match what the user asked for; toggling would undo it.
+  if (favorited.value.has(session.id) === wantFavorited) {
+    setPending(session.id, false);
+    return;
+  }
+  try {
+    await toggleFavorite(session);
+  } catch (err) {
+    throw new SessionActionError('network', { cause: err });
+  }
+}
+
 export async function toggleFavoriteAction(session) {
   assertAuthorized();
   if (pendingActions.value.has(session.id)) return;
 
+  const wantFavorited = !favorited.value.has(session.id);
   try {
     await toggleFavorite(session);
   } catch (err) {
-    if (err instanceof RfAuthRequiredError && isEventOver()) {
-      throw new SessionActionError('rf-auth-required');
+    if (!(err instanceof RfAuthRequiredError && isEventOver())) {
+      throw new SessionActionError('network', { cause: err });
     }
-    throw new SessionActionError('network', { cause: err });
+    if (!getEventApiConfig()?.autoCreateRfAttendee) throw new SessionActionError('rf-auth-required');
+    await favoriteWithNewRfAttendee(session, wantFavorited);
   }
 }
 

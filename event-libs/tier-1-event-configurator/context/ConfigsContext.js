@@ -35,6 +35,7 @@ function emptyConfig(configType = CONFIG_TYPES.GLOBAL) {
     allowDoubleBooking: false,
     rfApiUrl: '',
     rfProfileId: '',
+    autoCreateRfAttendee: false,
     registerUrl: '',
     homepagePath: '',
     broadcastPath: '',
