@@ -10,7 +10,6 @@ const branchPreview = window.location.hostname === `${PREVIEW_BRANCH}--event-lib
   && params.get('eventcircle') === 'prototype';
 const enabled = local || branchPreview;
 const embedded = enabled && params.get('embedded') === '1';
-const popupFrame = embedded && params.get('popup') === '1';
 const parentOrigin = local ? window.location.origin : `https://${PREVIEW_HOST}`;
 const root = document.querySelector('#prototype');
 const hostEvent = {
@@ -32,8 +31,6 @@ const events = [
 ];
 const scopes = [
   { id: 'event', name: 'The main circle', type: 'Event', detail: 'Meet the people joining you at the event.', members: 24 },
-  { id: 'session', name: 'Creative workflows', type: 'Session', detail: 'An example session circle, not a published agenda item.', members: 12 },
-  { id: 'workshop', name: 'Made together', type: 'Workshop', detail: 'An example workshop space for sharing work in progress.', members: 8 },
 ];
 
 function seed() {
@@ -41,14 +38,12 @@ function seed() {
     event: hostEvent.id, scope: 'event', role: 'attendee', identity: 'profile',
     joined: new Set(), reports: [],
     composer: { title: '', body: '' }, replies: {}, showComposer: false,
-    posts: events.flatMap((event) => scopes.map((scope, index) => ({
+    posts: events.flatMap((event) => scopes.map((scope) => ({
       id: `${event.id}-${scope.id}-seed`, event: event.id, scope: scope.id,
-      author: ['Jamie Chen', 'Sam Rivera', 'Alex Park'][index], own: false,
-      title: index === 0 ? event.topic : ['','A little experiment from the session','Looking for a creative feedback buddy'][index],
-      body: index === 0
-        ? 'What would you love to learn or share at this event? Introduce yourself, find someone with a shared interest, and keep the conversation going afterward.'
-        : 'Sharing a work-in-progress is always easier with a circle. What is one thing you are trying this week?',
-      replies: index === 0 ? [{ author: 'Riley Kim', body: 'I am exploring this too! Happy to compare approaches.', own: false }] : [],
+      author: 'Jamie Chen', own: false,
+      title: event.topic,
+      body: 'What would you love to learn or share at this event? Introduce yourself, find someone with a shared interest, and keep the conversation going afterward.',
+      replies: [{ author: 'Riley Kim', body: 'I am exploring this too! Happy to compare approaches.', own: false }],
       hidden: false,
     }))),
   };
@@ -104,9 +99,9 @@ function hero(editorial = false) {
 function circles(vertical = false) {
   return `<section class="circle-section ${vertical ? 'vertical' : ''}" aria-label="Attendee circles">
     <div class="section-heading"><div><p class="eyebrow">Your people, in one place</p><h2>Pick up where you left off.</h2></div>
-    <span class="muted">Registered-attendee spaces</span></div>
-    <div class="circle-list">${scopes.map((scope, index) => `<button class="circle ${state.scope === scope.id ? 'active' : ''}" data-action="scope" data-id="${scope.id}" aria-pressed="${state.scope === scope.id}">
-      <span class="scope-icon" aria-hidden="true">${['&#9678;', '&#10035;', '&#10022;'][index]}</span>
+    <span class="muted">Registered-attendee space</span></div>
+    <div class="circle-list">${scopes.map((scope) => `<button class="circle ${state.scope === scope.id ? 'active' : ''}" data-action="scope" data-id="${scope.id}" aria-pressed="${state.scope === scope.id}">
+      <span class="scope-icon" aria-hidden="true">&#9678;</span>
       <span class="eyebrow">${scope.type} circle</span><strong>${scope.name}</strong><span>${scope.detail}</span>
       <span class="circle-bottom">${scope.members} demo members <span aria-hidden="true">&rarr;</span></span>
     </button>`).join('')}</div>
@@ -193,7 +188,7 @@ function render(focusSelector) {
         <nav aria-label="Main"><a href="#event-overview">Event overview</a><a href="#venue">Venue</a><a href="#eventcircle" data-action="explore-circle" aria-haspopup="dialog">EventCircle</a></nav>
         <span class="profile-chip">${avatar(displayName(), true)}<span>${displayName()}<small>Simulated profile</small></span></span></header>`}
       <main id="main"><h1 class="sr-only">Test circle community</h1>
-      ${popupFrame ? content : `<div class="page-content">${eventHost()}</div>
+      ${embedded ? content : `<div class="page-content">${eventHost()}</div>
         <dialog id="eventcircle-community-popup" class="eventcircle-popup" aria-labelledby="eventcircle-popup-title"><header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" data-action="close-circle" aria-label="Close event circle" autofocus>&times;</button></header><div class="eventcircle-popup-content">${content}</div></dialog>`}
       ${embedded ? '' : `<section class="host-social"><h2>Stay connected with Adobe Creative Cloud on social.</h2><p>EventCircle adds attendee-to-attendee conversation alongside the existing event experience.</p><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">View the original event page &nearr;</a></section>`}
       </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span><span>Adobe confidential concept &middot; Branch prototype only</span></footer>'}`;
@@ -208,7 +203,7 @@ function render(focusSelector) {
   root.querySelector('#community-content').innerHTML = { A: VariantA, B: VariantB, C: VariantC }[variant]();
   root.querySelector('#notice').textContent = '';
   // Only loopback and the named feature-preview host can render this study.
-  if (enabled && !popupFrame) {
+  if (enabled && !embedded) {
     root.querySelector('.prototype-switcher')?.remove();
     root.querySelector('.eventcircle-popup').append(createSwitcher(variant, switchVariant));
   }
@@ -339,13 +334,13 @@ if (enabled) {
     }
   });
   window.addEventListener('keydown', (event) => {
-    if (popupFrame && event.key === 'Escape' && !document.querySelector('.report-dialog[open]')) {
+    if (embedded && event.key === 'Escape' && !document.querySelector('.report-dialog[open]')) {
       event.preventDefault();
       window.parent.postMessage({ type: 'eventcircle:close' }, parentOrigin);
       return;
     }
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-      || (!popupFrame && !root.querySelector('.eventcircle-popup').open)
+      || (!embedded && !root.querySelector('.eventcircle-popup').open)
       || event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), .report-dialog')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();

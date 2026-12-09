@@ -45,6 +45,8 @@ layout switcher and uses origin/source-checked readiness/variant messages. If th
 scheduled marquee arrives later or is replaced, the same invitation moves into
 its foreground without replacing or intercepting registration. There is no
 duplicate RSVP, invitation, or black prototype banner inside the popup.
+Embedded views always render community content only, including older links
+that have `embedded=1` without the additional `popup=1` parameter.
 
 Use the extensionless URLs above: the existing static server redirects `.html`
 URLs and drops their query parameters.
@@ -69,8 +71,9 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
    joining automatically. Close with the close button or Escape; focus returns
    to Explore and the homepage remains unchanged. Background scrolling is locked
    while the popup is open. The standalone local page uses the same dialog flow.
-2. The preview starts as a simulated registered attendee. Select an event,
-   session, or workshop circle. Join, start a conversation, and reply.
+2. The preview starts as a simulated registered attendee. **Event circle** is
+   the only option under **Pick up where you left off.** Join it, start a
+   conversation, and reply.
 3. Use **Post as** in the conversation composer to choose a semi-anonymous
    alias. Your contributions use
    that display; this is not real Adobe ID or privacy enforcement.
@@ -84,8 +87,7 @@ The venue-map PNG is downloaded from the
 original event's Adobe-hosted image URL, with its embedded attribution preserved.
 
 All people, member counts, registrations, posts, and reports are illustrative.
-Session/workshop circles are examples,
-not actual Test circle agenda items. No backend, authentication, persistence, invitations,
+Session and workshop circles are not included. No backend, authentication, persistence, invitations,
 real connections, metrics collection, expiry, or server enforcement is included.
 Text is local to this tab; do not enter sensitive data.
 
