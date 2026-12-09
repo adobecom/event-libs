@@ -33,6 +33,7 @@ import { hydrateBlocks } from '../hydrate/hydrate.js';
 import { initSessionState } from './session-store.js';
 import { initTierOneEventConfig } from './tier-1-event-config.js';
 import { seedYouTubeForLaunch } from '../c2/utils/youtube-launch-seed.js';
+import initEventCirclePreview from '../features/eventcircle-prototype/preview.js';
 
 // Must run at load: Launch scans for a YouTube iframe once, ~3s into the page.
 seedYouTubeForLaunch();
@@ -1245,6 +1246,8 @@ export function decorateEvent(parent) {
     logWarning('decorate,event-init', 'Page server block cannot find its parent element');
     return;
   }
+
+  initEventCirclePreview(parent);
 
   // Bootstraps Tier 1 Event Configurator output + shared session state ahead of any
   // block's own init().

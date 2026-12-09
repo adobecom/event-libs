@@ -1,0 +1,46 @@
+@import '../../../tools/da-apps/eventcircle-prototype/switcher.css';
+
+.eventcircle-preview-host {
+  margin: 24px auto;
+  max-width: 1440px;
+  padding-bottom: 90px;
+  clear: both;
+}
+
+.eventcircle-preview-host > p {
+  padding: 16px;
+  background: #f0e9fa;
+  color: #493265;
+  font-size: 14px;
+}
+
+.eventcircle-preview-invite {
+  flex-basis: 100%;
+  padding: 20px;
+  margin-top: 16px;
+  border: 1px solid #d5c9ec;
+  border-radius: 12px;
+  background: #f3edfd;
+  color: #242128;
+  text-align: left;
+}
+
+.eventcircle-preview-invite strong {
+  font-size: 20px;
+}
+
+.eventcircle-preview-invite p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.eventcircle-preview-invite a {
+  color: #613bd8;
+  font-size: 14px;
+}
+
+.eventcircle-preview-invite small {
+  display: block;
+  font-size: 11px;
+  margin-top: 10px;
+}

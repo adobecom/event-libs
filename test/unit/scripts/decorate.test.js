@@ -6,6 +6,7 @@ import BlockMediator from '../../../event-libs/v1/deps/block-mediator.min.js';
 import { dictionaryManager } from '../../../event-libs/v1/utils/dictionary-manager.js';
 import { registerHydrator, resetHydrators } from '../../../event-libs/v1/hydrate/hydrate.js';
 import repeatTemplate from '../../../event-libs/v1/hydrate/repeat-template.js';
+import { shouldMountEventCirclePreview } from '../../../event-libs/v1/features/eventcircle-prototype/preview.js';
 import {
   convertUtcTimestampToLocalDateTime,
   massageMetadata,
@@ -31,6 +32,28 @@ const decorateArea = decorateModule.default;
 const head = await readFile({ path: './mocks/head.html' });
 const body = await readFile({ path: './mocks/full-event.html' });
 const defaultDoc = await readFile({ path: './mocks/event-default-doc.html' });
+
+describe('EventCircle branch preview gate', () => {
+  const path = '/drafts/strata/dme-create-now-dev-space/test-circle/bucuresti/ro/2026-12-10';
+
+  it('only activates on the opted-in test page and feature branch', () => {
+    expect(shouldMountEventCirclePreview(new URL(`https://main--da-events--adobecom.aem.live${path}?eventlibs=eventcircle-poc`))).to.be.true;
+    expect(shouldMountEventCirclePreview(new URL(`https://main--da-events--adobecom.aem.live${path}.html?eventlibs=eventcircle-poc`))).to.be.true;
+  });
+
+  it('does not activate for normal event pages or main/dev libraries', () => {
+    ['', '?eventlibs=main', '?eventlibs=dev'].forEach((query) => {
+      expect(shouldMountEventCirclePreview(new URL(`https://main--da-events--adobecom.aem.live${path}${query}`))).to.be.false;
+    });
+    expect(shouldMountEventCirclePreview(new URL('https://main--da-events--adobecom.aem.live/events/other?eventlibs=eventcircle-poc'))).to.be.false;
+  });
+
+  it('never activates on production or a lookalike host', () => {
+    ['www.adobe.com', 'business.adobe.com', 'main--da-events--adobecom.aem.live.example.com'].forEach((host) => {
+      expect(shouldMountEventCirclePreview(new URL(`https://${host}${path}?eventlibs=eventcircle-poc`))).to.be.false;
+    });
+  });
+});
 
 /** Polls rather than waiting a fixed number of ms, which get throttled unpredictably when many test files run concurrently. */
 async function waitFor(conditionFn, timeoutMs = 5000) {
