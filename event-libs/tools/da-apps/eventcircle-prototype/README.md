@@ -41,6 +41,9 @@ block below the marquee. **Explore the event circle** opens
 a right-side rail containing the community in an isolated iframe. There is no
 full-popup view. The iframe loads on the first click and stays mounted when the rail
 closes, preserving mock memberships and conversation drafts until reload. The rail
+hides and reveals with a one-second slide and backdrop fade. The shared
+`community-shell.js` owns this motion, native-dialog dismissal, and invitation
+animation for both the event host and standalone preview. The rail
 hides the layout switcher and uses origin/source-checked readiness, membership, profile,
 surface, and variant messages. Only the display name from the host's existing
 `imsProfile` store is sent to the iframe, never tokens, email, or the full profile.
@@ -74,19 +77,25 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
 1. **Explore the event circle** opens the optional community in a right-side rail, without
    joining automatically. Close with the close button or Escape; focus returns
    to Explore and the homepage remains unchanged. Background scrolling is locked
-   while the rail is open. The standalone local page uses the same rail flow.
+   until the one-second closing slide finishes. Repeated close requests do not
+   restart the animation. The standalone local page uses the same rail flow.
 2. The preview opens directly to the main event-circle discussion. On the real
    event page, sign in with Adobe ID before joining or posting. Event registration
    remains simulated, not checked against RSVP. The standalone local preview uses
    the fixed demo profile Morgan Lee. The **Pick up where you left off** selection
    section is not rendered. Use **Join circle**, start a conversation, and reply.
-3. After joining, close the rail. A floating button labeled **Event Circle** appears at the
-   lower right, and the marquee invitation card is hidden. It reopens the same conversation in the rail, without
+3. Joining leaves the marquee invitation card in place behind the rail. After the
+   joined user closes the rail and its slide finishes, a floating button labeled
+   **Event Circle** appears at the lower right. Only then does the invitation
+   disappear in six staggered, alternating sliding strips, followed by a smooth
+   layout collapse (one second total). The button reopens the same conversation in the rail, without
    the promotional content or layout switcher. Posts, replies, and drafts are
    preserved; the iframe is never moved or reloaded. Leave the
    circle to remove the floating button and restore the invitation card. Closing
    the rail restores focus to whichever entry point is visible. Reload resets this
-   simulated membership.
+   simulated membership. Reduced-motion preferences skip the rail and card
+   animations. Leaving or signing out during the card animation cancels it and
+   restores the invitation; host teardown cancels outstanding animations.
 4. Conversations and replies always use your profile name; there is no **Post as**
    selector or alias option. The composer shows the name as read-only text.
    Missing/guest profiles cannot join or post. Profile changes clear the simulated

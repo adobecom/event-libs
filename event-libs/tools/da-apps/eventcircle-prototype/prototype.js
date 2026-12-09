@@ -2,6 +2,7 @@
 import { createTag } from '../../../v1/utils/utils.js';
 import createSwitcher, { variants } from './switcher.js';
 import invitation, { createLauncher } from './invitation.js';
+import createCommunityShell from './community-shell.js';
 import { PREVIEW_BRANCH, PREVIEW_HOST } from '../../../v1/features/eventcircle-prototype/preview.js';
 
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
@@ -53,7 +54,7 @@ const state = seed();
 let variant = Object.hasOwn(variants, new URLSearchParams(window.location.search).get('variant'))
   ? new URLSearchParams(window.location.search).get('variant') : 'A';
 let sequence = 0;
-let popupOpener;
+let shell;
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
@@ -168,13 +169,6 @@ function notifyParent() {
   }, parentOrigin);
 }
 
-function updateLauncher() {
-  const invite = root.querySelector('.rsvp-circle-teaser');
-  if (invite) invite.hidden = member();
-  const launcher = root.querySelector('.eventcircle-launcher');
-  if (launcher) launcher.hidden = !member() || root.querySelector('.eventcircle-popup').open;
-}
-
 function setSurface() {
   document.documentElement.dataset.circleSurface = 'rail';
   if (embedded) window.scrollTo(0, 0);
@@ -200,14 +194,11 @@ function render(focusSelector) {
       </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span><span>Adobe confidential concept &middot; Branch prototype only</span></footer>'}`;
     if (!embedded) {
       root.append(createLauncher());
-      root.querySelector('.eventcircle-popup').addEventListener('close', () => {
-        document.documentElement.classList.remove('eventcircle-popup-open');
-        updateLauncher();
-        const fallback = member() ? root.querySelector('.eventcircle-launcher')
-          : root.querySelector('.eventcircle-explore');
-        const target = popupOpener?.isConnected && !popupOpener.closest('[hidden]')
-          ? popupOpener : fallback;
-        target.focus();
+      shell = createCommunityShell({
+        dialog: root.querySelector('.eventcircle-popup'),
+        invite: root.querySelector('.rsvp-circle-teaser'),
+        launcher: root.querySelector('.eventcircle-launcher'),
+        isJoined: member,
       });
     }
   }
@@ -222,8 +213,9 @@ function render(focusSelector) {
     root.querySelector('.eventcircle-popup').append(createSwitcher(variant, switchVariant));
   }
   if (focusSelector) document.querySelector(focusSelector)?.focus();
-  updateLauncher();
-  window.requestAnimationFrame(notifyParent);
+  shell?.update();
+  // Hidden dialog iframes can suspend animation frames, but profile changes must reach the host.
+  notifyParent();
 }
 
 function switchVariant(delta) {
@@ -272,16 +264,13 @@ if (enabled) {
     if (action === 'explore-circle' || action === 'open-circle-rail') {
       if (action === 'open-circle-rail' && !member()) return;
       event.preventDefault();
-      popupOpener = target;
       setSurface();
-      root.querySelector('.eventcircle-popup').showModal();
+      if (!shell.open(target)) return;
       root.querySelector('.eventcircle-popup-content').scrollTop = 0;
-      updateLauncher();
-      document.documentElement.classList.add('eventcircle-popup-open');
       return;
     }
     if (action === 'close-circle') {
-      root.querySelector('.eventcircle-popup').close();
+      shell.close();
       return;
     }
     if (action === 'join') {

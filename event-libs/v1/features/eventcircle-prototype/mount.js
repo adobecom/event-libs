@@ -4,6 +4,7 @@ import BlockMediator from '../../deps/block-mediator.min.js';
 import { PREVIEW_BRANCH } from './preview.js';
 import createSwitcher, { variants } from '../../../tools/da-apps/eventcircle-prototype/switcher.js';
 import invitation, { createLauncher } from '../../../tools/da-apps/eventcircle-prototype/invitation.js';
+import createCommunityShell from '../../../tools/da-apps/eventcircle-prototype/community-shell.js';
 
 export default function mount() {
   const main = document.querySelector('main');
@@ -44,14 +45,12 @@ export default function mount() {
   document.head.append(styles);
   const controller = new AbortController();
   let switcher;
-  let opener;
   let timeout;
   let joined = false;
   let ready = false;
-  const updateLauncher = () => {
-    invite.hidden = joined;
-    launcher.hidden = !joined || dialog.open;
-  };
+  const shell = createCommunityShell({
+    dialog, invite, launcher, isJoined: () => joined,
+  });
   const sendSurface = () => {
     frame.contentWindow.postMessage({ type: 'eventcircle:surface', surface: 'rail' }, base);
   };
@@ -68,11 +67,7 @@ export default function mount() {
   };
   const unsubscribeProfile = BlockMediator.subscribe('imsProfile', sendProfile);
   const openCommunity = (trigger) => {
-    if (dialog.open) return;
-    opener = trigger;
-    dialog.showModal();
-    updateLauncher();
-    document.documentElement.classList.add('eventcircle-popup-open');
+    if (!shell.open(trigger)) return;
     if (ready) sendSurface();
     if (!frame.hasAttribute('src')) {
       frame.src = url.href;
@@ -82,14 +77,7 @@ export default function mount() {
       }, 20000);
     }
   };
-  dialog.querySelector('.eventcircle-popup-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    document.documentElement.classList.remove('eventcircle-popup-open');
-    updateLauncher();
-    const fallback = joined ? launcher : invite.querySelector('.eventcircle-explore');
-    const target = opener?.isConnected && !opener.closest('[hidden]') ? opener : fallback;
-    if (target?.isConnected) target.focus();
-  });
+  dialog.querySelector('.eventcircle-popup-close').addEventListener('click', () => shell.close());
   main.addEventListener('click', (event) => {
     const trigger = event.target.closest('.rsvp-circle-teaser [data-action="explore-circle"], .eventcircle-launcher');
     if (!trigger) return;
@@ -119,14 +107,14 @@ export default function mount() {
   window.addEventListener('message', (event) => {
     if (event.origin !== base || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'eventcircle:close') {
-      if (dialog.open) dialog.close();
+      shell.close();
       return;
     }
     if (event.data?.type !== 'eventcircle:state') return;
     ready = true;
     if (typeof event.data.joined === 'boolean') {
       joined = event.data.joined;
-      updateLauncher();
+      shell.update();
     }
     if (Object.hasOwn(variants, event.data.variant) && event.data.variant !== current) {
       updateVariant(event.data.variant, false);
@@ -160,8 +148,7 @@ export default function mount() {
       controller.abort();
       unsubscribeProfile();
       window.clearTimeout(timeout);
-      if (dialog.open) dialog.close();
-      document.documentElement.classList.remove('eventcircle-popup-open');
+      shell.destroy();
       styles.remove();
       invite.remove();
       return;

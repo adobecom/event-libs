@@ -12,6 +12,20 @@
   display: none;
 }
 
+.rsvp-circle-teaser.eventcircle-invite-dismissing {
+  box-sizing: border-box;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0);
+  mask-size: 100% 17%;
+  mask-repeat: no-repeat;
+}
+
 .rsvp-circle-teaser p {
   margin: 0;
   line-height: 1.6;
@@ -261,6 +275,15 @@ html.eventcircle-popup-open {
   border-radius: 16px 0 0 16px;
 }
 
+.eventcircle-side-rail::backdrop {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.eventcircle-side-rail.eventcircle-rail-visible::backdrop {
+  opacity: 1;
+}
+
 .eventcircle-side-rail .prototype-switcher {
   display: none;
 }
@@ -277,5 +300,11 @@ html.eventcircle-popup-open {
 
   .eventcircle-popup.eventcircle-side-rail {
     border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eventcircle-side-rail::backdrop {
+    transition: none;
   }
 }
