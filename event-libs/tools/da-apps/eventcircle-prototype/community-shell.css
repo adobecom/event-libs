@@ -8,6 +8,10 @@
   font-family: 'Adobe Clean', 'Helvetica Neue', sans-serif;
 }
 
+.rsvp-circle-teaser[hidden] {
+  display: none;
+}
+
 .rsvp-circle-teaser p {
   margin: 0;
   line-height: 1.6;

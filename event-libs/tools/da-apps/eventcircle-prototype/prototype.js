@@ -169,6 +169,8 @@ function notifyParent() {
 }
 
 function updateLauncher() {
+  const invite = root.querySelector('.rsvp-circle-teaser');
+  if (invite) invite.hidden = member();
   const launcher = root.querySelector('.eventcircle-launcher');
   if (launcher) launcher.hidden = !member() || root.querySelector('.eventcircle-popup').open;
 }
@@ -201,8 +203,10 @@ function render(focusSelector) {
       root.querySelector('.eventcircle-popup').addEventListener('close', () => {
         document.documentElement.classList.remove('eventcircle-popup-open');
         updateLauncher();
-        const target = popupOpener?.isConnected && !popupOpener.hidden
-          ? popupOpener : root.querySelector('.eventcircle-explore');
+        const fallback = member() ? root.querySelector('.eventcircle-launcher')
+          : root.querySelector('.eventcircle-explore');
+        const target = popupOpener?.isConnected && !popupOpener.closest('[hidden]')
+          ? popupOpener : fallback;
         target.focus();
       });
     }

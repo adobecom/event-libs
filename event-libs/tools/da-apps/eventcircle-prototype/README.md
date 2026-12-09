@@ -81,10 +81,12 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
    the fixed demo profile Morgan Lee. The **Pick up where you left off** selection
    section is not rendered. Use **Join circle**, start a conversation, and reply.
 3. After joining, close the rail. A floating button labeled **Event Circle** appears at the
-   lower right. It reopens the same conversation in the rail, without
+   lower right, and the marquee invitation card is hidden. It reopens the same conversation in the rail, without
    the promotional content or layout switcher. Posts, replies, and drafts are
    preserved; the iframe is never moved or reloaded. Leave the
-   circle to remove the icon. Reload resets this simulated membership.
+   circle to remove the floating button and restore the invitation card. Closing
+   the rail restores focus to whichever entry point is visible. Reload resets this
+   simulated membership.
 4. Conversations and replies always use your profile name; there is no **Post as**
    selector or alias option. The composer shows the name as read-only text.
    Missing/guest profiles cannot join or post. Profile changes clear the simulated

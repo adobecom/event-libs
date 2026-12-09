@@ -48,7 +48,10 @@ export default function mount() {
   let timeout;
   let joined = false;
   let ready = false;
-  const updateLauncher = () => { launcher.hidden = !joined || dialog.open; };
+  const updateLauncher = () => {
+    invite.hidden = joined;
+    launcher.hidden = !joined || dialog.open;
+  };
   const sendSurface = () => {
     frame.contentWindow.postMessage({ type: 'eventcircle:surface', surface: 'rail' }, base);
   };
@@ -83,7 +86,8 @@ export default function mount() {
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('eventcircle-popup-open');
     updateLauncher();
-    const target = opener?.isConnected && !opener.hidden ? opener : invite.querySelector('.eventcircle-explore');
+    const fallback = joined ? launcher : invite.querySelector('.eventcircle-explore');
+    const target = opener?.isConnected && !opener.closest('[hidden]') ? opener : fallback;
     if (target?.isConnected) target.focus();
   });
   main.addEventListener('click', (event) => {
