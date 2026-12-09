@@ -1,6 +1,6 @@
 import { createTag } from '../../../v1/utils/utils.js';
 
-export const variants = { A: 'Event home', B: 'Community workspace', C: 'Discovery journal' };
+export const variants = { A: 'Event home', B: 'Community workspace', C: 'Circle spotlight' };
 
 export default function createSwitcher(current, onChange) {
   const switcher = createTag('nav', { class: 'prototype-switcher', 'aria-label': 'Prototype layout variants' });

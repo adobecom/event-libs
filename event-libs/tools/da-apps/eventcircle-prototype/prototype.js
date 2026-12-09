@@ -16,7 +16,6 @@ const hostEvent = {
   source: 'https://main--da-events--adobecom.aem.live/drafts/strata/dme-create-now-dev-space/test-circle/bucuresti/ro/2026-12-10',
   title: 'Test circle',
   date: 'December 10-11, 2026',
-  timezone: 'America/Los_Angeles',
   venue: 'ParkLake Shopping Center',
   address: 'Str. Liviu Rebreanu 4, 031749 Bucure\u0219ti, Romania',
 };
@@ -28,20 +27,6 @@ const events = [
     description: 'Meet fellow creatives before Test circle. Keep sharing long after you leave ParkLake.',
     topic: 'Who is coming to Test circle in Bucharest?',
   },
-  {
-    id: 'summit', title: 'Experience Makers', subtitle: 'Build experiences that connect',
-    product: 'Experience Cloud', date: 'Jan 19, 2027', status: 'Coming up',
-    initials: 'Ex', color: 'summit', members: 126, location: 'Online workshop',
-    description: 'Meet the people turning customer insights into better experiences.',
-    topic: 'Which customer journey would you rethink?',
-  },
-  {
-    id: 'express', title: 'Make it with Express', subtitle: 'Small ideas. Big creative energy.',
-    product: 'Adobe Express', date: 'Jan 28, 2027', status: 'Coming up',
-    initials: 'Ex', color: 'express', members: 84, location: 'Online creative lab',
-    description: 'A hands-on space to learn, make, and keep creating together.',
-    topic: 'Share your favorite shortcut for social content.',
-  },
 ];
 const scopes = [
   { id: 'event', name: 'The main circle', type: 'Event', detail: 'Meet the people joining you at the event.', members: 24 },
@@ -51,8 +36,8 @@ const scopes = [
 
 function seed() {
   return {
-    event: hostEvent.id, scope: 'event', role: 'attendee', identity: 'profile', retention: '6',
-    product: 'All products', query: '', joined: new Set(), reports: [],
+    event: hostEvent.id, scope: 'event', role: 'attendee', identity: 'profile',
+    joined: new Set(), reports: [],
     composer: { title: '', body: '' }, replies: {}, showComposer: false,
     posts: events.flatMap((event) => scopes.map((scope, index) => ({
       id: `${event.id}-${scope.id}-seed`, event: event.id, scope: scope.id,
@@ -67,7 +52,7 @@ function seed() {
   };
 }
 
-let state = seed();
+const state = seed();
 let variant = Object.hasOwn(variants, new URLSearchParams(window.location.search).get('variant'))
   ? new URLSearchParams(window.location.search).get('variant') : 'A';
 let sequence = 0;
@@ -82,7 +67,6 @@ const displayName = () => (state.identity === 'profile' ? 'Morgan Lee' : 'Circle
 const visiblePosts = () => state.posts.filter((post) => post.event === state.event
   && post.scope === state.scope && !post.hidden);
 const button = (label, action, attrs = '', style = 'secondary') => `<button class="button ${style}" data-action="${action}" ${attrs}>${label}</button>`;
-const badge = (event) => `<span class="event-mark ${event.color}" aria-hidden="true">${event.initials}</span>`;
 const avatar = (name, small = false) => `<span class="avatar ${small ? 'small' : ''}" aria-hidden="true">${escape(name.split(' ').map((word) => word[0]).slice(0, 2).join(''))}</span>`;
 
 function notice(message) {
@@ -94,12 +78,6 @@ function eventHost() {
     <div class="host-source"><span>LOCAL PREVIEW OF YOUR TEST EVENT</span><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Open original event page &nearr;</a></div>
     <nav class="host-breadcrumbs" aria-label="Breadcrumb"><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Adobe Events</a><span aria-hidden="true">/</span><span>${hostEvent.title}</span></nav>
     <div class="host-overview" id="event-overview">
-      <div class="host-event-copy"><p class="eyebrow">DME CREATE NOW DEV SPACE / BUCHAREST</p><h1>${hostEvent.title}</h1>
-        <p class="host-date">${hostEvent.date} &nbsp; &middot; &nbsp; In person</p>
-        <p>${hostEvent.venue}<br>${hostEvent.address}</p>
-        <div class="host-rsvp">${button('RSVP now', 'rsvp', '', 'primary')}<span>Demo RSVP only.<br>No registration is submitted.</span></div>
-        <p class="source-note">Dates from the event metadata. Source timezone: ${hostEvent.timezone}; the venue is in Bucharest.</p>
-      </div>
       <aside class="rsvp-circle-teaser" aria-label="Your RSVP comes with a circle">
         <span class="teaser-icon" aria-hidden="true">&#9678;</span><p class="eyebrow">ONE EVENT. CONNECTIONS THAT CONTINUE.</p>
         <h2>Your ticket is just<br>the beginning.</h2><p>Don't just attend Test circle. Find your people.</p>
@@ -111,32 +89,6 @@ function eventHost() {
     </div>
     <section class="host-venue" id="venue" aria-label="Event venue"><div><p class="eyebrow">VENUE</p><h2>${hostEvent.venue}</h2><p>${hostEvent.address}</p><span>Venue content from your supplied event page</span></div>
       <img src="eventcircle-prototype/venue-map.png" alt="Street map showing ParkLake Shopping Center in Bucharest" width="600" height="400"></section>
-  </section>`;
-}
-
-function filters() {
-  return `<form class="discovery-filters" id="discovery">
-    <label class="search-label"><span>Find an event or idea</span>
-      <input type="search" name="query" placeholder="Search events, products, ideas..." value="${escape(state.query)}">
-    </label>
-    <label><span>Product</span><select name="product">
-      ${['All products', ...events.map((event) => event.product)].map((product) => `<option ${state.product === product ? 'selected' : ''}>${product}</option>`).join('')}
-    </select></label>
-    <button class="button secondary" type="submit">Find events</button>
-  </form>`;
-}
-
-function discovery(compact = false) {
-  const found = events.filter((event) => (state.product === 'All products' || state.product === event.product)
-    && `${event.title} ${event.product} ${event.subtitle} ${event.topic}`.toLowerCase().includes(state.query.toLowerCase()));
-  return `<section class="discovery ${compact ? 'compact' : ''}" aria-label="Discover events">
-    <div class="section-heading"><div><p class="eyebrow">Good things start with a shared interest</p><h2>Find your next circle.</h2></div>
-      <span class="muted">${found.length} demo events</span></div>
-    ${filters()}<div class="event-list">${found.length ? found.map((event) => `
-      <button class="event-result ${state.event === event.id ? 'selected' : ''}" data-action="event" data-id="${event.id}" aria-pressed="${state.event === event.id}">
-        ${badge(event)}<span class="event-copy"><span class="eyebrow">${escape(event.product)} &middot; ${event.status}</span>
-        <strong>${event.title}</strong><span>${event.date}</span></span><span class="event-arrow" aria-hidden="true">&nearr;</span>
-      </button>`).join('') : '<p class="empty">No events match. Try another product or clear your search.</p>'}</div>
   </section>`;
 }
 
@@ -186,6 +138,7 @@ function community() {
       <h3>Something on your mind?</h3><p class="muted">Be curious, kind, and generous with what you know.</p>
       <label>Conversation title<input name="title" maxlength="120" required value="${escape(state.composer.title)}" placeholder="Ask a question or share an idea"></label>
       <label>Your message<textarea name="body" maxlength="2000" rows="3" required placeholder="Give your circle a little context...">${escape(state.composer.body)}</textarea></label>
+      <label>Post as<select id="identity"><option value="profile" ${state.identity === 'profile' ? 'selected' : ''}>Morgan Lee (demo profile)</option><option value="alias" ${state.identity === 'alias' ? 'selected' : ''}>Circle member 014 (alias)</option></select></label>
       <div class="form-footer"><span class="muted">Posting as ${displayName()}</span>${button('Cancel', 'cancel-compose')}<button class="button primary">Post conversation</button></div>
     </form>` : ''}
     <div class="posts">${visiblePosts().map((post) => {
@@ -210,64 +163,22 @@ function sidebar() {
     <div class="avatar-stack">${['Jamie Chen', 'Sam Rivera', 'Alex Park', 'Riley Kim'].map((name) => avatar(name)).join('')}<span>+${selectedEvent().members - 4}</span></div>
     <p>Designers, makers, and curious minds. People who get what you're into.</p><span class="small-note">Illustrative members, not real attendee profiles.</span></section>
     <section class="guidelines"><h3>A circle worth coming back to.</h3><p>Share what helped. Make room for different perspectives. No spam, pitches, or personal attacks.</p>
-      <p>See something off? Report a conversation for simulated review.</p></section>
-    <section class="retention-note"><span class="eyebrow">An open design question</span><h3>Keep the spark alive.</h3>
-      <p>This demo shows an example <strong>${state.retention}-month</strong> post-event community window. The actual retention policy is undecided. No expiry is enforced.</p></section></aside>`;
-}
-
-function moderation() {
-  const pending = state.reports.filter((report) => report.status === 'pending');
-  return `<section class="moderation" id="moderation"><div class="section-heading"><div><p class="eyebrow">Healthy conversations, shared responsibility</p><h2>Community care</h2></div><span class="count">${pending.length} pending</span></div>
-    <p class="muted">Simulation only. Reports do not hide content automatically. Change the demo role to Moderator to review.</p>
-    ${state.role === 'moderator' ? `<div class="review-list">${pending.length ? pending.map((report) => {
-    const post = state.posts.find((item) => item.id === report.postId);
-    return `<article class="review-item"><div><span class="eyebrow">${events.find((event) => event.id === post.event).title} / ${post.scope} circle</span>
-        <h3>${escape(post.title)}</h3><p>${escape(post.body)}</p><p><strong>Reason:</strong> ${escape(report.reason)}</p></div>
-        <div>${button('Remove conversation', 'remove', `data-id="${report.postId}"`, 'danger')}${button('Keep conversation', 'keep', `data-id="${report.postId}"`)}</div></article>`;
-  }).join('') : '<p class="empty">All caught up. No conversations need review.</p>'}</div>` : '<p class="role-gate">Moderator controls are unavailable in this simulated role.</p>'}
-  </section>`;
-}
-
-function controls() {
-  return `<section class="demo-controls" aria-label="Prototype controls"><div><strong>Try the experience</strong><span>Local simulation &middot; resets on reload</span></div>
-    <label>Demo role<select id="role"><option value="attendee" ${state.role === 'attendee' ? 'selected' : ''}>Test circle attendee (demo)</option><option value="visitor" ${state.role === 'visitor' ? 'selected' : ''}>Non-attendee visitor</option><option value="moderator" ${state.role === 'moderator' ? 'selected' : ''}>Moderator (simulated)</option></select></label>
-    <label>Display identity<select id="identity"><option value="profile" ${state.identity === 'profile' ? 'selected' : ''}>Demo Adobe ID profile</option><option value="alias" ${state.identity === 'alias' ? 'selected' : ''}>Semi-anonymous alias</option></select></label>
-    <label>Example window<select id="retention"><option value="3" ${state.retention === '3' ? 'selected' : ''}>3 months (example)</option><option value="6" ${state.retention === '6' ? 'selected' : ''}>6 months (example)</option></select></label>
-    ${button('Reset demo', 'reset', '', 'text-button')}</section>`;
-}
-
-function statePanel() {
-  const snapshot = {
-    variant: `${variant} - ${variants[variant]}`, hostPage: hostEvent.source,
-    selectedEvent: state.event, selectedCircle: state.scope,
-    simulatedRole: state.role, simulatedRegistration: registered(), identity: displayName(),
-    joinedCircles: [...state.joined], canPostInSelectedCircle: member(),
-    discovery: { product: state.product, search: state.query }, exampleRetentionMonths: Number(state.retention),
-    expiryEnforced: false, conversationDraft: state.composer, replyDrafts: state.replies,
-    conversations: state.posts.map((post) => ({
-      id: post.id, author: post.own ? displayName() : post.author, title: post.title, body: post.body,
-      replies: post.replies.map((reply) => ({ author: reply.own ? displayName() : reply.author, body: reply.body })),
-      hidden: post.hidden,
-    })),
-    reports: state.reports,
-  };
-  return `<details class="state-panel"><summary>Under the hood &middot; live demo state (${variant})</summary>
-    <p>In-memory data only. No sign-in, API calls, analytics, persistence, real identity protection, or server-side enforcement.</p><pre>${escape(JSON.stringify(snapshot, null, 2))}</pre></details>`;
+      <p>See something off? Report a conversation for simulated review.</p></section></aside>`;
 }
 
 export function VariantA() {
-  return `${hero()}${circles()}<div class="discussion-layout">${community()}${sidebar()}</div>${discovery()}`;
+  return `${hero()}${circles()}<div class="discussion-layout">${community()}${sidebar()}</div>`;
 }
 
 export function VariantB() {
   return `<div class="workspace-title"><div><p class="eyebrow">Your community, beyond the event</p><h2>A place to keep<br>the ideas moving.</h2></div><span class="workspace-label">CIRCLE WORKSPACE / ${selectedEvent().title}</span></div>
-    <div class="workspace-layout"><aside class="workspace-nav">${discovery(true)}${circles(true)}</aside>${community()}${sidebar()}</div>`;
+    <div class="workspace-layout"><aside class="workspace-nav">${circles(true)}</aside>${community()}${sidebar()}</div>`;
 }
 
 export function VariantC() {
-  return `${hero(true)}<div class="journal-layout">${discovery(true)}<section class="journal-feature"><p class="eyebrow">The circle spotlight / ${selectedEvent().product}</p>
+  return `${hero(true)}<div class="journal-layout">${sidebar()}<section class="journal-feature"><p class="eyebrow">The circle spotlight / ${selectedEvent().product}</p>
       <h2>${selectedEvent().title}</h2><p>${selectedEvent().description}</p>${circles(true)}</section></div>
-    <div class="journal-discussion"><div class="journal-heading"><p class="eyebrow">Don't let a good conversation end.</p><h2>From one shared moment<br>to your next big idea.</h2></div>${community()}</div>${sidebar()}`;
+    <div class="journal-discussion"><div class="journal-heading"><p class="eyebrow">Don't let a good conversation end.</p><h2>From one shared moment<br>to your next big idea.</h2></div>${community()}</div>`;
 }
 
 function notifyParent() {
@@ -278,21 +189,18 @@ function notifyParent() {
 }
 
 function render(focusSelector) {
-  const stateOpen = document.querySelector('.state-panel')?.open;
   root.innerHTML = `<a class="skip-link" href="#main">Skip to community content</a>
-    <div class="prototype-banner"><strong>EVENTCIRCLE / THROWAWAY PROTOTYPE</strong><span>Real event context. Simulated RSVP, people, roles, and conversations.</span></div>
+    <div class="prototype-banner"><strong>EVENTCIRCLE / THROWAWAY PROTOTYPE</strong><span>Simulated attendee community. Changes reset on reload.</span></div>
     ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}" aria-label="Test circle event preview"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events<span class="beta">CONCEPT</span></a>
       <nav aria-label="Main"><a href="#event-overview">Event overview</a><a href="#venue">Venue</a><a href="#eventcircle">EventCircle</a></nav>
       <span class="profile-chip">${avatar(displayName(), true)}<span>${displayName()}<small>Simulated profile</small></span></span></header>`}
-    <main id="main" class="variant-${variant.toLowerCase()}"><div class="page-content">${eventHost()}</div>
+    <main id="main" class="variant-${variant.toLowerCase()}"><h1 class="sr-only">Test circle community</h1><div class="page-content">${eventHost()}</div>
       <section id="eventcircle" class="eventcircle-boundary" aria-label="EventCircle prototype">
       <div class="eventcircle-intro"><div><p class="eyebrow">INTRODUCING EVENTCIRCLE / AN OPTIONAL COMMUNITY CONCEPT</p><h2>Make the connection.<br>Keep the conversation.</h2></div><p>Meet before Test circle. Share ideas while you're there.<br>Come back to your people when it's over.</p></div>
-      ${controls()}
-      <p id="notice" class="notice" role="status" aria-live="polite">Explore freely. Everything here stays in this browser tab's memory.</p>
-      <div class="page-content">${{ A: VariantA, B: VariantB, C: VariantC }[variant]() }${moderation()}${statePanel()}</div></section>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      <div class="page-content">${{ A: VariantA, B: VariantB, C: VariantC }[variant]() }</div></section>
       ${embedded ? '' : `<section class="host-social"><h2>Stay connected with Adobe Creative Cloud on social.</h2><p>EventCircle adds attendee-to-attendee conversation alongside the existing event experience.</p><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">View the original event page &nearr;</a></section>`}
     </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span><span>Adobe confidential concept &middot; Branch prototype only</span></footer>'}`;
-  if (stateOpen) document.querySelector('.state-panel').open = true;
   // Only loopback and the named feature-preview host can render this study.
   if (enabled && !embedded) root.append(createSwitcher(variant, switchVariant));
   if (focusSelector) document.querySelector(focusSelector)?.focus();
@@ -306,43 +214,19 @@ function switchVariant(delta) {
   url.searchParams.set('variant', variant);
   window.history.replaceState(null, '', url);
   render(`[data-direction="${delta > 0 ? '1' : '-1'}"]`);
-  notice(`Layout ${variant}: ${variants[variant]}. Demo state is preserved; expand Under the hood to inspect it.`);
 }
 
 function reportDialog(postId) {
   const dialog = createTag('dialog', { class: 'report-dialog', 'aria-labelledby': 'report-title' });
   dialog.innerHTML = `<form method="dialog"><p class="eyebrow">Look out for your circle</p><h2 id="report-title">Report conversation</h2>
-    <p>A simulated moderator will review this. The post stays visible until a decision is made.</p>
+    <p>This prototype records your report in memory only. It is not sent to a real moderation service.</p>
     <label>Why are you reporting this?<select name="reason"><option>Spam or promotion</option><option>Harassment or unkind behavior</option><option>Off-topic or misleading</option></select></label>
     <div class="form-footer"><button class="button secondary" value="cancel">Cancel</button><button class="button primary" value="report">Send demo report</button></div></form>`;
   dialog.addEventListener('close', () => {
     if (dialog.returnValue === 'report') {
       state.reports.push({ postId, reason: dialog.querySelector('select').value, status: 'pending' });
       render(`[data-action="report"][data-id="${postId}"]`);
-      notice('Report queued in memory. Select Moderator (simulated) to review it in Community care.');
-    }
-    dialog.remove();
-  }, { once: true });
-  root.append(dialog);
-  dialog.showModal();
-}
-
-function rsvpDialog() {
-  const attendee = state.role !== 'visitor';
-  const dialog = createTag('dialog', { class: 'report-dialog', 'aria-labelledby': 'rsvp-title' });
-  dialog.innerHTML = `<form method="dialog"><p class="eyebrow">TEST CIRCLE / DEMO RSVP</p><h2 id="rsvp-title">${attendee ? "You're on the demo list." : 'Make room for a new connection.'}</h2>
-    <p>${attendee ? 'This simulated profile already has a Test circle registration.' : 'Try a simulated RSVP to unlock the option to join the Test circle community.'} No real registration or Adobe sign-in takes place.</p>
-    <div class="rsvp-benefit"><strong>Your next great connection starts here.</strong><p>After registering, choose to join the attendee circle: introduce yourself, swap ideas, and keep learning together after December 10.</p></div>
-    <p class="small-note">Joining the circle is a separate, optional action. Nothing is joined automatically.</p>
-    <div class="form-footer"><button class="button secondary" value="cancel">Not now</button><button class="button primary" value="continue">${attendee ? 'Explore my circle' : 'Simulate RSVP'}</button></div></form>`;
-  dialog.addEventListener('close', () => {
-    if (dialog.returnValue === 'continue') {
-      if (!attendee) state.role = 'attendee';
-      state.event = hostEvent.id;
-      state.scope = 'event';
-      render('[data-action="join"]');
-      document.querySelector('#eventcircle').scrollIntoView({ block: 'start' });
-      notice(attendee ? 'Your demo registration is ready. Joining the circle is your choice.' : 'Demo RSVP complete. No registration was sent. You can now choose to join this circle.');
+      notice('Your demo report has been recorded. No report was sent to a real service.');
     }
     dialog.remove();
   }, { once: true });
@@ -354,15 +238,17 @@ if (enabled) {
   if (embedded) document.documentElement.dataset.embedded = 'true';
   render();
   root.addEventListener('input', (event) => {
-    if (event.target.closest('#compose')) state.composer[event.target.name] = event.target.value;
+    if (event.target.closest('#compose') && ['title', 'body'].includes(event.target.name)) {
+      state.composer[event.target.name] = event.target.value;
+    }
     const reply = event.target.closest('.reply-form');
     if (reply) state.replies[reply.dataset.post] = event.target.value;
   });
   root.addEventListener('change', (event) => {
-    if (['role', 'identity', 'retention'].includes(event.target.id)) {
+    if (event.target.id === 'identity') {
       state[event.target.id] = event.target.value;
       render(`#${event.target.id}`);
-      notice('Demo settings changed. Registration and posting controls now reflect the simulated role.');
+      notice('Your display name has been updated.');
     }
   });
   root.addEventListener('click', (event) => {
@@ -370,10 +256,6 @@ if (enabled) {
     if (!target || target.closest('.prototype-switcher')) return;
     const { action, id } = target.dataset;
     let message = '';
-    if (action === 'rsvp') {
-      rsvpDialog();
-      return;
-    }
     if (action === 'explore-circle') {
       state.event = hostEvent.id;
       state.scope = 'event';
@@ -382,13 +264,13 @@ if (enabled) {
       notice('Welcome to the Test circle preview. Registered demo attendees can choose to join; visitors can read first.');
       return;
     }
-    if (action === 'event' || action === 'scope') {
+    if (action === 'scope') {
       state[action] = id;
       state.showComposer = false;
-      message = `${action === 'event' ? selectedEvent().title : scopes.find((scope) => scope.id === id).name} selected.`;
+      message = `${scopes.find((scope) => scope.id === id).name} selected.`;
     } else if (action === 'join') {
       if (!registered()) {
-        notice('Join restricted: this demo profile has no registration for this event. Try Test circle with the attendee role, or use the simulated RSVP.');
+        notice('Joining this circle requires a registered attendee profile.');
         return;
       }
       if (member()) {
@@ -400,18 +282,9 @@ if (enabled) {
       }
     } else if (action === 'compose') state.showComposer = true;
     else if (action === 'cancel-compose') state.showComposer = false;
-    else if (action === 'reset') {
-      state = seed();
-      message = 'Demo reset. All in-memory changes have been cleared.';
-    } else if (action === 'report') {
+    else if (action === 'report') {
       reportDialog(id);
       return;
-    } else if (['remove', 'keep'].includes(action) && state.role === 'moderator') {
-      const report = state.reports.find((item) => item.postId === id && item.status === 'pending');
-      if (!report) return;
-      report.status = action === 'remove' ? 'removed' : 'kept';
-      state.posts.find((post) => post.id === id).hidden = action === 'remove';
-      message = action === 'remove' ? 'Conversation removed from the demo feed. Decision recorded in live state.' : 'Report dismissed. Conversation remains visible.';
     } else return;
     render(action === 'compose' ? '#compose input' : `[data-action="${action}"]${id ? `[data-id="${id}"]` : ''}`);
     if (message) notice(message);
@@ -421,12 +294,6 @@ if (enabled) {
     if (form.closest('dialog')) return;
     event.preventDefault();
     const data = new FormData(form);
-    if (form.id === 'discovery') {
-      state.query = data.get('query').trim();
-      state.product = data.get('product');
-      render('#discovery input');
-      return;
-    }
     if (!member()) {
       notice('Posting restricted. Join this circle with a registered demo attendee first.');
       return;

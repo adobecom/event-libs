@@ -9,8 +9,8 @@
 
 .eventcircle-preview-host > p {
   padding: 16px;
-  background: #f0e9fa;
-  color: #493265;
+  background: #f5f5f5;
+  color: #505050;
   font-size: 14px;
 }
 
@@ -18,10 +18,10 @@
   flex-basis: 100%;
   padding: 20px;
   margin-top: 16px;
-  border: 1px solid #d5c9ec;
+  border: 1px solid #dedede;
   border-radius: 12px;
-  background: #f3edfd;
-  color: #242128;
+  background: #f5f5f5;
+  color: #2c2c2c;
   text-align: left;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .eventcircle-preview-invite a {
-  color: #613bd8;
+  color: #eb1000;
   font-size: 14px;
 }
 
