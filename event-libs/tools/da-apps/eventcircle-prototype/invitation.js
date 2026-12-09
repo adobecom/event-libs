@@ -18,9 +18,9 @@ export function createLauncher() {
     class: 'eventcircle-launcher', type: 'button', hidden: '',
     'data-action': 'open-circle-rail', 'aria-haspopup': 'dialog',
     'aria-controls': 'eventcircle-community-popup',
-    'aria-label': 'Open your event circle in the side rail',
-    title: 'Open your event circle',
+    'aria-label': 'Open Event Circle in the side rail',
+    title: 'Open Event Circle',
   });
-  launcher.innerHTML = '<span aria-hidden="true">&#9678;</span>';
+  launcher.innerHTML = '<span aria-hidden="true">&#9678;</span><span>Event Circle</span>';
   return launcher;
 }

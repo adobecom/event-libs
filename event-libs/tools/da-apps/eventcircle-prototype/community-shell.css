@@ -214,18 +214,24 @@ html.eventcircle-popup-open {
   /* Clear the host page's lower-right help/accessibility controls. */
   bottom: 88px;
   z-index: 1000;
-  display: grid;
-  place-items: center;
-  width: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
   height: 56px;
-  padding: 0;
+  padding: 0 18px;
   border: 2px solid #fff;
-  border-radius: 50%;
+  border-radius: 28px;
   background: #eb1000;
   color: #fff;
   box-shadow: 0 4px 20px #0003;
-  font: 36px/1 sans-serif;
+  font: 700 16px/1.2 sans-serif;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.eventcircle-launcher [aria-hidden="true"] {
+  font-size: 28px;
 }
 
 .eventcircle-launcher:hover {

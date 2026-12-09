@@ -171,11 +171,11 @@ function updateLauncher() {
   if (launcher) launcher.hidden = !member() || root.querySelector('.eventcircle-popup').open;
 }
 
-function setSurface(surface) {
-  document.documentElement.dataset.circleSurface = surface;
+function setSurface() {
+  document.documentElement.dataset.circleSurface = 'rail';
   if (embedded) window.scrollTo(0, 0);
   else {
-    root.querySelector('.eventcircle-popup').classList.toggle('eventcircle-side-rail', surface === 'rail');
+    root.querySelector('.eventcircle-popup').classList.add('eventcircle-side-rail');
   }
 }
 
@@ -250,6 +250,7 @@ function reportDialog(postId) {
 if (enabled) {
   if (embedded) document.documentElement.dataset.embedded = 'true';
   render();
+  setSurface();
   root.addEventListener('input', (event) => {
     if (event.target.closest('#compose') && ['title', 'body'].includes(event.target.name)) {
       state.composer[event.target.name] = event.target.value;
@@ -273,7 +274,7 @@ if (enabled) {
       if (action === 'open-circle-rail' && !member()) return;
       event.preventDefault();
       popupOpener = target;
-      setSurface(action === 'open-circle-rail' ? 'rail' : 'popup');
+      setSurface();
       root.querySelector('.eventcircle-popup').showModal();
       root.querySelector('.eventcircle-popup-content').scrollTop = 0;
       updateLauncher();
@@ -360,8 +361,8 @@ if (enabled) {
     new ResizeObserver(notifyParent).observe(root);
     window.addEventListener('message', (event) => {
       if (event.source !== window.parent || event.origin !== parentOrigin) return;
-      if (event.data?.type === 'eventcircle:surface' && ['popup', 'rail'].includes(event.data.surface)) {
-        setSurface(event.data.surface);
+      if (event.data?.type === 'eventcircle:surface' && event.data.surface === 'rail') {
+        setSurface();
         return;
       }
       if (event.data?.type !== 'eventcircle:variant' || !Object.hasOwn(variants, event.data.variant)) return;

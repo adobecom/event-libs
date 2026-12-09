@@ -38,14 +38,14 @@ The actual page retains its header, authored blocks, venue, footer, and real RSV
 One invitation is shown inside the event marquee, alongside the event details
 and real RSVP. There is no smaller RSVP-area duplicate or separate invitation
 block below the marquee. **Explore the event circle** opens
-a viewport-sized dialog containing the community in an isolated iframe. The
-iframe loads on the first click and stays mounted when the popup closes, preserving
-mock memberships and conversation drafts until reload. The dialog contains the
-layout switcher and uses origin/source-checked readiness, membership, surface,
+a right-side rail containing the community in an isolated iframe. There is no
+full-popup view. The iframe loads on the first click and stays mounted when the rail
+closes, preserving mock memberships and conversation drafts until reload. The rail
+hides the layout switcher and uses origin/source-checked readiness, membership, surface,
 and variant messages. If the
 scheduled marquee arrives later or is replaced, the same invitation moves into
 its foreground without replacing or intercepting registration. There is no
-duplicate RSVP, invitation, or black prototype banner inside the popup.
+duplicate RSVP, invitation, or black prototype banner inside the rail.
 Embedded views always render community content only, including older links
 that have `embedded=1` without the additional `popup=1` parameter.
 
@@ -57,7 +57,7 @@ points, this route needs neither AEM content nor Milo/CDN access. It reuses the
 repository's C2 tokens, base stylesheet, and `createTag` helper. It does not
 bootstrap the production event page, analytics, or services.
 
-Use the popup's bottom-center arrows or left/right arrow keys to switch. Editable
+Use the `variant` URL parameter or left/right arrow keys to switch. Editable
 fields, selects, and the report dialog retain their own arrow-key behavior.
 Conversation/reply drafts and memberships survive variant switches; the selected
 variant is stored only in the URL. Reload clears all mutations.
@@ -68,17 +68,17 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
 
 ## Try it
 
-1. **Explore the event circle** opens the optional community in a popup, without
+1. **Explore the event circle** opens the optional community in a right-side rail, without
    joining automatically. Close with the close button or Escape; focus returns
    to Explore and the homepage remains unchanged. Background scrolling is locked
-   while the popup is open. The standalone local page uses the same dialog flow.
+   while the rail is open. The standalone local page uses the same rail flow.
 2. The preview opens directly to the main event-circle discussion as a simulated
    registered attendee. The **Pick up where you left off** selection section is
    not rendered. Use **Join circle**, start a conversation, and reply.
-3. After joining, close the popup. A floating EventCircle icon appears at the
-   lower right. It reopens the same conversation in a right-side rail, without
+3. After joining, close the rail. A floating button labeled **Event Circle** appears at the
+   lower right. It reopens the same conversation in the rail, without
    the promotional content or layout switcher. Posts, replies, and drafts are
-   shared with the full popup; the iframe is never moved or reloaded. Leave the
+   preserved; the iframe is never moved or reloaded. Leave the
    circle to remove the icon. Reload resets this simulated membership.
 4. Use **Post as** in the conversation composer to choose a semi-anonymous
    alias. Your contributions use

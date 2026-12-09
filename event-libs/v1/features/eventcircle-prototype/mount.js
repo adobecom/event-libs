@@ -14,7 +14,6 @@ export default function mount() {
   url.searchParams.set('variant', current);
   url.searchParams.set('eventcircle', 'prototype');
   url.searchParams.set('embedded', '1');
-  url.searchParams.set('popup', '1');
   const container = createTag('section', {
     id: 'eventcircle-branch-preview', 'data-eventcircle-preview': '', class: 'eventcircle-preview-host',
   });
@@ -24,7 +23,7 @@ export default function mount() {
   const invite = container.firstElementChild;
   invite.remove();
   const dialog = createTag('dialog', {
-    id: 'eventcircle-community-popup', class: 'eventcircle-popup', 'aria-labelledby': 'eventcircle-popup-title',
+    id: 'eventcircle-community-popup', class: 'eventcircle-popup eventcircle-side-rail', 'aria-labelledby': 'eventcircle-popup-title',
   });
   dialog.innerHTML = '<header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" aria-label="Close event circle" autofocus>&times;</button></header>';
   const frame = createTag('iframe', {
@@ -48,16 +47,13 @@ export default function mount() {
   let timeout;
   let joined = false;
   let ready = false;
-  let surface = 'popup';
   const updateLauncher = () => { launcher.hidden = !joined || dialog.open; };
   const sendSurface = () => {
-    frame.contentWindow.postMessage({ type: 'eventcircle:surface', surface }, base);
+    frame.contentWindow.postMessage({ type: 'eventcircle:surface', surface: 'rail' }, base);
   };
-  const openCommunity = (trigger, nextSurface = 'popup') => {
+  const openCommunity = (trigger) => {
     if (dialog.open) return;
     opener = trigger;
-    surface = nextSurface;
-    dialog.classList.toggle('eventcircle-side-rail', surface === 'rail');
     dialog.showModal();
     updateLauncher();
     document.documentElement.classList.add('eventcircle-popup-open');
@@ -83,7 +79,7 @@ export default function mount() {
     const rail = trigger === launcher;
     if (rail && !joined) return;
     event.preventDefault();
-    openCommunity(trigger, rail ? 'rail' : 'popup');
+    openCommunity(trigger);
   }, { signal: controller.signal });
   const updateVariant = (next, send = true) => {
     current = next;
