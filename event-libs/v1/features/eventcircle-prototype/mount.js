@@ -21,6 +21,8 @@ export default function mount() {
   const status = createTag('p', { role: 'status' });
   status.textContent = 'Loading EventCircle prototype. All community actions are simulated.';
   container.innerHTML = invitation();
+  const invite = container.firstElementChild;
+  invite.remove();
   const dialog = createTag('dialog', {
     id: 'eventcircle-community-popup', class: 'eventcircle-popup', 'aria-labelledby': 'eventcircle-popup-title',
   });
@@ -62,7 +64,7 @@ export default function mount() {
     if (opener?.isConnected) opener.focus();
   });
   main.addEventListener('click', (event) => {
-    const trigger = event.target.closest('[data-action="explore-circle"], .eventcircle-preview-invite a');
+    const trigger = event.target.closest('.rsvp-circle-teaser [data-action="explore-circle"]');
     if (!trigger) return;
     event.preventDefault();
     openCommunity(trigger);
@@ -109,7 +111,15 @@ export default function mount() {
     }
   }, { signal: controller.signal });
 
-  // The hero can arrive later through chrono-box; never replace or intercept the real RSVP.
+  // Keep one invitation inside the marquee, including after chrono-box fragment swaps.
+  const placeInvitation = () => {
+    const foreground = main.querySelector('.marquee > .foreground');
+    if (!foreground) {
+      invite.remove();
+      return;
+    }
+    if (invite.parentElement !== foreground) foreground.append(invite);
+  };
   const observer = new MutationObserver(() => {
     if (!container.isConnected) {
       observer.disconnect();
@@ -118,20 +128,13 @@ export default function mount() {
       if (dialog.open) dialog.close();
       document.documentElement.classList.remove('eventcircle-popup-open');
       styles.remove();
-      document.querySelectorAll('.eventcircle-preview-invite').forEach((el) => el.remove());
+      invite.remove();
       return;
     }
-    main.querySelectorAll('a[href*="rsvp-form"], a[data-modal-hash*="rsvp-form"]').forEach((rsvp) => {
-      const actionArea = rsvp.closest('.action-area') || rsvp.parentElement;
-      if (actionArea.querySelector('.eventcircle-preview-invite')) return;
-      const invite = createTag('aside', { class: 'eventcircle-preview-invite' });
-      invite.innerHTML = '<strong>Your ticket is just the beginning.</strong><p>Meet fellow creatives, swap ideas, and keep learning together after Test circle.</p><a href="#eventcircle-branch-preview">Explore your optional event circle &rarr;</a><small>Prototype only. Joining and attendee identity are simulated.</small>';
-      actionArea.append(invite);
-    });
+    placeInvitation();
   });
   observer.observe(main, { childList: true, subtree: true });
-  // Trigger the same path for a hero that has already loaded.
-  container.append(createTag('span', { hidden: '', 'aria-hidden': 'true' }));
+  placeInvitation();
   frame.addEventListener('load', () => {
     frame.contentWindow.postMessage({ type: 'eventcircle:variant', variant: current }, base);
   }, { signal: controller.signal });

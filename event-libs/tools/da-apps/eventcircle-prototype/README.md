@@ -35,13 +35,15 @@ It is off on `www.adobe.com`, other events, and normal main/dev library loads.
 The branch name is intentionally short enough for AEM's DNS preview hostname.
 
 The actual page retains its header, authored blocks, venue, footer, and real RSVP.
-Only the invitation is shown on the homepage. **Explore the event circle** opens
+One invitation is shown inside the event marquee, alongside the event details
+and real RSVP. There is no smaller RSVP-area duplicate or separate invitation
+block below the marquee. **Explore the event circle** opens
 a viewport-sized dialog containing the community in an isolated iframe. The
 iframe loads on the first click and stays mounted when the popup closes, preserving
 mock memberships and conversation drafts until reload. The dialog contains the
-layout switcher and uses origin/source-checked readiness/variant messages. If a scheduled
-hero later renders a real RSVP, a prototype invitation is added beside it without
-intercepting registration; its Explore link opens the same popup. There is no
+layout switcher and uses origin/source-checked readiness/variant messages. If the
+scheduled marquee arrives later or is replaced, the same invitation moves into
+its foreground without replacing or intercepting registration. There is no
 duplicate RSVP, invitation, or black prototype banner inside the popup.
 
 Use the extensionless URLs above: the existing static server redirects `.html`

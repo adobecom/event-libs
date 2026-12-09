@@ -3,9 +3,8 @@
 @import '../../../tools/da-apps/eventcircle-prototype/community-shell.css';
 
 .eventcircle-preview-host {
-  margin: 24px auto;
-  max-width: 1440px;
-  clear: both;
+  margin: 0;
+  padding: 0;
 }
 
 .eventcircle-popup > p {
@@ -15,33 +14,20 @@
   font-size: 14px;
 }
 
-.eventcircle-preview-invite {
-  flex-basis: 100%;
-  padding: 20px;
-  margin-top: 16px;
-  border: 1px solid #dedede;
-  border-radius: 12px;
-  background: #f5f5f5;
+.marquee .foreground > .rsvp-circle-teaser {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+
+  /* Prototype-owned clearance around the invitation, inside the authored marquee. */
+  margin: 32px 0;
+}
+
+.marquee .foreground > .rsvp-circle-teaser h2,
+.marquee .foreground > .rsvp-circle-teaser p {
   color: #2c2c2c;
-  text-align: left;
 }
 
-.eventcircle-preview-invite strong {
-  font-size: 20px;
-}
-
-.eventcircle-preview-invite p {
-  font-size: 14px;
-  margin: 8px 0;
-}
-
-.eventcircle-preview-invite a {
-  color: #eb1000;
-  font-size: 14px;
-}
-
-.eventcircle-preview-invite small {
-  display: block;
-  font-size: 11px;
-  margin-top: 10px;
+.marquee .foreground > .rsvp-circle-teaser .eyebrow {
+  color: #b3150c;
 }
