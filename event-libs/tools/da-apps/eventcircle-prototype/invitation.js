@@ -1,3 +1,5 @@
+import { createTag } from '../../../v1/utils/utils.js';
+
 export default function invitation() {
   return `<aside class="rsvp-circle-teaser" aria-label="Your RSVP comes with a circle">
     <span class="teaser-icon" aria-hidden="true">&#9678;</span>
@@ -9,4 +11,16 @@ export default function invitation() {
     <button class="eventcircle-explore" data-action="explore-circle" aria-haspopup="dialog" aria-controls="eventcircle-community-popup">Explore the event circle &rarr;</button>
     <span class="small-note">For registered attendees &middot; joining is optional</span>
   </aside>`;
+}
+
+export function createLauncher() {
+  const launcher = createTag('button', {
+    class: 'eventcircle-launcher', type: 'button', hidden: '',
+    'data-action': 'open-circle-rail', 'aria-haspopup': 'dialog',
+    'aria-controls': 'eventcircle-community-popup',
+    'aria-label': 'Open your event circle in the side rail',
+    title: 'Open your event circle',
+  });
+  launcher.innerHTML = '<span aria-hidden="true">&#9678;</span>';
+  return launcher;
 }

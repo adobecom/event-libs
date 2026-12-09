@@ -41,7 +41,8 @@ block below the marquee. **Explore the event circle** opens
 a viewport-sized dialog containing the community in an isolated iframe. The
 iframe loads on the first click and stays mounted when the popup closes, preserving
 mock memberships and conversation drafts until reload. The dialog contains the
-layout switcher and uses origin/source-checked readiness/variant messages. If the
+layout switcher and uses origin/source-checked readiness, membership, surface,
+and variant messages. If the
 scheduled marquee arrives later or is replaced, the same invitation moves into
 its foreground without replacing or intercepting registration. There is no
 duplicate RSVP, invitation, or black prototype banner inside the popup.
@@ -74,10 +75,15 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
 2. The preview opens directly to the main event-circle discussion as a simulated
    registered attendee. The **Pick up where you left off** selection section is
    not rendered. Use **Join circle**, start a conversation, and reply.
-3. Use **Post as** in the conversation composer to choose a semi-anonymous
+3. After joining, close the popup. A floating EventCircle icon appears at the
+   lower right. It reopens the same conversation in a right-side rail, without
+   the promotional content or layout switcher. Posts, replies, and drafts are
+   shared with the full popup; the iframe is never moved or reloaded. Leave the
+   circle to remove the icon. Reload resets this simulated membership.
+4. Use **Post as** in the conversation composer to choose a semi-anonymous
    alias. Your contributions use
    that display; this is not real Adobe ID or privacy enforcement.
-4. Report a conversation and select a reason. The report is recorded in memory
+5. Report a conversation and select a reason. The report is recorded in memory
    only, not sent to a service. Reports never automatically hide content.
 
 The host event metadata is a read-only snapshot, not live page hydration.

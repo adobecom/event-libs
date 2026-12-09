@@ -2,7 +2,7 @@ import { createTag } from '../../utils/utils.js';
 import { logError } from '../../utils/lana-log.js';
 import { PREVIEW_BRANCH } from './preview.js';
 import createSwitcher, { variants } from '../../../tools/da-apps/eventcircle-prototype/switcher.js';
-import invitation from '../../../tools/da-apps/eventcircle-prototype/invitation.js';
+import invitation, { createLauncher } from '../../../tools/da-apps/eventcircle-prototype/invitation.js';
 
 export default function mount() {
   const main = document.querySelector('main');
@@ -29,10 +29,11 @@ export default function mount() {
   dialog.innerHTML = '<header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" aria-label="Close event circle" autofocus>&times;</button></header>';
   const frame = createTag('iframe', {
     title: 'EventCircle interactive prototype - simulated community',
-    sandbox: 'allow-scripts allow-same-origin allow-modals',
+    sandbox: 'allow-scripts allow-same-origin allow-modals allow-forms',
   });
   dialog.append(status, frame);
-  container.append(dialog);
+  const launcher = createLauncher();
+  container.append(dialog, launcher);
   const firstSection = main.firstElementChild;
   if (firstSection) firstSection.insertAdjacentElement('afterend', container);
   else main.append(container);
@@ -45,11 +46,22 @@ export default function mount() {
   let switcher;
   let opener;
   let timeout;
-  const openCommunity = (trigger) => {
+  let joined = false;
+  let ready = false;
+  let surface = 'popup';
+  const updateLauncher = () => { launcher.hidden = !joined || dialog.open; };
+  const sendSurface = () => {
+    frame.contentWindow.postMessage({ type: 'eventcircle:surface', surface }, base);
+  };
+  const openCommunity = (trigger, nextSurface = 'popup') => {
     if (dialog.open) return;
     opener = trigger;
+    surface = nextSurface;
+    dialog.classList.toggle('eventcircle-side-rail', surface === 'rail');
     dialog.showModal();
+    updateLauncher();
     document.documentElement.classList.add('eventcircle-popup-open');
+    if (ready) sendSurface();
     if (!frame.hasAttribute('src')) {
       frame.src = url.href;
       timeout = window.setTimeout(() => {
@@ -61,13 +73,17 @@ export default function mount() {
   dialog.querySelector('.eventcircle-popup-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('eventcircle-popup-open');
-    if (opener?.isConnected) opener.focus();
+    updateLauncher();
+    const target = opener?.isConnected && !opener.hidden ? opener : invite.querySelector('.eventcircle-explore');
+    if (target?.isConnected) target.focus();
   });
   main.addEventListener('click', (event) => {
-    const trigger = event.target.closest('.rsvp-circle-teaser [data-action="explore-circle"]');
+    const trigger = event.target.closest('.rsvp-circle-teaser [data-action="explore-circle"], .eventcircle-launcher');
     if (!trigger) return;
+    const rail = trigger === launcher;
+    if (rail && !joined) return;
     event.preventDefault();
-    openCommunity(trigger);
+    openCommunity(trigger, rail ? 'rail' : 'popup');
   }, { signal: controller.signal });
   const updateVariant = (next, send = true) => {
     current = next;
@@ -94,6 +110,11 @@ export default function mount() {
       return;
     }
     if (event.data?.type !== 'eventcircle:state') return;
+    ready = true;
+    if (typeof event.data.joined === 'boolean') {
+      joined = event.data.joined;
+      updateLauncher();
+    }
     if (Object.hasOwn(variants, event.data.variant) && event.data.variant !== current) {
       updateVariant(event.data.variant, false);
     }
@@ -136,6 +157,8 @@ export default function mount() {
   observer.observe(main, { childList: true, subtree: true });
   placeInvitation();
   frame.addEventListener('load', () => {
+    if (!frame.hasAttribute('src')) return;
     frame.contentWindow.postMessage({ type: 'eventcircle:variant', variant: current }, base);
+    sendSurface();
   }, { signal: controller.signal });
 }

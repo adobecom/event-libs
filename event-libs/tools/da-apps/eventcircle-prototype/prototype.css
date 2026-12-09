@@ -1211,3 +1211,21 @@ html[data-embedded] .host-overview {
     padding: 24px 5% 110px;
   }
 }
+
+html[data-circle-surface="rail"] .eventcircle-intro,
+html[data-circle-surface="rail"] .hero,
+html[data-circle-surface="rail"] .workspace-title,
+html[data-circle-surface="rail"] .journal-layout,
+html[data-circle-surface="rail"] .journal-heading,
+html[data-circle-surface="rail"] .community-aside {
+  display: none;
+}
+
+html[data-circle-surface="rail"] .discussion-layout,
+html[data-circle-surface="rail"] .workspace-layout,
+html[data-circle-surface="rail"] .journal-discussion {
+  display: block;
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}

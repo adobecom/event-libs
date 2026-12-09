@@ -1,7 +1,7 @@
 // Three event-page UI studies on one route (?variant=A/B/C). Throwaway, in-memory only.
 import { createTag } from '../../../v1/utils/utils.js';
 import createSwitcher, { variants } from './switcher.js';
-import invitation from './invitation.js';
+import invitation, { createLauncher } from './invitation.js';
 import { PREVIEW_BRANCH, PREVIEW_HOST } from '../../../v1/features/eventcircle-prototype/preview.js';
 
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
@@ -161,8 +161,22 @@ export function VariantC() {
 function notifyParent() {
   if (!embedded || window.parent === window) return;
   window.parent.postMessage({
-    type: 'eventcircle:state', variant, height: Math.ceil(root.getBoundingClientRect().height),
+    type: 'eventcircle:state', variant, joined: member(),
+    height: Math.ceil(root.getBoundingClientRect().height),
   }, parentOrigin);
+}
+
+function updateLauncher() {
+  const launcher = root.querySelector('.eventcircle-launcher');
+  if (launcher) launcher.hidden = !member() || root.querySelector('.eventcircle-popup').open;
+}
+
+function setSurface(surface) {
+  document.documentElement.dataset.circleSurface = surface;
+  if (embedded) window.scrollTo(0, 0);
+  else {
+    root.querySelector('.eventcircle-popup').classList.toggle('eventcircle-side-rail', surface === 'rail');
+  }
 }
 
 function render(focusSelector) {
@@ -180,10 +194,16 @@ function render(focusSelector) {
         <dialog id="eventcircle-community-popup" class="eventcircle-popup" aria-labelledby="eventcircle-popup-title"><header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" data-action="close-circle" aria-label="Close event circle" autofocus>&times;</button></header><div class="eventcircle-popup-content">${content}</div></dialog>`}
       ${embedded ? '' : `<section class="host-social"><h2>Stay connected with Adobe Creative Cloud on social.</h2><p>EventCircle adds attendee-to-attendee conversation alongside the existing event experience.</p><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">View the original event page &nearr;</a></section>`}
       </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span><span>Adobe confidential concept &middot; Branch prototype only</span></footer>'}`;
-    root.querySelector('.eventcircle-popup')?.addEventListener('close', () => {
-      document.documentElement.classList.remove('eventcircle-popup-open');
-      if (popupOpener?.isConnected) popupOpener.focus();
-    });
+    if (!embedded) {
+      root.append(createLauncher());
+      root.querySelector('.eventcircle-popup').addEventListener('close', () => {
+        document.documentElement.classList.remove('eventcircle-popup-open');
+        updateLauncher();
+        const target = popupOpener?.isConnected && !popupOpener.hidden
+          ? popupOpener : root.querySelector('.eventcircle-explore');
+        target.focus();
+      });
+    }
   }
   root.querySelector('main').className = `variant-${variant.toLowerCase()}`;
   const profile = root.querySelector('.profile-chip');
@@ -196,6 +216,7 @@ function render(focusSelector) {
     root.querySelector('.eventcircle-popup').append(createSwitcher(variant, switchVariant));
   }
   if (focusSelector) document.querySelector(focusSelector)?.focus();
+  updateLauncher();
   window.requestAnimationFrame(notifyParent);
 }
 
@@ -248,10 +269,14 @@ if (enabled) {
     if (!target || target.closest('.prototype-switcher')) return;
     const { action, id } = target.dataset;
     let message = '';
-    if (action === 'explore-circle') {
+    if (action === 'explore-circle' || action === 'open-circle-rail') {
+      if (action === 'open-circle-rail' && !member()) return;
       event.preventDefault();
       popupOpener = target;
+      setSurface(action === 'open-circle-rail' ? 'rail' : 'popup');
       root.querySelector('.eventcircle-popup').showModal();
+      root.querySelector('.eventcircle-popup-content').scrollTop = 0;
+      updateLauncher();
       document.documentElement.classList.add('eventcircle-popup-open');
       return;
     }
@@ -334,8 +359,12 @@ if (enabled) {
   if (embedded) {
     new ResizeObserver(notifyParent).observe(root);
     window.addEventListener('message', (event) => {
-      if (event.source !== window.parent || event.origin !== parentOrigin
-        || event.data?.type !== 'eventcircle:variant' || !Object.hasOwn(variants, event.data.variant)) return;
+      if (event.source !== window.parent || event.origin !== parentOrigin) return;
+      if (event.data?.type === 'eventcircle:surface' && ['popup', 'rail'].includes(event.data.surface)) {
+        setSurface(event.data.surface);
+        return;
+      }
+      if (event.data?.type !== 'eventcircle:variant' || !Object.hasOwn(variants, event.data.variant)) return;
       const keys = Object.keys(variants);
       if (event.data.variant !== variant) {
         switchVariant(keys.indexOf(event.data.variant) - keys.indexOf(variant));
