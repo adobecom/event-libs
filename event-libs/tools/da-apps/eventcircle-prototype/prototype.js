@@ -35,7 +35,7 @@ const scopes = [
 
 function seed() {
   return {
-    event: hostEvent.id, scope: 'event', role: 'attendee', identity: 'profile',
+    event: hostEvent.id, scope: 'event', role: 'attendee', username: embedded ? null : 'Morgan Lee',
     joined: new Set(), reports: [],
     composer: { title: '', body: '' }, replies: {}, showComposer: false,
     posts: events.flatMap((event) => scopes.map((scope) => ({
@@ -59,9 +59,10 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
 }[char]));
 const selectedEvent = () => events.find((event) => event.id === state.event);
 const circleKey = () => `${state.event}-${state.scope}`;
-const registered = () => state.role !== 'visitor' && state.event === hostEvent.id;
+const registered = () => state.role !== 'visitor' && state.event === hostEvent.id
+  && Boolean(state.username);
 const member = () => registered() && state.joined.has(circleKey());
-const displayName = () => (state.identity === 'profile' ? 'Morgan Lee' : 'Circle member 014');
+const displayName = () => state.username || 'Guest';
 const visiblePosts = () => state.posts.filter((post) => post.event === state.event
   && post.scope === state.scope && !post.hidden);
 const button = (label, action, attrs = '', style = 'secondary') => `<button class="button ${style}" data-action="${action}" ${attrs}>${label}</button>`;
@@ -103,9 +104,11 @@ function community() {
   return `<section class="community" id="community" aria-label="Circle discussion">
     <div class="community-heading"><div><p class="eyebrow">${event.title} / ${scope.type} circle</p>
       <h2>${scope.name}</h2><p class="muted">A little curiosity goes a long way.</p></div>
-      ${button(canPost ? 'Leave circle' : 'Join circle', 'join', '', canPost ? 'secondary' : 'primary')}</div>
+      ${button(canPost ? 'Leave circle' : 'Join circle', 'join', state.username ? '' : 'disabled', canPost ? 'secondary' : 'primary')}</div>
     <div class="membership ${canPost ? 'is-member' : ''}"><span class="live-dot"></span>
-      ${canPost ? `You're in. Posting as <strong>${displayName()}</strong>.` : registered()
+      ${canPost ? `You're in. Posting as <strong>${escape(displayName())}</strong>.` : !state.username
+    ? 'Sign in on the event page to join and post with your profile name.'
+    : registered()
     ? 'Demo registration found for Test circle. Join to post and reply.'
     : 'Read-only preview. This simulated profile is not registered for this event; joining and posting are restricted.'}
     </div>
@@ -115,18 +118,17 @@ function community() {
       <h3>Something on your mind?</h3><p class="muted">Be curious, kind, and generous with what you know.</p>
       <label>Conversation title<input name="title" maxlength="120" required value="${escape(state.composer.title)}" placeholder="Ask a question or share an idea"></label>
       <label>Your message<textarea name="body" maxlength="2000" rows="3" required placeholder="Give your circle a little context...">${escape(state.composer.body)}</textarea></label>
-      <label>Post as<select id="identity"><option value="profile" ${state.identity === 'profile' ? 'selected' : ''}>Morgan Lee (demo profile)</option><option value="alias" ${state.identity === 'alias' ? 'selected' : ''}>Circle member 014 (alias)</option></select></label>
-      <div class="form-footer"><span class="muted">Posting as ${displayName()}</span>${button('Cancel', 'cancel-compose')}<button class="button primary">Post conversation</button></div>
+      <div class="form-footer"><span class="muted">Posting as ${escape(displayName())}</span>${button('Cancel', 'cancel-compose')}<button class="button primary">Post conversation</button></div>
     </form>` : ''}
     <div class="posts">${visiblePosts().map((post) => {
-    const author = post.own ? displayName() : post.author;
+    const author = post.author;
     const report = state.reports.find((item) => item.postId === post.id && item.status === 'pending');
     return `<article class="post" id="post-${post.id}">
       <div class="post-author">${avatar(author)}<div><strong>${escape(author)}</strong><span class="muted">${post.own ? 'You &middot; Just now' : 'Demo attendee &middot; 2 days ago'}</span></div><span class="post-category">Shared learning</span></div>
       <h3>${escape(post.title)}</h3><p class="post-body">${escape(post.body)}</p>
       <div class="post-actions"><span>${post.replies.length} ${post.replies.length === 1 ? 'reply' : 'replies'}</span>
         ${button(report ? 'Reported - awaiting review' : 'Report to moderator', 'report', `data-id="${post.id}" ${report ? 'disabled' : ''}`, 'text-button')}</div>
-      <div class="replies">${post.replies.map((reply) => `<div class="reply">${avatar(reply.own ? displayName() : reply.author, true)}<div><strong>${escape(reply.own ? displayName() : reply.author)}</strong><p>${escape(reply.body)}</p></div></div>`).join('')}</div>
+      <div class="replies">${post.replies.map((reply) => `<div class="reply">${avatar(reply.author, true)}<div><strong>${escape(reply.author)}</strong><p>${escape(reply.body)}</p></div></div>`).join('')}</div>
       ${canPost ? `<form class="reply-form" data-post="${post.id}"><label class="sr-only" for="reply-${post.id}">Reply to ${escape(post.title)}</label>
         <input id="reply-${post.id}" name="reply" required maxlength="1000" placeholder="Add to the conversation..." value="${escape(state.replies[post.id] || '')}">
         <button class="button secondary">Reply</button></form>` : ''}
@@ -188,7 +190,7 @@ function render(focusSelector) {
     root.innerHTML = `<a class="skip-link" href="#main">Skip to main content</a>
       ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}" aria-label="Test circle event preview"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events<span class="beta">CONCEPT</span></a>
         <nav aria-label="Main"><a href="#event-overview">Event overview</a><a href="#venue">Venue</a><a href="#eventcircle" data-action="explore-circle" aria-haspopup="dialog">EventCircle</a></nav>
-        <span class="profile-chip">${avatar(displayName(), true)}<span>${displayName()}<small>Simulated profile</small></span></span></header>`}
+        <span class="profile-chip">${avatar(displayName(), true)}<span>${escape(displayName())}<small>Simulated profile</small></span></span></header>`}
       <main id="main"><h1 class="sr-only">Test circle community</h1>
       ${embedded ? content : `<div class="page-content">${eventHost()}</div>
         <dialog id="eventcircle-community-popup" class="eventcircle-popup" aria-labelledby="eventcircle-popup-title"><header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" data-action="close-circle" aria-label="Close event circle" autofocus>&times;</button></header><div class="eventcircle-popup-content">${content}</div></dialog>`}
@@ -207,7 +209,7 @@ function render(focusSelector) {
   }
   root.querySelector('main').className = `variant-${variant.toLowerCase()}`;
   const profile = root.querySelector('.profile-chip');
-  if (profile) profile.innerHTML = `${avatar(displayName(), true)}<span>${displayName()}<small>Simulated profile</small></span>`;
+  if (profile) profile.innerHTML = `${avatar(displayName(), true)}<span>${escape(displayName())}<small>Simulated profile</small></span>`;
   root.querySelector('#community-content').innerHTML = { A: VariantA, B: VariantB, C: VariantC }[variant]();
   root.querySelector('#notice').textContent = '';
   // Only loopback and the named feature-preview host can render this study.
@@ -257,13 +259,6 @@ if (enabled) {
     }
     const reply = event.target.closest('.reply-form');
     if (reply) state.replies[reply.dataset.post] = event.target.value;
-  });
-  root.addEventListener('change', (event) => {
-    if (event.target.id === 'identity') {
-      state[event.target.id] = event.target.value;
-      render(`#${event.target.id}`);
-      notice('Your display name has been updated.');
-    }
   });
   root.addEventListener('click', (event) => {
     const target = event.target.closest('[data-action]');
@@ -324,7 +319,7 @@ if (enabled) {
       }
       sequence += 1;
       state.posts.unshift({
-        id: `demo-${sequence}`, event: state.event, scope: state.scope, author: '', own: true,
+        id: `demo-${sequence}`, event: state.event, scope: state.scope, author: displayName(), own: true,
         title, body, replies: [], hidden: false,
       });
       state.composer = { title: '', body: '' };
@@ -337,7 +332,7 @@ if (enabled) {
         notice('Add a message before replying.');
         return;
       }
-      state.posts.find((post) => post.id === form.dataset.post).replies.push({ body, author: '', own: true });
+      state.posts.find((post) => post.id === form.dataset.post).replies.push({ body, author: displayName(), own: true });
       delete state.replies[form.dataset.post];
       render(`#reply-${form.dataset.post}`);
       notice('Reply added to this demo conversation.');
@@ -361,6 +356,19 @@ if (enabled) {
     new ResizeObserver(notifyParent).observe(root);
     window.addEventListener('message', (event) => {
       if (event.source !== window.parent || event.origin !== parentOrigin) return;
+      if (event.data?.type === 'eventcircle:profile') {
+        const { username } = event.data;
+        if (username !== null && (typeof username !== 'string' || !username.trim())) return;
+        const nextUsername = username?.trim() || null;
+        if (nextUsername === state.username) return;
+        state.username = nextUsername;
+        state.joined.clear();
+        state.showComposer = false;
+        state.composer = { title: '', body: '' };
+        state.replies = {};
+        render();
+        return;
+      }
       if (event.data?.type === 'eventcircle:surface' && event.data.surface === 'rail') {
         setSurface();
         return;

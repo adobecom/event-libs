@@ -1,5 +1,6 @@
 import { createTag } from '../../utils/utils.js';
 import { logError } from '../../utils/lana-log.js';
+import BlockMediator from '../../deps/block-mediator.min.js';
 import { PREVIEW_BRANCH } from './preview.js';
 import createSwitcher, { variants } from '../../../tools/da-apps/eventcircle-prototype/switcher.js';
 import invitation, { createLauncher } from '../../../tools/da-apps/eventcircle-prototype/invitation.js';
@@ -51,6 +52,18 @@ export default function mount() {
   const sendSurface = () => {
     frame.contentWindow.postMessage({ type: 'eventcircle:surface', surface: 'rail' }, base);
   };
+  const sendProfile = () => {
+    if (!frame.hasAttribute('src')) return;
+    const profile = BlockMediator.get('imsProfile');
+    let username = null;
+    if (profile && !profile.noProfile && profile.account_type !== 'guest') {
+      username = [profile.displayName, profile.name,
+        [profile.first_name, profile.last_name].filter((part) => typeof part === 'string').join(' ')]
+        .find((name) => typeof name === 'string' && name.trim())?.trim() || null;
+    }
+    frame.contentWindow.postMessage({ type: 'eventcircle:profile', username }, base);
+  };
+  const unsubscribeProfile = BlockMediator.subscribe('imsProfile', sendProfile);
   const openCommunity = (trigger) => {
     if (dialog.open) return;
     opener = trigger;
@@ -141,6 +154,7 @@ export default function mount() {
     if (!container.isConnected) {
       observer.disconnect();
       controller.abort();
+      unsubscribeProfile();
       window.clearTimeout(timeout);
       if (dialog.open) dialog.close();
       document.documentElement.classList.remove('eventcircle-popup-open');
@@ -156,5 +170,6 @@ export default function mount() {
     if (!frame.hasAttribute('src')) return;
     frame.contentWindow.postMessage({ type: 'eventcircle:variant', variant: current }, base);
     sendSurface();
+    sendProfile();
   }, { signal: controller.signal });
 }

@@ -41,8 +41,11 @@ block below the marquee. **Explore the event circle** opens
 a right-side rail containing the community in an isolated iframe. There is no
 full-popup view. The iframe loads on the first click and stays mounted when the rail
 closes, preserving mock memberships and conversation drafts until reload. The rail
-hides the layout switcher and uses origin/source-checked readiness, membership, surface,
-and variant messages. If the
+hides the layout switcher and uses origin/source-checked readiness, membership, profile,
+surface, and variant messages. Only the display name from the host's existing
+`imsProfile` store is sent to the iframe, never tokens, email, or the full profile.
+The host sends the current name on frame load and subscribes to profile changes;
+the subscription is removed with the preview. If the
 scheduled marquee arrives later or is replaced, the same invitation moves into
 its foreground without replacing or intercepting registration. There is no
 duplicate RSVP, invitation, or black prototype banner inside the rail.
@@ -72,17 +75,20 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
    joining automatically. Close with the close button or Escape; focus returns
    to Explore and the homepage remains unchanged. Background scrolling is locked
    while the rail is open. The standalone local page uses the same rail flow.
-2. The preview opens directly to the main event-circle discussion as a simulated
-   registered attendee. The **Pick up where you left off** selection section is
-   not rendered. Use **Join circle**, start a conversation, and reply.
+2. The preview opens directly to the main event-circle discussion. On the real
+   event page, sign in with Adobe ID before joining or posting. Event registration
+   remains simulated, not checked against RSVP. The standalone local preview uses
+   the fixed demo profile Morgan Lee. The **Pick up where you left off** selection
+   section is not rendered. Use **Join circle**, start a conversation, and reply.
 3. After joining, close the rail. A floating button labeled **Event Circle** appears at the
    lower right. It reopens the same conversation in the rail, without
    the promotional content or layout switcher. Posts, replies, and drafts are
    preserved; the iframe is never moved or reloaded. Leave the
    circle to remove the icon. Reload resets this simulated membership.
-4. Use **Post as** in the conversation composer to choose a semi-anonymous
-   alias. Your contributions use
-   that display; this is not real Adobe ID or privacy enforcement.
+4. Conversations and replies always use your profile name; there is no **Post as**
+   selector or alias option. The composer shows the name as read-only text.
+   Missing/guest profiles cannot join or post. Profile changes clear the simulated
+   membership and drafts; existing contributions retain their original author name.
 5. Report a conversation and select a reason. The report is recorded in memory
    only, not sent to a service. Reports never automatically hide content.
 
@@ -92,8 +98,9 @@ venue; no event schedule or metadata is changed by the prototype.
 The venue-map PNG is downloaded from the
 original event's Adobe-hosted image URL, with its embedded attribution preserved.
 
-All people, member counts, registrations, posts, and reports are illustrative.
-Session and workshop circles are not included. No backend, authentication, persistence, invitations,
+Seeded people, member counts, registrations, posts, and reports are illustrative;
+your author name on the embedded event comes from the signed-in host profile.
+Session and workshop circles are not included. No backend, new authentication service, persistence, invitations,
 real connections, metrics collection, expiry, or server enforcement is included.
 Text is local to this tab; do not enter sensitive data.
 
