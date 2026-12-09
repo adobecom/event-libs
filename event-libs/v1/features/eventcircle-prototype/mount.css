@@ -1,13 +1,14 @@
 @import '../../../tools/da-apps/eventcircle-prototype/switcher.css';
 
+@import '../../../tools/da-apps/eventcircle-prototype/community-shell.css';
+
 .eventcircle-preview-host {
   margin: 24px auto;
   max-width: 1440px;
-  padding-bottom: 90px;
   clear: both;
 }
 
-.eventcircle-preview-host > p {
+.eventcircle-popup > p {
   padding: 16px;
   background: #f5f5f5;
   color: #505050;

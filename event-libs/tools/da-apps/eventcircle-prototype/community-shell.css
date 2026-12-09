@@ -1,0 +1,224 @@
+/* Prototype-owned invitation and viewport dialog spacing, shared with the event host. */
+.rsvp-circle-teaser {
+  padding: 28px 30px;
+  border: 1px solid #dedede;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f5f5f5, #fff);
+  color: #2c2c2c;
+  font-family: 'Adobe Clean', 'Helvetica Neue', sans-serif;
+}
+
+.rsvp-circle-teaser p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.rsvp-circle-teaser .teaser-icon {
+  display: block;
+  font-size: 34px;
+  line-height: 1;
+  margin-bottom: 15px;
+  color: #eb1000;
+}
+
+.rsvp-circle-teaser > .eyebrow {
+  color: #b3150c;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .09em;
+}
+
+.rsvp-circle-teaser h2 {
+  font-size: clamp(26px, 2.4vw, 38px);
+  margin: 10px 0 12px;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.rsvp-circle-teaser > p:not(.eyebrow) {
+  font-size: 13px;
+}
+
+.rsvp-circle-teaser ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  font-size: 12px;
+}
+
+.rsvp-circle-teaser li::before {
+  content: '+';
+  color: #b3150c;
+  margin-right: 9px;
+  font-weight: 800;
+}
+
+.teaser-people {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.teaser-avatars {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.teaser-avatars > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e8e8e8;
+  color: #4b4b4b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.teaser-avatars > span + span {
+  margin-left: -10px;
+}
+
+.teaser-avatars > span:nth-child(even) {
+  background: #f8d3cc;
+}
+
+.teaser-people > span:last-child {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.teaser-people small {
+  font-size: 9px;
+  color: #6d6d6d;
+}
+
+.rsvp-circle-teaser > .small-note {
+  display: block;
+  font-size: 10px;
+  color: #6d6d6d;
+  margin-top: 10px;
+}
+
+.rsvp-circle-teaser .eventcircle-explore {
+  display: inline-flex;
+  border: 1px solid #eb1000;
+  border-radius: 24px;
+  background: #eb1000;
+  padding: 10px 18px;
+  color: #fff;
+  font: 650 12px 'Adobe Clean', 'Helvetica Neue', sans-serif;
+  cursor: pointer;
+}
+
+.rsvp-circle-teaser .eventcircle-explore:hover {
+  background: #c20e00;
+  border-color: #c20e00;
+}
+
+.eventcircle-popup {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 1440px;
+  height: calc(100% - 48px);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #dedede;
+  border-radius: 16px;
+  background: #fff;
+  color: #2c2c2c;
+  overflow: hidden;
+  font-family: 'Adobe Clean', 'Helvetica Neue', sans-serif;
+}
+
+.eventcircle-popup[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.eventcircle-popup::backdrop {
+  background: #0008;
+}
+
+html.eventcircle-popup-open {
+  overflow: hidden;
+}
+
+.eventcircle-popup-header {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #dedede;
+}
+
+.eventcircle-popup-header h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.eventcircle-popup .eventcircle-popup-header p {
+  color: #6d6d6d;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+.eventcircle-popup-close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #dedede;
+  border-radius: 50%;
+  background: #fff;
+  color: #2c2c2c;
+  font: 24px/1 sans-serif;
+  cursor: pointer;
+}
+
+.eventcircle-popup :focus-visible,
+.rsvp-circle-teaser :focus-visible {
+  outline: 3px solid #274dea;
+  outline-offset: 3px;
+}
+
+.eventcircle-popup-content,
+.eventcircle-popup iframe {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  overflow: auto;
+}
+
+.eventcircle-popup .prototype-switcher {
+  position: static;
+  flex-shrink: 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 12px auto;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .eventcircle-popup {
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+  }
+
+  .eventcircle-popup-header {
+    padding: 12px 16px;
+  }
+}

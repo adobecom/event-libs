@@ -35,10 +35,14 @@ It is off on `www.adobe.com`, other events, and normal main/dev library loads.
 The branch name is intentionally short enough for AEM's DNS preview hostname.
 
 The actual page retains its header, authored blocks, venue, footer, and real RSVP.
-The concept is embedded in an isolated iframe, with a shared fixed switcher in
-the parent page and origin/source-checked resize/variant messages. If a scheduled
+Only the invitation is shown on the homepage. **Explore the event circle** opens
+a viewport-sized dialog containing the community in an isolated iframe. The
+iframe loads on the first click and stays mounted when the popup closes, preserving
+mock memberships and conversation drafts until reload. The dialog contains the
+layout switcher and uses origin/source-checked readiness/variant messages. If a scheduled
 hero later renders a real RSVP, a prototype invitation is added beside it without
-intercepting registration. There is no duplicate RSVP inside the iframe.
+intercepting registration; its Explore link opens the same popup. There is no
+duplicate RSVP, invitation, or black prototype banner inside the popup.
 
 Use the extensionless URLs above: the existing static server redirects `.html`
 URLs and drops their query parameters.
@@ -48,7 +52,7 @@ points, this route needs neither AEM content nor Milo/CDN access. It reuses the
 repository's C2 tokens, base stylesheet, and `createTag` helper. It does not
 bootstrap the production event page, analytics, or services.
 
-Use the bottom-center arrows or left/right arrow keys to switch. Editable
+Use the popup's bottom-center arrows or left/right arrow keys to switch. Editable
 fields, selects, and the report dialog retain their own arrow-key behavior.
 Conversation/reply drafts and memberships survive variant switches; the selected
 variant is stored only in the URL. Reload clears all mutations.
@@ -59,8 +63,10 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
 
 ## Try it
 
-1. **Explore the event circle** takes you from the invitation to the optional
-   community, without joining automatically.
+1. **Explore the event circle** opens the optional community in a popup, without
+   joining automatically. Close with the close button or Escape; focus returns
+   to Explore and the homepage remains unchanged. Background scrolling is locked
+   while the popup is open. The standalone local page uses the same dialog flow.
 2. The preview starts as a simulated registered attendee. Select an event,
    session, or workshop circle. Join, start a conversation, and reply.
 3. Use **Post as** in the conversation composer to choose a semi-anonymous

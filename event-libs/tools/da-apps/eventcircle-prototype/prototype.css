@@ -2,6 +2,8 @@
 
 @import './switcher.css';
 
+@import './community-shell.css';
+
 /* stylelint-disable no-descending-specificity -- Independent layout studies keep their overrides together. */
 
 /* Throwaway event-page study. Spacing here is prototype-owned, not an authored block contract. */
@@ -98,21 +100,6 @@ p {
   font-weight: 650;
   letter-spacing: .09em;
   text-transform: uppercase;
-}
-
-.prototype-banner {
-  background: #2c2c2c;
-  color: #fff;
-  padding: 9px 5%;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11px;
-  letter-spacing: .03em;
-}
-
-.prototype-banner span {
-  color: #e5e5e5;
 }
 
 .site-header {
@@ -226,82 +213,6 @@ p {
   align-items: center;
 }
 
-.rsvp-circle-teaser {
-  padding: 28px 30px;
-  border: 1px solid #dedede;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #f5f5f5, #fff);
-}
-
-.teaser-icon {
-  display: block;
-  font-size: 34px;
-  line-height: 1;
-  margin-bottom: 15px;
-  color: #eb1000;
-}
-
-.rsvp-circle-teaser > .eyebrow {
-  color: #b3150c;
-  font-size: 9px;
-}
-
-.rsvp-circle-teaser h2 {
-  font-size: clamp(26px, 2.4vw, 38px);
-  margin: 10px 0 12px;
-}
-
-.rsvp-circle-teaser > p:not(.eyebrow) {
-  font-size: 13px;
-}
-
-.rsvp-circle-teaser ul {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-  margin: 18px 0;
-  font-size: 12px;
-}
-
-.rsvp-circle-teaser li::before {
-  content: '+';
-  color: #b3150c;
-  margin-right: 9px;
-  font-weight: 800;
-}
-
-.teaser-people {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 20px 0;
-}
-
-.teaser-people .avatar-stack {
-  margin: 0;
-}
-
-.teaser-people .avatar-stack > .avatar:last-child {
-  margin-left: -10px;
-}
-
-.teaser-people > span:last-child {
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.teaser-people small {
-  font-size: 9px;
-  color: var(--muted);
-}
-
-.rsvp-circle-teaser > .small-note {
-  display: block;
-  font-size: 10px;
-  margin-top: 10px;
-}
-
 .host-venue {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -346,8 +257,12 @@ p {
 }
 
 .eventcircle-boundary {
-  border-top: 1px solid var(--line);
-  padding-top: 30px;
+  padding-top: 24px;
+}
+
+.eventcircle-popup-content {
+  box-sizing: border-box;
+  padding: 0 4% 32px;
 }
 
 .eventcircle-intro {
@@ -1236,14 +1151,6 @@ html[data-embedded] .host-overview {
 }
 
 @media (max-width: 760px) {
-  .prototype-banner {
-    font-size: 8px;
-  }
-
-  .prototype-banner span {
-    display: none;
-  }
-
   .site-header {
     flex-wrap: wrap;
     gap: 16px;

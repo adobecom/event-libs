@@ -1,6 +1,7 @@
 // Three event-page UI studies on one route (?variant=A/B/C). Throwaway, in-memory only.
 import { createTag } from '../../../v1/utils/utils.js';
 import createSwitcher, { variants } from './switcher.js';
+import invitation from './invitation.js';
 import { PREVIEW_BRANCH, PREVIEW_HOST } from '../../../v1/features/eventcircle-prototype/preview.js';
 
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
@@ -9,6 +10,7 @@ const branchPreview = window.location.hostname === `${PREVIEW_BRANCH}--event-lib
   && params.get('eventcircle') === 'prototype';
 const enabled = local || branchPreview;
 const embedded = enabled && params.get('embedded') === '1';
+const popupFrame = embedded && params.get('popup') === '1';
 const parentOrigin = local ? window.location.origin : `https://${PREVIEW_HOST}`;
 const root = document.querySelector('#prototype');
 const hostEvent = {
@@ -56,6 +58,7 @@ const state = seed();
 let variant = Object.hasOwn(variants, new URLSearchParams(window.location.search).get('variant'))
   ? new URLSearchParams(window.location.search).get('variant') : 'A';
 let sequence = 0;
+let popupOpener;
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
@@ -77,16 +80,7 @@ function eventHost() {
   return `<section class="event-host" aria-label="Test circle event page preview">
     <div class="host-source"><span>LOCAL PREVIEW OF YOUR TEST EVENT</span><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Open original event page &nearr;</a></div>
     <nav class="host-breadcrumbs" aria-label="Breadcrumb"><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Adobe Events</a><span aria-hidden="true">/</span><span>${hostEvent.title}</span></nav>
-    <div class="host-overview" id="event-overview">
-      <aside class="rsvp-circle-teaser" aria-label="Your RSVP comes with a circle">
-        <span class="teaser-icon" aria-hidden="true">&#9678;</span><p class="eyebrow">ONE EVENT. CONNECTIONS THAT CONTINUE.</p>
-        <h2>Your ticket is just<br>the beginning.</h2><p>Don't just attend Test circle. Find your people.</p>
-        <ul><li>Meet creatives who share your interests.</li><li>Swap ideas, ask questions, and get peer help.</li><li>Keep learning together after the event.</li></ul>
-        <div class="teaser-people"><span class="avatar-stack">${['Jamie Chen', 'Sam Rivera', 'Alex Park'].map((name) => avatar(name, true)).join('')}</span><span>A preview of your future circle<br><small>Illustrative profiles, not real attendees</small></span></div>
-        ${button('Explore the event circle &rarr;', 'explore-circle', '', 'primary')}
-        <span class="small-note">For registered attendees &middot; joining is optional</span>
-      </aside>
-    </div>
+    <div class="host-overview" id="event-overview">${invitation()}</div>
     <section class="host-venue" id="venue" aria-label="Event venue"><div><p class="eyebrow">VENUE</p><h2>${hostEvent.venue}</h2><p>${hostEvent.address}</p><span>Venue content from your supplied event page</span></div>
       <img src="eventcircle-prototype/venue-map.png" alt="Street map showing ParkLake Shopping Center in Bucharest" width="600" height="400"></section>
   </section>`;
@@ -189,20 +183,35 @@ function notifyParent() {
 }
 
 function render(focusSelector) {
-  root.innerHTML = `<a class="skip-link" href="#main">Skip to community content</a>
-    <div class="prototype-banner"><strong>EVENTCIRCLE / THROWAWAY PROTOTYPE</strong><span>Simulated attendee community. Changes reset on reload.</span></div>
-    ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}" aria-label="Test circle event preview"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events<span class="beta">CONCEPT</span></a>
-      <nav aria-label="Main"><a href="#event-overview">Event overview</a><a href="#venue">Venue</a><a href="#eventcircle">EventCircle</a></nav>
-      <span class="profile-chip">${avatar(displayName(), true)}<span>${displayName()}<small>Simulated profile</small></span></span></header>`}
-    <main id="main" class="variant-${variant.toLowerCase()}"><h1 class="sr-only">Test circle community</h1><div class="page-content">${eventHost()}</div>
-      <section id="eventcircle" class="eventcircle-boundary" aria-label="EventCircle prototype">
+  if (!root.querySelector('#eventcircle')) {
+    const content = `<section id="eventcircle" class="eventcircle-boundary" aria-label="EventCircle prototype">
       <div class="eventcircle-intro"><div><p class="eyebrow">INTRODUCING EVENTCIRCLE / AN OPTIONAL COMMUNITY CONCEPT</p><h2>Make the connection.<br>Keep the conversation.</h2></div><p>Meet before Test circle. Share ideas while you're there.<br>Come back to your people when it's over.</p></div>
       <p id="notice" class="notice" role="status" aria-live="polite"></p>
-      <div class="page-content">${{ A: VariantA, B: VariantB, C: VariantC }[variant]() }</div></section>
+      <div class="page-content" id="community-content"></div></section>`;
+    root.innerHTML = `<a class="skip-link" href="#main">Skip to main content</a>
+      ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}" aria-label="Test circle event preview"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events<span class="beta">CONCEPT</span></a>
+        <nav aria-label="Main"><a href="#event-overview">Event overview</a><a href="#venue">Venue</a><a href="#eventcircle" data-action="explore-circle" aria-haspopup="dialog">EventCircle</a></nav>
+        <span class="profile-chip">${avatar(displayName(), true)}<span>${displayName()}<small>Simulated profile</small></span></span></header>`}
+      <main id="main"><h1 class="sr-only">Test circle community</h1>
+      ${popupFrame ? content : `<div class="page-content">${eventHost()}</div>
+        <dialog id="eventcircle-community-popup" class="eventcircle-popup" aria-labelledby="eventcircle-popup-title"><header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" data-action="close-circle" aria-label="Close event circle" autofocus>&times;</button></header><div class="eventcircle-popup-content">${content}</div></dialog>`}
       ${embedded ? '' : `<section class="host-social"><h2>Stay connected with Adobe Creative Cloud on social.</h2><p>EventCircle adds attendee-to-attendee conversation alongside the existing event experience.</p><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">View the original event page &nearr;</a></section>`}
-    </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span><span>Adobe confidential concept &middot; Branch prototype only</span></footer>'}`;
+      </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span><span>Adobe confidential concept &middot; Branch prototype only</span></footer>'}`;
+    root.querySelector('.eventcircle-popup')?.addEventListener('close', () => {
+      document.documentElement.classList.remove('eventcircle-popup-open');
+      if (popupOpener?.isConnected) popupOpener.focus();
+    });
+  }
+  root.querySelector('main').className = `variant-${variant.toLowerCase()}`;
+  const profile = root.querySelector('.profile-chip');
+  if (profile) profile.innerHTML = `${avatar(displayName(), true)}<span>${displayName()}<small>Simulated profile</small></span>`;
+  root.querySelector('#community-content').innerHTML = { A: VariantA, B: VariantB, C: VariantC }[variant]();
+  root.querySelector('#notice').textContent = '';
   // Only loopback and the named feature-preview host can render this study.
-  if (enabled && !embedded) root.append(createSwitcher(variant, switchVariant));
+  if (enabled && !popupFrame) {
+    root.querySelector('.prototype-switcher')?.remove();
+    root.querySelector('.eventcircle-popup').append(createSwitcher(variant, switchVariant));
+  }
   if (focusSelector) document.querySelector(focusSelector)?.focus();
   window.requestAnimationFrame(notifyParent);
 }
@@ -257,11 +266,14 @@ if (enabled) {
     const { action, id } = target.dataset;
     let message = '';
     if (action === 'explore-circle') {
-      state.event = hostEvent.id;
-      state.scope = 'event';
-      render('[data-action="join"]');
-      document.querySelector('#eventcircle').scrollIntoView({ block: 'start' });
-      notice('Welcome to the Test circle preview. Registered demo attendees can choose to join; visitors can read first.');
+      event.preventDefault();
+      popupOpener = target;
+      root.querySelector('.eventcircle-popup').showModal();
+      document.documentElement.classList.add('eventcircle-popup-open');
+      return;
+    }
+    if (action === 'close-circle') {
+      root.querySelector('.eventcircle-popup').close();
       return;
     }
     if (action === 'scope') {
@@ -291,7 +303,7 @@ if (enabled) {
   });
   root.addEventListener('submit', (event) => {
     const form = event.target;
-    if (form.closest('dialog')) return;
+    if (form.closest('.report-dialog')) return;
     event.preventDefault();
     const data = new FormData(form);
     if (!member()) {
@@ -327,8 +339,14 @@ if (enabled) {
     }
   });
   window.addEventListener('keydown', (event) => {
+    if (popupFrame && event.key === 'Escape' && !document.querySelector('.report-dialog[open]')) {
+      event.preventDefault();
+      window.parent.postMessage({ type: 'eventcircle:close' }, parentOrigin);
+      return;
+    }
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-      || event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), dialog')) return;
+      || (!popupFrame && !root.querySelector('.eventcircle-popup').open)
+      || event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), .report-dialog')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       switchVariant(event.key === 'ArrowRight' ? 1 : -1);
