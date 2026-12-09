@@ -51,6 +51,9 @@ the shared catalog, authentication, or attendee data.
 
 Use `action-feedback.js`/`session-actions.js` for authorization and attendee
 mutations rather than writing Sets or calling RainFocus directly.
+After the event, when Tier 1 `autoCreateRfAttendee` is on, a favorite rejected
+for a missing RF token creates the user's RF record through VEAL
+(`rf-attendee.js`), reloads `myData`, and retries the favorite once.
 Event-wide overlap policy comes from Tier 1 `allowDoubleBooking`, not a
 guide-local capability flag. For tests and lifecycle verification, see
 [testing](testing.md). Existing

@@ -8,6 +8,7 @@ import {
   fetchAuthToken, fetchMyData, addSession, removeSession, toggleSessionInterest,
   DEFAULT_RF_API_URL, STAGE_RF_API_URL, DEFAULT_RF_PROFILE_ID,
 } from '../services/sessions/rainfocus.js';
+import { createRfAttendee } from '../services/sessions/rf-attendee.js';
 import { mountToast } from '../features/toast/toast.js';
 import {
   reconcileSwanNotifications, notifySessionScheduled, notifySessionUnscheduled,
@@ -55,6 +56,10 @@ let scheduleKnown = false;
 let realRegistrationKnown = false;
 // Whether resolveRegistrationAndAuth() or the legacy jwt exchange owns auth this load.
 let useEventsApiForAuth = false;
+// Shared by concurrent favorites so one click creates at most one RF attendee.
+let rfAttendeeRequest = null;
+// Held back until myData loads with it, so a retry can't toggle against unknown favorites.
+let pendingRfAuthToken = null;
 
 // The media-relay backend only has dev/stage/prod, so the finer-grained envs collapse.
 export function deriveMrEnv() {
@@ -151,9 +156,10 @@ function mapToSessionIds(entries, idField, matchField) {
 }
 
 // isRegistered here is a weaker fallback than resolveRegistrationAndAuth()'s — see realRegistrationKnown.
-async function loadMyData() {
+// Resolves to whether the attendee data loaded.
+async function loadMyData(token = rfAuthToken) {
   try {
-    const data = await fetchMyData(rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
+    const data = await fetchMyData(token, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
     batch(() => {
       scheduled.value = new Set(mapToSessionIds(data.scheduled, 'sessionTimeID', 'rfCode'));
       favorited.value = new Set(mapToSessionIds(data.favorited, 'sessionID', 'rfSessionId'));
@@ -166,10 +172,12 @@ async function loadMyData() {
     reconcileSwanNotifications(
       () => sessions.value, () => scheduled.value, () => scheduleKnown, { refreshSchedule: true },
     );
+    return true;
   } catch (err) {
     logError('session-store,my-data', 'myData fetch failed', err);
     // A failed fetch is still a final answer — isRegistered must not stay undefined.
     if (!realRegistrationKnown) auth.value = { ...auth.value, isRegistered: null };
+    return false;
   }
 }
 
@@ -288,6 +296,7 @@ export function initSessionState() {
     registerUrl: tierOneConfig.registerUrl || '/register',
     eventStartMs: tierOneConfig.eventStartDateTime || null,
     eventEndMs: tierOneConfig.eventEndDateTime || null,
+    autoCreateRfAttendee: tierOneConfig.autoCreateRfAttendee === true,
     mrEnv: deriveMrEnv(),
   };
 
@@ -314,9 +323,27 @@ function removeFromSet(sig, id) {
   sig.value = next;
 }
 
-function setPending(id, isPending) {
+export function setPending(id, isPending) {
   if (isPending) addToSet(pendingActions, id);
   else removeFromSet(pendingActions, id);
+}
+
+// Post event: gives a signed-in user without an RF record a new or existing RF token, then reloads
+// myData. The reload matters for an existing record: favorites toggle, so callers must know the
+// current state before retrying. Any failure clears the shared request so a later click can retry.
+export function provisionRfAttendee() {
+  if (!rfAttendeeRequest) {
+    rfAttendeeRequest = (async () => {
+      pendingRfAuthToken ??= await createRfAttendee(BlockMediator.get('imsProfile')?.userId);
+      if (!await loadMyData(pendingRfAuthToken)) throw new Error('myData reload after RF attendee creation failed');
+      rfAuthToken = pendingRfAuthToken;
+      rfAuthTokenSettled = true;
+      rfAuthStatus.value = 'ready';
+      myDataAttempted = true;
+    })();
+    rfAttendeeRequest.catch(() => { rfAttendeeRequest = null; });
+  }
+  return rfAttendeeRequest;
 }
 
 export async function toggleSchedule(session) {
