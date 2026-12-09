@@ -30,7 +30,7 @@ const events = [
   },
 ];
 const scopes = [
-  { id: 'event', name: 'The main circle', type: 'Event', detail: 'Meet the people joining you at the event.', members: 24 },
+  { id: 'event', name: 'The main circle', type: 'Event' },
 ];
 
 function seed() {
@@ -96,18 +96,6 @@ function hero(editorial = false) {
   </section>`;
 }
 
-function circles(vertical = false) {
-  return `<section class="circle-section ${vertical ? 'vertical' : ''}" aria-label="Attendee circles">
-    <div class="section-heading"><div><p class="eyebrow">Your people, in one place</p><h2>Pick up where you left off.</h2></div>
-    <span class="muted">Registered-attendee space</span></div>
-    <div class="circle-list">${scopes.map((scope) => `<button class="circle ${state.scope === scope.id ? 'active' : ''}" data-action="scope" data-id="${scope.id}" aria-pressed="${state.scope === scope.id}">
-      <span class="scope-icon" aria-hidden="true">&#9678;</span>
-      <span class="eyebrow">${scope.type} circle</span><strong>${scope.name}</strong><span>${scope.detail}</span>
-      <span class="circle-bottom">${scope.members} demo members <span aria-hidden="true">&rarr;</span></span>
-    </button>`).join('')}</div>
-  </section>`;
-}
-
 function community() {
   const event = selectedEvent();
   const scope = scopes.find((item) => item.id === state.scope);
@@ -156,17 +144,17 @@ function sidebar() {
 }
 
 export function VariantA() {
-  return `${hero()}${circles()}<div class="discussion-layout">${community()}${sidebar()}</div>`;
+  return `${hero()}<div class="discussion-layout">${community()}${sidebar()}</div>`;
 }
 
 export function VariantB() {
   return `<div class="workspace-title"><div><p class="eyebrow">Your community, beyond the event</p><h2>A place to keep<br>the ideas moving.</h2></div><span class="workspace-label">CIRCLE WORKSPACE / ${selectedEvent().title}</span></div>
-    <div class="workspace-layout"><aside class="workspace-nav">${circles(true)}</aside>${community()}${sidebar()}</div>`;
+    <div class="workspace-layout">${community()}${sidebar()}</div>`;
 }
 
 export function VariantC() {
   return `${hero(true)}<div class="journal-layout">${sidebar()}<section class="journal-feature"><p class="eyebrow">The circle spotlight / ${selectedEvent().product}</p>
-      <h2>${selectedEvent().title}</h2><p>${selectedEvent().description}</p>${circles(true)}</section></div>
+      <h2>${selectedEvent().title}</h2><p>${selectedEvent().description}</p></section></div>
     <div class="journal-discussion"><div class="journal-heading"><p class="eyebrow">Don't let a good conversation end.</p><h2>From one shared moment<br>to your next big idea.</h2></div>${community()}</div>`;
 }
 
@@ -271,11 +259,7 @@ if (enabled) {
       root.querySelector('.eventcircle-popup').close();
       return;
     }
-    if (action === 'scope') {
-      state[action] = id;
-      state.showComposer = false;
-      message = `${scopes.find((scope) => scope.id === id).name} selected.`;
-    } else if (action === 'join') {
+    if (action === 'join') {
       if (!registered()) {
         notice('Joining this circle requires a registered attendee profile.');
         return;

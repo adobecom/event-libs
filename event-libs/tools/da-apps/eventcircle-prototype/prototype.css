@@ -558,72 +558,6 @@ main {
   height: 18px;
 }
 
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.section-heading .eyebrow {
-  color: var(--muted);
-  margin-bottom: 7px;
-}
-
-.circle-section {
-  padding-top: 38px;
-}
-
-.circle-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-
-.circle {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 9px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 22px;
-  background: #fff;
-}
-
-.circle.active {
-  border-color: #eb1000;
-  background: #fff5f3;
-  box-shadow: 0 0 0 1px #eb1000;
-}
-
-.circle strong {
-  font-size: 21px;
-  letter-spacing: -.025em;
-}
-
-.circle > span:not(.scope-icon, .eyebrow) {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.circle .scope-icon {
-  font-size: 25px;
-  line-height: 1;
-  color: #b3150c;
-  margin-bottom: 6px;
-}
-
-.circle-bottom {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-}
-
 .discussion-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 285px;
@@ -933,7 +867,7 @@ html[data-embedded] .host-overview {
   padding-top: 30px;
 }
 
-/* B is a dense, community-first workspace with event/circle navigation on the left. */
+/* B is a dense, community-first workspace. */
 
 .workspace-title {
   display: flex;
@@ -956,45 +890,9 @@ html[data-embedded] .host-overview {
 
 .workspace-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 240px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   gap: 24px;
   align-items: start;
-}
-
-.workspace-nav {
-  background: #f5f5f5;
-  border-radius: 12px;
-  padding: 18px;
-}
-
-.vertical .circle-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.vertical .section-heading h2 {
-  font-size: 22px;
-}
-
-.vertical .section-heading > span, .vertical .section-heading .eyebrow {
-  display: none;
-}
-
-.vertical .circle {
-  padding: 15px;
-  gap: 6px;
-}
-
-.vertical .circle strong {
-  font-size: 16px;
-}
-
-.vertical .circle > span:not(.scope-icon) {
-  font-size: 10px;
-}
-
-.vertical .scope-icon {
-  display: none;
 }
 
 .variant-b .community-heading h2 {
@@ -1063,24 +961,6 @@ html[data-embedded] .host-overview {
   font-size: 14px;
 }
 
-.journal-feature .circle-section {
-  padding-top: 24px;
-}
-
-.journal-feature .circle-list {
-  flex-direction: row;
-  gap: 10px;
-}
-
-.journal-feature .circle {
-  flex: 1;
-  min-width: 0;
-}
-
-.journal-feature .circle-bottom {
-  flex-wrap: wrap;
-}
-
 .journal-discussion {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
@@ -1127,26 +1007,9 @@ html[data-embedded] .host-overview {
     opacity: .7;
   }
 
-  .workspace-layout {
-    grid-template-columns: 230px minmax(0, 1fr);
-  }
-
-  .workspace-layout > .community-aside {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .journal-layout, .journal-discussion {
     grid-template-columns: 280px minmax(0, 1fr);
     gap: 26px;
-  }
-
-  .journal-feature .circle-list {
-    flex-direction: column;
-  }
-
-  .journal-feature .circle > span:not(.eyebrow, .circle-bottom) {
-    display: none;
   }
 }
 
@@ -1266,33 +1129,6 @@ html[data-embedded] .host-overview {
     font-size: 9px;
   }
 
-  .section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .section-heading h2 {
-    font-size: 27px;
-  }
-
-  .circle-list {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .circle {
-    padding: 18px;
-  }
-
-  .circle .scope-icon {
-    display: none;
-  }
-
-  .circle strong {
-    font-size: 19px;
-  }
-
   .discussion-layout {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -1354,20 +1190,6 @@ html[data-embedded] .host-overview {
 
   .workspace-layout > .community-aside {
     grid-template-columns: 1fr;
-  }
-
-  .workspace-nav .circle-list {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 2px;
-  }
-
-  .workspace-nav .circle {
-    min-width: 170px;
-  }
-
-  .workspace-nav .circle-section {
-    padding-top: 22px;
   }
 
   .journal-layout, .journal-discussion {

@@ -71,9 +71,9 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
    joining automatically. Close with the close button or Escape; focus returns
    to Explore and the homepage remains unchanged. Background scrolling is locked
    while the popup is open. The standalone local page uses the same dialog flow.
-2. The preview starts as a simulated registered attendee. **Event circle** is
-   the only option under **Pick up where you left off.** Join it, start a
-   conversation, and reply.
+2. The preview opens directly to the main event-circle discussion as a simulated
+   registered attendee. The **Pick up where you left off** selection section is
+   not rendered. Use **Join circle**, start a conversation, and reply.
 3. Use **Post as** in the conversation composer to choose a semi-anonymous
    alias. Your contributions use
    that display; this is not real Adobe ID or privacy enforcement.
