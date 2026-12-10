@@ -33,11 +33,33 @@ const events = [
 const scopes = [
   { id: 'event', name: 'The main circle', type: 'Event' },
 ];
+const peers = [
+  {
+    id: 'jamie', name: 'Jamie Chen', specialty: 'Portrait photographer', location: 'Bucharest, Romania',
+    bio: 'Chasing natural light and honest expressions. Always happy to swap portrait lighting ideas.',
+    interests: ['Portraits', 'Lightroom', 'Natural light'],
+  },
+  {
+    id: 'sam', name: 'Sam Rivera', specialty: 'Street photographer', location: 'Madrid, Spain',
+    bio: 'Finding everyday stories in city streets. Looking to meet other creatives for a photo walk.',
+    interests: ['Street photography', 'Composition', 'Photo walks'],
+  },
+  {
+    id: 'alex', name: 'Alex Park', specialty: 'Landscape photographer', location: 'Berlin, Germany',
+    bio: 'Early mornings, wide horizons, and a thoughtful edit. Let us compare our favorite workflows.',
+    interests: ['Landscapes', 'Photoshop', 'Color grading'],
+  },
+  {
+    id: 'riley', name: 'Riley Kim', specialty: 'Event photographer', location: 'Paris, France',
+    bio: 'Documenting the energy between the big moments. Here to exchange tips and meet collaborators.',
+    interests: ['Events', 'Storytelling', 'Lightroom'],
+  },
+];
 
 function seed() {
   return {
     event: hostEvent.id, scope: 'event', role: 'attendee', username: embedded ? null : 'Morgan Lee',
-    joined: new Set(), reports: [],
+    joined: new Set(), following: new Set(), reports: [],
     composer: { title: '', body: '' }, replies: {}, showComposer: false,
     posts: events.flatMap((event) => scopes.map((scope) => ({
       id: `${event.id}-${scope.id}-seed`, event: event.id, scope: scope.id,
@@ -98,6 +120,19 @@ function hero(editorial = false) {
   </section>`;
 }
 
+function peerRecommendations() {
+  const joined = member();
+  return `<section class="peer-recommendations" aria-labelledby="peer-recommendations-title">
+    <p class="eyebrow">A preview of your future circle</p>
+    <h3 id="peer-recommendations-title">Photographers You May Like to Follow</h3>
+    <p class="muted">${joined ? 'Find a familiar interest. Select a photographer to meet them.' : 'Meet creatives who see the world like you. Join the circle to view their profiles.'}</p>
+    <ul class="peer-list">${peers.map((peer) => `<li>${joined
+    ? `<button type="button" class="peer-person" data-action="peer-profile" data-id="${peer.id}" aria-haspopup="dialog" aria-label="View ${peer.name}'s profile">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></button>`
+    : `<div class="peer-person">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></div>`}</li>`).join('')}</ul>
+    <p class="small-note">Photography example &middot; Illustrative profiles, not real attendee recommendations.</p>
+  </section>`;
+}
+
 function community() {
   const event = selectedEvent();
   const scope = scopes.find((item) => item.id === state.scope);
@@ -113,6 +148,7 @@ function community() {
     ? 'Demo registration found for Test circle. Join to post and reply.'
     : 'Read-only preview. This simulated profile is not registered for this event; joining and posting are restricted.'}
     </div>
+    ${peerRecommendations()}
     <div class="feed-toolbar"><strong>${visiblePosts().length} conversations</strong>
       ${button('Start a conversation', 'compose', canPost ? '' : 'disabled', 'primary')}</div>
     ${state.showComposer && canPost ? `<form class="composer" id="compose">
@@ -178,6 +214,7 @@ function setSurface() {
 }
 
 function render(focusSelector) {
+  if (!member()) root.querySelector('.peer-profile[open]')?.close();
   if (!root.querySelector('#eventcircle')) {
     const content = `<section id="eventcircle" class="eventcircle-boundary" aria-label="EventCircle prototype">
       <div class="eventcircle-intro"><div><p class="eyebrow">INTRODUCING EVENTCIRCLE / AN OPTIONAL COMMUNITY CONCEPT</p><h2>Make the connection.<br>Keep the conversation.</h2></div><p>Meet before Test circle. Share ideas while you're there.<br>Come back to your people when it's over.</p></div>
@@ -245,6 +282,32 @@ function reportDialog(postId) {
   dialog.showModal();
 }
 
+function peerProfile(peerId) {
+  if (!member()) {
+    notice('Join this circle to view peer profiles.');
+    return;
+  }
+  const peer = peers.find((item) => item.id === peerId);
+  if (!peer || root.querySelector('.peer-profile[open]')) return;
+  const dialog = createTag('dialog', { class: 'peer-profile', 'aria-labelledby': 'peer-profile-title' });
+  dialog.innerHTML = `<form method="dialog" class="peer-profile-header"><span class="eyebrow">Meet your circle / Demo profile</span><button class="peer-profile-close" aria-label="Close peer profile" autofocus>&times;</button></form>
+    ${avatar(peer.name)}<h2 id="peer-profile-title">${peer.name}</h2>
+    <p class="peer-specialty">${peer.specialty}</p><p class="muted">${peer.location}</p>
+    <p class="peer-bio">${peer.bio}</p>
+    <ul class="peer-interests" aria-label="Photography interests">${peer.interests.map((interest) => `<li>${interest}</li>`).join('')}</ul>
+    <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following (demo)' : 'Follow photographer (demo)'}</button>
+    <p class="small-note">Illustrative profile. Following is simulated in this tab only; no notification is sent.</p>
+    <p class="peer-follow-status" role="status"></p>`;
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    const target = member() ? root.querySelector(`[data-action="peer-profile"][data-id="${peer.id}"]`)
+      : root.querySelector('[data-action="join"]');
+    target?.focus();
+  }, { once: true });
+  root.append(dialog);
+  dialog.showModal();
+}
+
 if (enabled) {
   if (embedded) document.documentElement.dataset.embedded = 'true';
   render();
@@ -273,6 +336,21 @@ if (enabled) {
       shell.close();
       return;
     }
+    if (action === 'peer-profile') {
+      peerProfile(id);
+      return;
+    }
+    if (action === 'follow-peer') {
+      if (!member() || !peers.some((peer) => peer.id === id)) return;
+      if (state.following.has(id)) state.following.delete(id);
+      else state.following.add(id);
+      const following = state.following.has(id);
+      target.setAttribute('aria-pressed', String(following));
+      target.textContent = following ? 'Following (demo)' : 'Follow photographer (demo)';
+      root.querySelector('.peer-follow-status').textContent = following
+        ? 'Added to your demo follows. No notification was sent.' : 'Removed from your demo follows.';
+      return;
+    }
     if (action === 'join') {
       if (!registered()) {
         notice('Joining this circle requires a registered attendee profile.');
@@ -280,6 +358,7 @@ if (enabled) {
       }
       if (member()) {
         state.joined.delete(circleKey());
+        state.following.clear();
         message = 'You left this demo circle. Your existing contributions remain in memory.';
       } else {
         state.joined.add(circleKey());
@@ -296,7 +375,7 @@ if (enabled) {
   });
   root.addEventListener('submit', (event) => {
     const form = event.target;
-    if (form.closest('.report-dialog')) return;
+    if (form.closest('.report-dialog, .peer-profile')) return;
     event.preventDefault();
     const data = new FormData(form);
     if (!member()) {
@@ -332,14 +411,14 @@ if (enabled) {
     }
   });
   window.addEventListener('keydown', (event) => {
-    if (embedded && event.key === 'Escape' && !document.querySelector('.report-dialog[open]')) {
+    if (embedded && event.key === 'Escape' && !document.querySelector('.report-dialog[open], .peer-profile[open]')) {
       event.preventDefault();
       window.parent.postMessage({ type: 'eventcircle:close' }, parentOrigin);
       return;
     }
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || (!embedded && !root.querySelector('.eventcircle-popup').open)
-      || event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), .report-dialog')) return;
+      || event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), .report-dialog, .peer-profile')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       switchVariant(event.key === 'ArrowRight' ? 1 : -1);
@@ -356,6 +435,7 @@ if (enabled) {
         if (nextUsername === state.username) return;
         state.username = nextUsername;
         state.joined.clear();
+        state.following.clear();
         state.showComposer = false;
         state.composer = { title: '', body: '' };
         state.replies = {};

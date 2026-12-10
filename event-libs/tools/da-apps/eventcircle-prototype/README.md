@@ -102,6 +102,15 @@ inspector, and the duplicate event summary/demo RSVP are not rendered.
    membership and drafts; existing contributions retain their original author name.
 5. Report a conversation and select a reason. The report is recorded in memory
    only, not sent to a service. Reports never automatically hide content.
+6. The rail shows **Photographers You May Like to Follow** with four initial-based
+   peer avatars, including while signed out or before joining. These are static,
+   illustrative photography recommendations, not inferred from your Adobe profile:
+   this prototype has no profession or recommendation service. Join to turn the
+   avatars into profile buttons. A profile popup shows a specialty, location, bio,
+   and interests, plus a simulated follow toggle. Close or Escape returns to the
+   selected avatar without closing the rail or losing conversation drafts.
+   Signing out/profile changes closes open profiles; leaving clears demo follows.
+   Follow state is in memory only, resets on reload, and never notifies anyone.
 
 The host event metadata is a read-only snapshot, not live page hydration.
 The source lists `America/Los_Angeles` as its timezone despite its Bucharest
