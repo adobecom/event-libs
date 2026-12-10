@@ -73,6 +73,7 @@ function seed() {
 }
 
 const state = seed();
+console.log('EventCircle prototype state:', state);
 let variant = Object.hasOwn(variants, new URLSearchParams(window.location.search).get('variant'))
   ? new URLSearchParams(window.location.search).get('variant') : 'A';
 let sequence = 0;
