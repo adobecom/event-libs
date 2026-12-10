@@ -16,7 +16,8 @@
 
 .marquee .foreground > .rsvp-circle-teaser {
   box-sizing: border-box;
-  flex: 1;
+  flex: 0 1 360px;
+  align-self: center;
   min-width: 0;
 
   /* Prototype-owned clearance around the invitation, inside the authored marquee. */

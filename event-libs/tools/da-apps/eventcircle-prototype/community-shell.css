@@ -1,6 +1,9 @@
 /* Prototype-owned invitation and viewport dialog spacing, shared with the event host. */
 .rsvp-circle-teaser {
-  padding: 28px 30px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 360px;
+  padding: 20px;
   border: 1px solid #dedede;
   border-radius: 16px;
   background: linear-gradient(135deg, #f5f5f5, #fff);
@@ -31,14 +34,6 @@
   line-height: 1.6;
 }
 
-.rsvp-circle-teaser .teaser-icon {
-  display: block;
-  font-size: 34px;
-  line-height: 1;
-  margin-bottom: 15px;
-  color: #eb1000;
-}
-
 .rsvp-circle-teaser > .eyebrow {
   color: #b3150c;
   font-size: 9px;
@@ -47,8 +42,8 @@
 }
 
 .rsvp-circle-teaser h2 {
-  font-size: clamp(26px, 2.4vw, 38px);
-  margin: 10px 0 12px;
+  font-size: 24px;
+  margin: 8px 0;
   line-height: 1.15;
   letter-spacing: -.035em;
 }
@@ -57,27 +52,11 @@
   font-size: 13px;
 }
 
-.rsvp-circle-teaser ul {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-  margin: 18px 0;
-  font-size: 12px;
-}
-
-.rsvp-circle-teaser li::before {
-  content: '+';
-  color: #b3150c;
-  margin-right: 9px;
-  font-weight: 800;
-}
-
 .teaser-people {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 20px 0;
+  margin: 12px 0;
 }
 
 .teaser-avatars {
