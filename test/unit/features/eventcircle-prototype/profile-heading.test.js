@@ -66,4 +66,46 @@ describe('EventCircle profile-driven heading', () => {
     await sendProfile({ username: 'Test Attendee' });
     expect(heading()).to.equal('People You May Like to Follow');
   });
+
+  it('matches every peer profile and follow toggle to a graphic designer', async () => {
+    await sendProfile({ username: 'Test Attendee', profession: 'Graphic Designers' });
+    const doc = frame.contentDocument;
+    doc.querySelector('[data-action="join"]').click();
+    const peers = [...doc.querySelectorAll('[data-action="peer-profile"]')];
+    for (const peer of peers) {
+      peer.click();
+      const dialog = doc.querySelector('.peer-profile[open]');
+      expect(dialog.querySelector('.peer-specialty').textContent.toLowerCase()).to.include('designer');
+      expect(dialog.querySelector('.peer-bio').textContent.toLowerCase()).to.not.include('photo');
+      expect(dialog.querySelector('.peer-interests').textContent).to.not.include('Lightroom');
+      expect(dialog.querySelector('.peer-interests').getAttribute('aria-label')).to.equal('Interests');
+      const follow = dialog.querySelector('[data-action="follow-peer"]');
+      expect(follow.textContent).to.equal('Follow graphic designer');
+      follow.click();
+      expect(follow.textContent).to.equal('Following');
+      follow.click();
+      expect(follow.textContent).to.equal('Follow graphic designer');
+      const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
+      dialog.close();
+      await closed;
+    }
+  });
+
+  it('closes stale peer details on a role change and uses neutral details for unknown roles', async () => {
+    await sendProfile({ username: 'Test Attendee', profession: 'Graphic Designers' });
+    const doc = frame.contentDocument;
+    doc.querySelector('[data-action="join"]').click();
+    doc.querySelector('[data-action="peer-profile"]').click();
+    await sendProfile({ username: 'Test Attendee', profession: 'Animators' });
+    expect(Boolean(doc.querySelector('.peer-profile[open]'))).to.be.false;
+    doc.querySelector('[data-action="peer-profile"]').click();
+    expect(doc.querySelector('.peer-profile[open] .peer-specialty').textContent.toLowerCase()).to.include('animator');
+    expect(doc.querySelector('.peer-profile[open] [data-action="follow-peer"]').textContent).to.equal('Follow animator');
+
+    await sendProfile({ username: 'Test Attendee', profession: null });
+    expect(Boolean(doc.querySelector('.peer-profile[open]'))).to.be.false;
+    doc.querySelector('[data-action="peer-profile"]').click();
+    expect(doc.querySelector('.peer-profile[open] .peer-specialty').textContent).to.equal('Event attendee');
+    expect(doc.querySelector('.peer-profile[open] [data-action="follow-peer"]').textContent).to.equal('Follow circle member');
+  });
 });

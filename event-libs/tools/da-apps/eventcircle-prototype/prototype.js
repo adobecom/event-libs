@@ -3,6 +3,7 @@ import { createTag } from '../../../v1/utils/utils.js';
 import createSwitcher, { variants } from './switcher.js';
 import invitation, { createLauncher } from './invitation.js';
 import createCommunityShell from './community-shell.js';
+import { getPeerDetails } from './profession.js';
 import { PREVIEW_BRANCH, PREVIEW_HOST } from '../../../v1/features/eventcircle-prototype/preview.js';
 
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
@@ -35,24 +36,16 @@ const scopes = [
 ];
 const peers = [
   {
-    id: 'jamie', name: 'Jamie Chen', specialty: 'Portrait photographer', location: 'Bucharest, Romania',
-    bio: 'Chasing natural light and honest expressions. Always happy to swap portrait lighting ideas.',
-    interests: ['Portraits', 'Lightroom', 'Natural light'],
+    id: 'jamie', name: 'Jamie Chen', location: 'Bucharest, Romania',
   },
   {
-    id: 'sam', name: 'Sam Rivera', specialty: 'Street photographer', location: 'Madrid, Spain',
-    bio: 'Finding everyday stories in city streets. Looking to meet other creatives for a photo walk.',
-    interests: ['Street photography', 'Composition', 'Photo walks'],
+    id: 'sam', name: 'Sam Rivera', location: 'Madrid, Spain',
   },
   {
-    id: 'alex', name: 'Alex Park', specialty: 'Landscape photographer', location: 'Berlin, Germany',
-    bio: 'Early mornings, wide horizons, and a thoughtful edit. Let us compare our favorite workflows.',
-    interests: ['Landscapes', 'Photoshop', 'Color grading'],
+    id: 'alex', name: 'Alex Park', location: 'Berlin, Germany',
   },
   {
-    id: 'riley', name: 'Riley Kim', specialty: 'Event photographer', location: 'Paris, France',
-    bio: 'Documenting the energy between the big moments. Here to exchange tips and meet collaborators.',
-    interests: ['Events', 'Storytelling', 'Lightroom'],
+    id: 'riley', name: 'Riley Kim', location: 'Paris, France',
   },
 ];
 
@@ -286,15 +279,16 @@ function peerProfile(peerId) {
     notice('Join this circle to view peer profiles.');
     return;
   }
-  const peer = peers.find((item) => item.id === peerId);
+  const index = peers.findIndex((item) => item.id === peerId);
+  const peer = index < 0 ? null : { ...peers[index], ...getPeerDetails(state.profession, index) };
   if (!peer || root.querySelector('.peer-profile[open]')) return;
   const dialog = createTag('dialog', { class: 'peer-profile', 'aria-labelledby': 'peer-profile-title' });
   dialog.innerHTML = `<form method="dialog" class="peer-profile-header"><span class="eyebrow">Meet your circle</span><button class="peer-profile-close" aria-label="Close peer profile" autofocus>&times;</button></form>
     ${avatar(peer.name)}<h2 id="peer-profile-title">${peer.name}</h2>
     <p class="peer-specialty">${peer.specialty}</p><p class="muted">${peer.location}</p>
     <p class="peer-bio">${peer.bio}</p>
-    <ul class="peer-interests" aria-label="Photography interests">${peer.interests.map((interest) => `<li>${interest}</li>`).join('')}</ul>
-    <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following' : 'Follow photographer'}</button>
+    <ul class="peer-interests" aria-label="Interests">${peer.interests.map((interest) => `<li>${interest}</li>`).join('')}</ul>
+    <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following' : peer.followLabel}</button>
     <p class="peer-follow-status" role="status"></p>`;
   dialog.addEventListener('close', () => {
     dialog.remove();
@@ -339,12 +333,13 @@ if (enabled) {
       return;
     }
     if (action === 'follow-peer') {
-      if (!member() || !peers.some((peer) => peer.id === id)) return;
+      const peerIndex = peers.findIndex((peer) => peer.id === id);
+      if (!member() || peerIndex < 0) return;
       if (state.following.has(id)) state.following.delete(id);
       else state.following.add(id);
       const following = state.following.has(id);
       target.setAttribute('aria-pressed', String(following));
-      target.textContent = following ? 'Following' : 'Follow photographer';
+      target.textContent = following ? 'Following' : getPeerDetails(state.profession, peerIndex).followLabel;
       root.querySelector('.peer-follow-status').textContent = following
         ? 'Added to your follows.' : 'Removed from your follows.';
       return;
@@ -432,6 +427,7 @@ if (enabled) {
         const nextUsername = username?.trim() || null;
         const nextProfession = nextUsername && typeof event.data.profession === 'string'
           ? event.data.profession.trim() || null : null;
+        if (nextProfession !== state.profession) root.querySelector('.peer-profile[open]')?.close();
         if (nextUsername === state.username) {
           if (nextProfession === state.profession) return;
           state.profession = nextProfession;
