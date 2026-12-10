@@ -1,10 +1,12 @@
-import { createTag } from '../../utils/utils.js';
+import { createTag, getMetadata } from '../../utils/utils.js';
 import { logError } from '../../utils/lana-log.js';
+import { getAttendee } from '../../utils/esp-controller.js';
 import BlockMediator from '../../deps/block-mediator.min.js';
 import { PREVIEW_BRANCH } from './preview.js';
 import createSwitcher, { variants } from '../../../tools/da-apps/eventcircle-prototype/switcher.js';
 import invitation, { createLauncher } from '../../../tools/da-apps/eventcircle-prototype/invitation.js';
 import createCommunityShell from '../../../tools/da-apps/eventcircle-prototype/community-shell.js';
+import getProfession from '../../../tools/da-apps/eventcircle-prototype/profession.js';
 
 export default function mount() {
   const main = document.querySelector('main');
@@ -48,24 +50,50 @@ export default function mount() {
   let timeout;
   let joined = false;
   let ready = false;
+  let profileVersion = 0;
+  let lastProfile;
+  let profession = null;
   const shell = createCommunityShell({
     dialog, invite, launcher, isJoined: () => joined,
   });
   const sendSurface = () => {
     frame.contentWindow.postMessage({ type: 'eventcircle:surface', surface: 'rail' }, base);
   };
-  const sendProfile = () => {
-    if (!frame.hasAttribute('src')) return;
+  const sendProfile = async () => {
+    const version = ++profileVersion;
+    if (controller.signal.aborted || !container.isConnected || !frame.hasAttribute('src')) return;
     const profile = BlockMediator.get('imsProfile');
     let username = null;
+    if (profile !== lastProfile) {
+      profession = getProfession(profile?.jobTitle || profile?.job_title);
+      lastProfile = profile;
+    }
     if (profile && !profile.noProfile && profile.account_type !== 'guest') {
       username = [profile.displayName, profile.name,
         [profile.first_name, profile.last_name].filter((part) => typeof part === 'string').join(' ')]
         .find((name) => typeof name === 'string' && name.trim())?.trim() || null;
     }
-    frame.contentWindow.postMessage({ type: 'eventcircle:profile', username }, base);
+    if (!username) profession = null;
+    const publish = () => frame.contentWindow.postMessage({
+      type: 'eventcircle:profile', username, profession,
+    }, base);
+    publish();
+    if (!username) return;
+    try {
+      const response = await getAttendee(getMetadata('event-id'));
+      if (version !== profileVersion || controller.signal.aborted || !container.isConnected) return;
+      if (response.ok) {
+        profession = getProfession(response.data?.jobTitle)
+          || getProfession(profile.jobTitle || profile.job_title);
+        publish();
+      }
+    } catch (error) {
+      if (version !== profileVersion || controller.signal.aborted) return;
+      logError('eventcircle,prototype', 'Failed to load the attendee profession', error);
+    }
   };
   const unsubscribeProfile = BlockMediator.subscribe('imsProfile', sendProfile);
+  const unsubscribeRsvp = BlockMediator.subscribe('rsvpData', sendProfile);
   const openCommunity = (trigger) => {
     if (!shell.open(trigger)) return;
     if (ready) sendSurface();
@@ -147,6 +175,7 @@ export default function mount() {
       observer.disconnect();
       controller.abort();
       unsubscribeProfile();
+      unsubscribeRsvp();
       window.clearTimeout(timeout);
       shell.destroy();
       styles.remove();

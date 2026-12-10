@@ -59,7 +59,7 @@ const peers = [
 function seed() {
   return {
     event: hostEvent.id, scope: 'event', role: 'attendee', username: embedded ? null : 'Morgan Lee',
-    joined: new Set(), following: new Set(), reports: [],
+    profession: null, joined: new Set(), following: new Set(), reports: [],
     composer: { title: '', body: '' }, replies: {}, showComposer: false,
     posts: events.flatMap((event) => scopes.map((scope) => ({
       id: `${event.id}-${scope.id}-seed`, event: event.id, scope: scope.id,
@@ -73,7 +73,6 @@ function seed() {
 }
 
 const state = seed();
-console.log('EventCircle prototype state:', state);
 let variant = Object.hasOwn(variants, new URLSearchParams(window.location.search).get('variant'))
   ? new URLSearchParams(window.location.search).get('variant') : 'A';
 let sequence = 0;
@@ -125,8 +124,8 @@ function peerRecommendations() {
   const joined = member();
   return `<section class="peer-recommendations" aria-labelledby="peer-recommendations-title">
     <p class="eyebrow">A preview of your future circle</p>
-    <h3 id="peer-recommendations-title">Photographers You May Like to Follow</h3>
-    <p class="muted">${joined ? 'Find a familiar interest. Select a photographer to meet them.' : 'Meet creatives who see the world like you. Join the circle to view their profiles.'}</p>
+    <h3 id="peer-recommendations-title">${escape(state.profession || 'People')} You May Like to Follow</h3>
+    <p class="muted">${joined ? 'Find a familiar interest. Select a person to meet them.' : 'Meet people who share your interests. Join the circle to view their profiles.'}</p>
     <ul class="peer-list">${peers.map((peer) => `<li>${joined
     ? `<button type="button" class="peer-person" data-action="peer-profile" data-id="${peer.id}" aria-haspopup="dialog" aria-label="View ${peer.name}'s profile">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></button>`
     : `<div class="peer-person">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></div>`}</li>`).join('')}</ul>
@@ -431,8 +430,16 @@ if (enabled) {
         const { username } = event.data;
         if (username !== null && (typeof username !== 'string' || !username.trim())) return;
         const nextUsername = username?.trim() || null;
-        if (nextUsername === state.username) return;
+        const nextProfession = nextUsername && typeof event.data.profession === 'string'
+          ? event.data.profession.trim() || null : null;
+        if (nextUsername === state.username) {
+          if (nextProfession === state.profession) return;
+          state.profession = nextProfession;
+          render();
+          return;
+        }
         state.username = nextUsername;
+        state.profession = nextProfession;
         state.joined.clear();
         state.following.clear();
         state.showComposer = false;
