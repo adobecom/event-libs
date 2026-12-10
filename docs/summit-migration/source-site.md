@@ -40,3 +40,10 @@ Links to redirected pages stay absolute, except `/`, which points to `/drafts/su
 ## Out of scope
 
 Registration, sign-in, personalised schedules and live session data. These keep their links to summit.adobe.com.
+
+## Copy in da-bacom-events
+
+- **What:** the second round (`/drafts/summit-na/`) was copied to `adobecom/da-bacom-events` under `/drafts/summit/` on 2026-12-10 and previewed there: 557 documents and 15 media files.
+- **Paths:** `/na` → `/drafts/summit/`, `/na/<page>` → `/drafts/summit/<page>`. Links, videos and logos point to this site.
+- **Preview:** `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. The site loads event-libs C2 blocks like da-events; no extra metadata is needed.
+
