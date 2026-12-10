@@ -288,7 +288,7 @@ function peerProfile(peerId) {
     <p class="peer-specialty">${peer.specialty}</p><p class="muted">${peer.location}</p>
     <p class="peer-bio">${peer.bio}</p>
     <ul class="peer-interests" aria-label="Interests">${peer.interests.map((interest) => `<li>${interest}</li>`).join('')}</ul>
-    <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following' : peer.followLabel}</button>
+    <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following' : 'Follow'}</button>
     <p class="peer-follow-status" role="status"></p>`;
   dialog.addEventListener('close', () => {
     dialog.remove();
@@ -339,7 +339,7 @@ if (enabled) {
       else state.following.add(id);
       const following = state.following.has(id);
       target.setAttribute('aria-pressed', String(following));
-      target.textContent = following ? 'Following' : getPeerDetails(state.profession, peerIndex).followLabel;
+      target.textContent = following ? 'Following' : 'Follow';
       root.querySelector('.peer-follow-status').textContent = following
         ? 'Added to your follows.' : 'Removed from your follows.';
       return;

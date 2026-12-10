@@ -29,7 +29,7 @@ describe('EventCircle RSVP professions', () => {
     });
   });
 
-  it('uses the same role for specialties, interests, and follow labels across each recommended peer', () => {
+  it('uses the same role for specialties and interests across each recommended peer', () => {
     ['Animator', 'Graphic Designer', 'Salesperson'].forEach((title) => {
       const profession = getProfession(title);
       for (let index = 0; index < 4; index += 1) {
@@ -37,12 +37,10 @@ describe('EventCircle RSVP professions', () => {
         expect(peer.specialty).to.be.a('string').and.not.equal('');
         expect(peer.bio).to.not.include('photography');
         expect(peer.interests).to.not.include('Lightroom');
-        expect(peer.followLabel).to.not.include('photographer');
       }
     });
     expect(getPeerDetails('Graphic Designers', 3).specialty).to.equal('Packaging graphic designer');
-    expect(getPeerDetails('Sales Professionals', 0).followLabel).to.equal('Follow sales professional');
     expect(getPeerDetails(null, 0).specialty).to.equal('Event attendee');
-    expect(getPeerDetails('constructor', 0).followLabel).to.equal('Follow circle member');
+    expect(getPeerDetails('constructor', 0).specialty).to.equal('Event attendee');
   });
 });
