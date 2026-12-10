@@ -7,6 +7,7 @@ import createSwitcher, { variants } from '../../../tools/da-apps/eventcircle-pro
 import invitation, { createLauncher } from '../../../tools/da-apps/eventcircle-prototype/invitation.js';
 import createCommunityShell from '../../../tools/da-apps/eventcircle-prototype/community-shell.js';
 import getProfession from '../../../tools/da-apps/eventcircle-prototype/profession.js';
+import { DEMO_EVENT_ID } from '../../../tools/da-apps/eventcircle-prototype/demo-data.js';
 
 export default function mount() {
   const main = document.querySelector('main');
@@ -18,6 +19,7 @@ export default function mount() {
   url.searchParams.set('variant', current);
   url.searchParams.set('eventcircle', 'prototype');
   url.searchParams.set('embedded', '1');
+  if (getMetadata('event-id') === DEMO_EVENT_ID) url.searchParams.set('demo', 'san-jose');
   const container = createTag('section', {
     id: 'eventcircle-branch-preview', 'data-eventcircle-preview': '', class: 'eventcircle-preview-host',
   });

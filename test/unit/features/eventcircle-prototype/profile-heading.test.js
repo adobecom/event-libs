@@ -67,6 +67,48 @@ describe('EventCircle profile-driven heading', () => {
     expect(heading()).to.equal('People You May Like to Follow');
   });
 
+  it('seeds the San Jose discovery, experienced designer, follow, and thread flow', async () => {
+    const ready = new Promise((resolve) => {
+      const onMessage = (event) => {
+        if (event.source !== frame.contentWindow || event.data?.type !== 'eventcircle:state') return;
+        if (!frame.contentDocument.querySelector('.peer-attendance')) return;
+        window.removeEventListener('message', onMessage);
+        resolve();
+      };
+      window.addEventListener('message', onMessage);
+    });
+    frame.src = '/event-libs/tools/da-apps/eventcircle-prototype.html?embedded=1&demo=san-jose';
+    await ready;
+    const doc = frame.contentDocument;
+    expect(doc.body.textContent).to.include('Create Now: Portland Design Month');
+    expect(doc.body.textContent).to.not.include('Bucharest');
+    expect(doc.querySelector('.peer-attendance').textContent).to.include('Jamie Chen is going.');
+    expect(doc.querySelectorAll('.post')).to.have.length(3);
+    expect(doc.querySelectorAll('.reply')).to.have.length(5);
+    expect(doc.body.textContent).to.include('What should a beginner include in a first design portfolio?');
+    expect(doc.querySelector('[data-action="peer-profile"]')).to.equal(null);
+    await sendProfile({ username: 'Alex Morgan', profession: 'Graphic Designers' });
+    doc.querySelector('[data-action="join"]').click();
+    doc.querySelector('[data-action="peer-profile"][data-id="jamie"]').click();
+    const dialog = doc.querySelector('.peer-profile[open]');
+    expect(dialog.textContent).to.include('Senior graphic designer');
+    expect(dialog.textContent).to.include('8 years in graphic design');
+    const follow = dialog.querySelector('[data-action="follow-peer"]');
+    expect(follow.textContent).to.equal('Follow');
+    follow.click();
+    expect(follow.textContent).to.equal('Following');
+    const closed = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
+    dialog.close();
+    await closed;
+    const form = doc.querySelector('#post-san-jose-first-event .reply-form');
+    const input = form.querySelector('input');
+    input.value = 'I started graphic design six months ago. Looking forward to meeting everyone!';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(doc.querySelector('#post-san-jose-first-event').textContent).to.include(input.value);
+    expect(doc.querySelector('#post-san-jose-first-event').textContent).to.include('Alex Morgan');
+  });
+
   it('matches every peer profile and follow toggle to a graphic designer', async () => {
     await sendProfile({ username: 'Test Attendee', profession: 'Graphic Designers' });
     const doc = frame.contentDocument;

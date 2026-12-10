@@ -3,6 +3,7 @@ import sinon from 'sinon';
 import mount from '../../../../event-libs/v1/features/eventcircle-prototype/mount.js';
 import BlockMediator from '../../../../event-libs/v1/deps/block-mediator.min.js';
 import { getEventConfig, setEventConfig } from '../../../../event-libs/v1/utils/utils.js';
+import { DEMO_EVENT_ID } from '../../../../event-libs/tools/da-apps/eventcircle-prototype/demo-data.js';
 
 async function until(predicate) {
   for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -109,5 +110,20 @@ describe('EventCircle host profile bridge', () => {
     requests[0]({ ok: true, json: async () => ({ jobTitle: 'Animator' }) });
     await new Promise((resolve) => { setTimeout(resolve, 20); });
     expect(profiles()).to.have.length(count);
+  });
+
+  it('selects the San Jose seed by event ID without changing other event previews', async () => {
+    let source;
+    sinon.stub(HTMLIFrameElement.prototype, 'src').set((value) => { source = value; });
+    for (const eventId of [DEMO_EVENT_ID, 'another-event']) {
+      document.querySelector('[data-eventcircle-preview]').remove();
+      await Promise.resolve();
+      document.querySelector('meta[name="event-id"]').content = eventId;
+      mount();
+      document.querySelector('.eventcircle-explore').click();
+      const url = new URL(source);
+      expect(url.searchParams.get('demo')).to.equal(eventId === DEMO_EVENT_ID ? 'san-jose' : null);
+      expect(url.searchParams.get('embedded')).to.equal('1');
+    }
   });
 });

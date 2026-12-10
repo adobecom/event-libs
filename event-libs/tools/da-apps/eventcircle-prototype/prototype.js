@@ -4,6 +4,7 @@ import createSwitcher, { variants } from './switcher.js';
 import invitation, { createLauncher } from './invitation.js';
 import createCommunityShell from './community-shell.js';
 import { getPeerDetails } from './profession.js';
+import { demoEvent, demoPeers, seedDemoPosts } from './demo-data.js';
 import { PREVIEW_BRANCH, PREVIEW_HOST } from '../../../v1/features/eventcircle-prototype/preview.js';
 
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
@@ -12,9 +13,10 @@ const branchPreview = window.location.hostname === `${PREVIEW_BRANCH}--event-lib
   && params.get('eventcircle') === 'prototype';
 const enabled = local || branchPreview;
 const embedded = enabled && params.get('embedded') === '1';
+const sanJoseDemo = enabled && params.get('demo') === 'san-jose';
 const parentOrigin = local ? window.location.origin : `https://${PREVIEW_HOST}`;
 const root = document.querySelector('#prototype');
-const hostEvent = {
+const hostEvent = sanJoseDemo ? demoEvent : {
   id: 'test-circle',
   source: 'https://main--da-events--adobecom.aem.live/drafts/strata/dme-create-now-dev-space/test-circle/bucuresti/ro/2026-12-10',
   title: 'Test circle',
@@ -24,17 +26,17 @@ const hostEvent = {
 };
 const events = [
   {
-    id: hostEvent.id, title: hostEvent.title, subtitle: 'DME Create Now Dev Space',
+    id: hostEvent.id, title: hostEvent.title, subtitle: sanJoseDemo ? 'San Jose design community' : 'DME Create Now Dev Space',
     product: 'Creative Cloud', date: hostEvent.date, status: 'Before, during, and beyond the event',
-    initials: 'Tc', color: 'max', members: 24, location: 'Bucharest, Romania',
-    description: 'Meet fellow creatives before Test circle. Keep sharing long after you leave ParkLake.',
+    initials: 'Tc', color: 'max', members: 24, location: sanJoseDemo ? 'San Jose, California' : 'Bucharest, Romania',
+    description: sanJoseDemo ? 'Meet fellow designers before the San Jose event. Share ideas and keep learning together afterward.' : 'Meet fellow creatives before Test circle. Keep sharing long after you leave ParkLake.',
     topic: 'Who is coming to Test circle in Bucharest?',
   },
 ];
 const scopes = [
   { id: 'event', name: 'The main circle', type: 'Event' },
 ];
-const peers = [
+const peers = sanJoseDemo ? demoPeers : [
   {
     id: 'jamie', name: 'Jamie Chen', location: 'Bucharest, Romania',
   },
@@ -51,10 +53,11 @@ const peers = [
 
 function seed() {
   return {
-    event: hostEvent.id, scope: 'event', role: 'attendee', username: embedded ? null : 'Morgan Lee',
-    profession: null, joined: new Set(), following: new Set(), reports: [],
+    event: hostEvent.id, scope: 'event', role: 'attendee', username: embedded ? null : sanJoseDemo ? 'Alex Morgan' : 'Morgan Lee',
+    profession: !embedded && sanJoseDemo ? 'Graphic Designers' : null,
+    joined: new Set(), following: new Set(), reports: [],
     composer: { title: '', body: '' }, replies: {}, showComposer: false,
-    posts: events.flatMap((event) => scopes.map((scope) => ({
+    posts: sanJoseDemo ? seedDemoPosts() : events.flatMap((event) => scopes.map((scope) => ({
       id: `${event.id}-${scope.id}-seed`, event: event.id, scope: scope.id,
       author: 'Jamie Chen', own: false,
       title: event.topic,
@@ -89,12 +92,12 @@ function notice(message) {
 }
 
 function eventHost() {
-  return `<section class="event-host" aria-label="Test circle event page">
-    <div class="host-source"><span>TEST CIRCLE / ADOBE EVENTS</span><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Open event page &nearr;</a></div>
+  return `<section class="event-host" aria-label="${hostEvent.title} event page">
+    <div class="host-source"><span>${hostEvent.title.toUpperCase()} / ADOBE EVENTS</span><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Open event page &nearr;</a></div>
     <nav class="host-breadcrumbs" aria-label="Breadcrumb"><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Adobe Events</a><span aria-hidden="true">/</span><span>${hostEvent.title}</span></nav>
     <div class="host-overview" id="event-overview">${invitation()}</div>
     <section class="host-venue" id="venue" aria-label="Event venue"><div><p class="eyebrow">VENUE</p><h2>${hostEvent.venue}</h2><p>${hostEvent.address}</p></div>
-      <img src="eventcircle-prototype/venue-map.png" alt="Street map showing ParkLake Shopping Center in Bucharest" width="600" height="400"></section>
+      ${sanJoseDemo ? '' : '<img src="eventcircle-prototype/venue-map.png" alt="Street map showing ParkLake Shopping Center in Bucharest" width="600" height="400">'}</section>
   </section>`;
 }
 
@@ -119,6 +122,7 @@ function peerRecommendations() {
     <p class="eyebrow">A preview of your future circle</p>
     <h3 id="peer-recommendations-title">${escape(state.profession || 'People')} You May Like to Follow</h3>
     <p class="muted">${joined ? 'Find a familiar interest. Select a person to meet them.' : 'Meet people who share your interests. Join the circle to view their profiles.'}</p>
+    ${sanJoseDemo ? '<p class="peer-attendance"><strong>Jamie Chen is going.</strong> Registered attendee &middot; Senior graphic designer &middot; 8 years of experience.</p>' : ''}
     <ul class="peer-list">${peers.map((peer) => `<li>${joined
     ? `<button type="button" class="peer-person" data-action="peer-profile" data-id="${peer.id}" aria-haspopup="dialog" aria-label="View ${peer.name}'s profile">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></button>`
     : `<div class="peer-person">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></div>`}</li>`).join('')}</ul>
@@ -209,14 +213,14 @@ function render(focusSelector) {
   if (!member()) root.querySelector('.peer-profile[open]')?.close();
   if (!root.querySelector('#eventcircle')) {
     const content = `<section id="eventcircle" class="eventcircle-boundary" aria-label="EventCircle">
-      <div class="eventcircle-intro"><div><p class="eyebrow">INTRODUCING EVENTCIRCLE</p><h2>Make the connection.<br>Keep the conversation.</h2></div><p>Meet before Test circle. Share ideas while you're there.<br>Come back to your people when it's over.</p></div>
+      <div class="eventcircle-intro"><div><p class="eyebrow">INTRODUCING EVENTCIRCLE</p><h2>Make the connection.<br>Keep the conversation.</h2></div><p>Meet before the event. Share ideas while you're there.<br>Come back to your people when it's over.</p></div>
       <p id="notice" class="notice" role="status" aria-live="polite"></p>
       <div class="page-content" id="community-content"></div></section>`;
     root.innerHTML = `<a class="skip-link" href="#main">Skip to main content</a>
-      ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}" aria-label="Test circle event"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events</a>
+      ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}${sanJoseDemo ? '&demo=san-jose' : ''}" aria-label="${hostEvent.title} event"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events</a>
         <nav aria-label="Main"><a href="#event-overview">Event overview</a><a href="#venue">Venue</a><a href="#eventcircle" data-action="explore-circle" aria-haspopup="dialog">EventCircle</a></nav>
         <span class="profile-chip">${avatar(displayName(), true)}<span>${escape(displayName())}</span></span></header>`}
-      <main id="main"><h1 class="sr-only">Test circle community</h1>
+      <main id="main"><h1 class="sr-only">${hostEvent.title} community</h1>
       ${embedded ? content : `<div class="page-content">${eventHost()}</div>
         <dialog id="eventcircle-community-popup" class="eventcircle-popup" aria-labelledby="eventcircle-popup-title"><header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Your people. Your conversations.</p></div><button class="eventcircle-popup-close" data-action="close-circle" aria-label="Close event circle" autofocus>&times;</button></header><div class="eventcircle-popup-content">${content}</div></dialog>`}
       ${embedded ? '' : `<section class="host-social"><h2>Stay connected with Adobe Creative Cloud on social.</h2><p>Keep the conversation going with your creative community.</p><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">View event details &nearr;</a></section>`}
@@ -280,12 +284,13 @@ function peerProfile(peerId) {
     return;
   }
   const index = peers.findIndex((item) => item.id === peerId);
-  const peer = index < 0 ? null : { ...peers[index], ...getPeerDetails(state.profession, index) };
+  const peer = index < 0 ? null : { ...getPeerDetails(state.profession, index), ...peers[index] };
   if (!peer || root.querySelector('.peer-profile[open]')) return;
   const dialog = createTag('dialog', { class: 'peer-profile', 'aria-labelledby': 'peer-profile-title' });
   dialog.innerHTML = `<form method="dialog" class="peer-profile-header"><span class="eyebrow">Meet your circle</span><button class="peer-profile-close" aria-label="Close peer profile" autofocus>&times;</button></form>
     ${avatar(peer.name)}<h2 id="peer-profile-title">${peer.name}</h2>
     <p class="peer-specialty">${peer.specialty}</p><p class="muted">${peer.location}</p>
+    ${peer.attendance ? `<p>${peer.attendance} &middot; ${peer.experience}</p>` : ''}
     <p class="peer-bio">${peer.bio}</p>
     <ul class="peer-interests" aria-label="Interests">${peer.interests.map((interest) => `<li>${interest}</li>`).join('')}</ul>
     <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following' : 'Follow'}</button>

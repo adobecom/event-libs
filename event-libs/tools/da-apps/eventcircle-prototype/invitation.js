@@ -4,7 +4,7 @@ export default function invitation() {
   return `<aside class="rsvp-circle-teaser" aria-label="Your RSVP comes with a circle">
     <p class="eyebrow">ONE EVENT. CONNECTIONS THAT CONTINUE.</p>
     <h2>Find your event circle.</h2>
-    <p>Don't just attend Test circle. Find your people.</p>
+    <p>Don't just attend the event. Find your people.</p>
     <div class="teaser-people"><span class="teaser-avatars" aria-hidden="true"><span>JC</span><span>SR</span><span>AP</span></span><span>A preview of your future circle</span></div>
     <button class="eventcircle-explore" data-action="explore-circle" aria-haspopup="dialog" aria-controls="eventcircle-community-popup">Explore the event circle &rarr;</button>
     <span class="small-note">For registered attendees &middot; joining is optional</span>
