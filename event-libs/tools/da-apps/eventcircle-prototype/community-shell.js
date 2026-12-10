@@ -120,7 +120,7 @@ export default function createCommunityShell({
     document.documentElement.classList.remove('eventcircle-popup-open');
     update();
     if (isJoined()) {
-      launcher.focus();
+      // launcher.focus();
       dismissInvitation();
     } else {
       const target = opener?.isConnected && !opener.closest('[hidden], [inert]')
