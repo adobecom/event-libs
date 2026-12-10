@@ -11,7 +11,9 @@ export default function createCommunityShell({
   let destroyed = false;
 
   function update() {
-    if (!isJoined()) {
+    if (isJoined()) {
+      dismissInvitation();
+    } else {
       inviteMotion?.cancel();
       inviteMotion = null;
       invite.classList.remove('eventcircle-invite-dismissing');
@@ -119,10 +121,7 @@ export default function createCommunityShell({
     dialog.classList.remove('eventcircle-rail-visible', 'eventcircle-rail-closing');
     document.documentElement.classList.remove('eventcircle-popup-open');
     update();
-    if (isJoined()) {
-      // launcher.focus();
-      dismissInvitation();
-    } else {
+    if (!isJoined()) {
       const target = opener?.isConnected && !opener.closest('[hidden], [inert]')
         ? opener : invite.querySelector('.eventcircle-explore');
       target?.focus();
