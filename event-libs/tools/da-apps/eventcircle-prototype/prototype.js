@@ -96,11 +96,11 @@ function notice(message) {
 }
 
 function eventHost() {
-  return `<section class="event-host" aria-label="Test circle event page preview">
-    <div class="host-source"><span>LOCAL PREVIEW OF YOUR TEST EVENT</span><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Open original event page &nearr;</a></div>
+  return `<section class="event-host" aria-label="Test circle event page">
+    <div class="host-source"><span>TEST CIRCLE / ADOBE EVENTS</span><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Open event page &nearr;</a></div>
     <nav class="host-breadcrumbs" aria-label="Breadcrumb"><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">Adobe Events</a><span aria-hidden="true">/</span><span>${hostEvent.title}</span></nav>
     <div class="host-overview" id="event-overview">${invitation()}</div>
-    <section class="host-venue" id="venue" aria-label="Event venue"><div><p class="eyebrow">VENUE</p><h2>${hostEvent.venue}</h2><p>${hostEvent.address}</p><span>Venue content from your supplied event page</span></div>
+    <section class="host-venue" id="venue" aria-label="Event venue"><div><p class="eyebrow">VENUE</p><h2>${hostEvent.venue}</h2><p>${hostEvent.address}</p></div>
       <img src="eventcircle-prototype/venue-map.png" alt="Street map showing ParkLake Shopping Center in Bucharest" width="600" height="400"></section>
   </section>`;
 }
@@ -129,7 +129,6 @@ function peerRecommendations() {
     <ul class="peer-list">${peers.map((peer) => `<li>${joined
     ? `<button type="button" class="peer-person" data-action="peer-profile" data-id="${peer.id}" aria-haspopup="dialog" aria-label="View ${peer.name}'s profile">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></button>`
     : `<div class="peer-person">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></div>`}</li>`).join('')}</ul>
-    <p class="small-note">Photography example &middot; Illustrative profiles, not real attendee recommendations.</p>
   </section>`;
 }
 
@@ -145,8 +144,8 @@ function community() {
       ${canPost ? `You're in. Posting as <strong>${escape(displayName())}</strong>.` : !state.username
     ? 'Sign in on the event page to join and post with your profile name.'
     : registered()
-    ? 'Demo registration found for Test circle. Join to post and reply.'
-    : 'Read-only preview. This simulated profile is not registered for this event; joining and posting are restricted.'}
+    ? 'Join the circle to post and reply.'
+    : 'This circle is for registered attendees. You can read conversations, but joining and posting are restricted.'}
     </div>
     ${peerRecommendations()}
     <div class="feed-toolbar"><strong>${visiblePosts().length} conversations</strong>
@@ -161,7 +160,7 @@ function community() {
     const author = post.author;
     const report = state.reports.find((item) => item.postId === post.id && item.status === 'pending');
     return `<article class="post" id="post-${post.id}">
-      <div class="post-author">${avatar(author)}<div><strong>${escape(author)}</strong><span class="muted">${post.own ? 'You &middot; Just now' : 'Demo attendee &middot; 2 days ago'}</span></div><span class="post-category">Shared learning</span></div>
+      <div class="post-author">${avatar(author)}<div><strong>${escape(author)}</strong><span class="muted">${post.own ? 'You &middot; Just now' : 'Attendee &middot; 2 days ago'}</span></div><span class="post-category">Shared learning</span></div>
       <h3>${escape(post.title)}</h3><p class="post-body">${escape(post.body)}</p>
       <div class="post-actions"><span>${post.replies.length} ${post.replies.length === 1 ? 'reply' : 'replies'}</span>
         ${button(report ? 'Reported - awaiting review' : 'Report to moderator', 'report', `data-id="${post.id}" ${report ? 'disabled' : ''}`, 'text-button')}</div>
@@ -177,9 +176,9 @@ function community() {
 function sidebar() {
   return `<aside class="community-aside"><section class="people-panel"><p class="eyebrow">Better, together</p><h3>Your next connection<br>starts with hello.</h3>
     <div class="avatar-stack">${['Jamie Chen', 'Sam Rivera', 'Alex Park', 'Riley Kim'].map((name) => avatar(name)).join('')}<span>+${selectedEvent().members - 4}</span></div>
-    <p>Designers, makers, and curious minds. People who get what you're into.</p><span class="small-note">Illustrative members, not real attendee profiles.</span></section>
+    <p>Designers, makers, and curious minds. People who get what you're into.</p></section>
     <section class="guidelines"><h3>A circle worth coming back to.</h3><p>Share what helped. Make room for different perspectives. No spam, pitches, or personal attacks.</p>
-      <p>See something off? Report a conversation for simulated review.</p></section></aside>`;
+      <p>See something off? Report a conversation.</p></section></aside>`;
 }
 
 export function VariantA() {
@@ -216,19 +215,19 @@ function setSurface() {
 function render(focusSelector) {
   if (!member()) root.querySelector('.peer-profile[open]')?.close();
   if (!root.querySelector('#eventcircle')) {
-    const content = `<section id="eventcircle" class="eventcircle-boundary" aria-label="EventCircle prototype">
-      <div class="eventcircle-intro"><div><p class="eyebrow">INTRODUCING EVENTCIRCLE / AN OPTIONAL COMMUNITY CONCEPT</p><h2>Make the connection.<br>Keep the conversation.</h2></div><p>Meet before Test circle. Share ideas while you're there.<br>Come back to your people when it's over.</p></div>
+    const content = `<section id="eventcircle" class="eventcircle-boundary" aria-label="EventCircle">
+      <div class="eventcircle-intro"><div><p class="eyebrow">INTRODUCING EVENTCIRCLE</p><h2>Make the connection.<br>Keep the conversation.</h2></div><p>Meet before Test circle. Share ideas while you're there.<br>Come back to your people when it's over.</p></div>
       <p id="notice" class="notice" role="status" aria-live="polite"></p>
       <div class="page-content" id="community-content"></div></section>`;
     root.innerHTML = `<a class="skip-link" href="#main">Skip to main content</a>
-      ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}" aria-label="Test circle event preview"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events<span class="beta">CONCEPT</span></a>
+      ${embedded ? '' : `<header class="site-header"><a class="brand" href="?variant=${variant}" aria-label="Test circle event"><span class="adobe-mark" aria-hidden="true">A</span><strong>Adobe</strong><span class="brand-divider"></span>Events</a>
         <nav aria-label="Main"><a href="#event-overview">Event overview</a><a href="#venue">Venue</a><a href="#eventcircle" data-action="explore-circle" aria-haspopup="dialog">EventCircle</a></nav>
-        <span class="profile-chip">${avatar(displayName(), true)}<span>${escape(displayName())}<small>Simulated profile</small></span></span></header>`}
+        <span class="profile-chip">${avatar(displayName(), true)}<span>${escape(displayName())}</span></span></header>`}
       <main id="main"><h1 class="sr-only">Test circle community</h1>
       ${embedded ? content : `<div class="page-content">${eventHost()}</div>
-        <dialog id="eventcircle-community-popup" class="eventcircle-popup" aria-labelledby="eventcircle-popup-title"><header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" data-action="close-circle" aria-label="Close event circle" autofocus>&times;</button></header><div class="eventcircle-popup-content">${content}</div></dialog>`}
-      ${embedded ? '' : `<section class="host-social"><h2>Stay connected with Adobe Creative Cloud on social.</h2><p>EventCircle adds attendee-to-attendee conversation alongside the existing event experience.</p><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">View the original event page &nearr;</a></section>`}
-      </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span><span>Adobe confidential concept &middot; Branch prototype only</span></footer>'}`;
+        <dialog id="eventcircle-community-popup" class="eventcircle-popup" aria-labelledby="eventcircle-popup-title"><header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Your people. Your conversations.</p></div><button class="eventcircle-popup-close" data-action="close-circle" aria-label="Close event circle" autofocus>&times;</button></header><div class="eventcircle-popup-content">${content}</div></dialog>`}
+      ${embedded ? '' : `<section class="host-social"><h2>Stay connected with Adobe Creative Cloud on social.</h2><p>Keep the conversation going with your creative community.</p><a href="${hostEvent.source}" target="_blank" rel="noopener noreferrer">View event details &nearr;</a></section>`}
+      </main>${embedded ? '' : '<footer class="site-footer"><strong>EventCircle</strong><span>Find your event. Meet your circle.</span></footer>'}`;
     if (!embedded) {
       root.append(createLauncher());
       shell = createCommunityShell({
@@ -241,7 +240,7 @@ function render(focusSelector) {
   }
   root.querySelector('main').className = `variant-${variant.toLowerCase()}`;
   const profile = root.querySelector('.profile-chip');
-  if (profile) profile.innerHTML = `${avatar(displayName(), true)}<span>${escape(displayName())}<small>Simulated profile</small></span>`;
+  if (profile) profile.innerHTML = `${avatar(displayName(), true)}<span>${escape(displayName())}</span>`;
   root.querySelector('#community-content').innerHTML = { A: VariantA, B: VariantB, C: VariantC }[variant]();
   root.querySelector('#notice').textContent = '';
   // Only loopback and the named feature-preview host can render this study.
@@ -267,14 +266,14 @@ function switchVariant(delta) {
 function reportDialog(postId) {
   const dialog = createTag('dialog', { class: 'report-dialog', 'aria-labelledby': 'report-title' });
   dialog.innerHTML = `<form method="dialog"><p class="eyebrow">Look out for your circle</p><h2 id="report-title">Report conversation</h2>
-    <p>This prototype records your report in memory only. It is not sent to a real moderation service.</p>
+    <p>Help keep the circle welcoming. Tell us what concerns you about this conversation.</p>
     <label>Why are you reporting this?<select name="reason"><option>Spam or promotion</option><option>Harassment or unkind behavior</option><option>Off-topic or misleading</option></select></label>
-    <div class="form-footer"><button class="button secondary" value="cancel">Cancel</button><button class="button primary" value="report">Send demo report</button></div></form>`;
+    <div class="form-footer"><button class="button secondary" value="cancel">Cancel</button><button class="button primary" value="report">Send report</button></div></form>`;
   dialog.addEventListener('close', () => {
     if (dialog.returnValue === 'report') {
       state.reports.push({ postId, reason: dialog.querySelector('select').value, status: 'pending' });
       render(`[data-action="report"][data-id="${postId}"]`);
-      notice('Your demo report has been recorded. No report was sent to a real service.');
+      notice('Your report has been recorded.');
     }
     dialog.remove();
   }, { once: true });
@@ -290,13 +289,12 @@ function peerProfile(peerId) {
   const peer = peers.find((item) => item.id === peerId);
   if (!peer || root.querySelector('.peer-profile[open]')) return;
   const dialog = createTag('dialog', { class: 'peer-profile', 'aria-labelledby': 'peer-profile-title' });
-  dialog.innerHTML = `<form method="dialog" class="peer-profile-header"><span class="eyebrow">Meet your circle / Demo profile</span><button class="peer-profile-close" aria-label="Close peer profile" autofocus>&times;</button></form>
+  dialog.innerHTML = `<form method="dialog" class="peer-profile-header"><span class="eyebrow">Meet your circle</span><button class="peer-profile-close" aria-label="Close peer profile" autofocus>&times;</button></form>
     ${avatar(peer.name)}<h2 id="peer-profile-title">${peer.name}</h2>
     <p class="peer-specialty">${peer.specialty}</p><p class="muted">${peer.location}</p>
     <p class="peer-bio">${peer.bio}</p>
     <ul class="peer-interests" aria-label="Photography interests">${peer.interests.map((interest) => `<li>${interest}</li>`).join('')}</ul>
-    <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following (demo)' : 'Follow photographer (demo)'}</button>
-    <p class="small-note">Illustrative profile. Following is simulated in this tab only; no notification is sent.</p>
+    <button type="button" class="button primary" data-action="follow-peer" data-id="${peer.id}" aria-pressed="${state.following.has(peer.id)}">${state.following.has(peer.id) ? 'Following' : 'Follow photographer'}</button>
     <p class="peer-follow-status" role="status"></p>`;
   dialog.addEventListener('close', () => {
     dialog.remove();
@@ -346,9 +344,9 @@ if (enabled) {
       else state.following.add(id);
       const following = state.following.has(id);
       target.setAttribute('aria-pressed', String(following));
-      target.textContent = following ? 'Following (demo)' : 'Follow photographer (demo)';
+      target.textContent = following ? 'Following' : 'Follow photographer';
       root.querySelector('.peer-follow-status').textContent = following
-        ? 'Added to your demo follows. No notification was sent.' : 'Removed from your demo follows.';
+        ? 'Added to your follows.' : 'Removed from your follows.';
       return;
     }
     if (action === 'join') {
@@ -359,7 +357,7 @@ if (enabled) {
       if (member()) {
         state.joined.delete(circleKey());
         state.following.clear();
-        message = 'You left this demo circle. Your existing contributions remain in memory.';
+        message = 'You left the circle.';
       } else {
         state.joined.add(circleKey());
         message = 'Welcome to your circle. You can now start a conversation or reply.';
@@ -379,7 +377,7 @@ if (enabled) {
     event.preventDefault();
     const data = new FormData(form);
     if (!member()) {
-      notice('Posting restricted. Join this circle with a registered demo attendee first.');
+      notice('Join this circle to post and reply.');
       return;
     }
     if (form.id === 'compose') {
@@ -397,7 +395,7 @@ if (enabled) {
       state.composer = { title: '', body: '' };
       state.showComposer = false;
       render('[data-action="compose"]');
-      notice('Your conversation is live in this demo circle.');
+      notice('Your conversation has been posted.');
     } else if (form.matches('.reply-form')) {
       const body = data.get('reply').trim();
       if (!body) {
@@ -407,7 +405,7 @@ if (enabled) {
       state.posts.find((post) => post.id === form.dataset.post).replies.push({ body, author: displayName(), own: true });
       delete state.replies[form.dataset.post];
       render(`#reply-${form.dataset.post}`);
-      notice('Reply added to this demo conversation.');
+      notice('Your reply has been added.');
     }
   });
   window.addEventListener('keydown', (event) => {

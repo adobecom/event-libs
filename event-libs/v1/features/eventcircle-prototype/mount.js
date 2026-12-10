@@ -20,16 +20,16 @@ export default function mount() {
     id: 'eventcircle-branch-preview', 'data-eventcircle-preview': '', class: 'eventcircle-preview-host',
   });
   const status = createTag('p', { role: 'status' });
-  status.textContent = 'Loading EventCircle prototype. All community actions are simulated.';
+  status.textContent = 'Loading your event circle...';
   container.innerHTML = invitation();
   const invite = container.firstElementChild;
   invite.remove();
   const dialog = createTag('dialog', {
     id: 'eventcircle-community-popup', class: 'eventcircle-popup eventcircle-side-rail', 'aria-labelledby': 'eventcircle-popup-title',
   });
-  dialog.innerHTML = '<header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Simulated attendee community. Changes reset on reload.</p></div><button class="eventcircle-popup-close" aria-label="Close event circle" autofocus>&times;</button></header>';
+  dialog.innerHTML = '<header class="eventcircle-popup-header"><div><h2 id="eventcircle-popup-title">EventCircle</h2><p>Your people. Your conversations.</p></div><button class="eventcircle-popup-close" aria-label="Close event circle" autofocus>&times;</button></header>';
   const frame = createTag('iframe', {
-    title: 'EventCircle interactive prototype - simulated community',
+    title: 'EventCircle community',
     sandbox: 'allow-scripts allow-same-origin allow-modals allow-forms',
   });
   dialog.append(status, frame);

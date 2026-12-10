@@ -71,6 +71,10 @@ variant is stored only in the URL. Reload clears all mutations.
 The attendee-facing preview uses Adobe red, white, and neutral grays. Per design
 feedback, discovery, moderator tools, demo-role/retention settings, the state
 inspector, and the duplicate event summary/demo RSVP are not rendered.
+Attendee-facing copy intentionally omits demo/simulation labels and profile
+disclaimers for presentation fidelity. This does not change the prototype's
+in-memory behavior, illustrative recommendations, or lack of backend services;
+those limitations remain documented here.
 
 ## Try it
 

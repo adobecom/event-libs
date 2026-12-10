@@ -7,7 +7,7 @@ export default function invitation() {
     <h2>Your ticket is just<br>the beginning.</h2>
     <p>Don't just attend Test circle. Find your people.</p>
     <ul><li>Meet creatives who share your interests.</li><li>Swap ideas, ask questions, and get peer help.</li><li>Keep learning together after the event.</li></ul>
-    <div class="teaser-people"><span class="teaser-avatars" aria-hidden="true"><span>JC</span><span>SR</span><span>AP</span></span><span>A preview of your future circle<br><small>Illustrative profiles, not real attendees</small></span></div>
+    <div class="teaser-people"><span class="teaser-avatars" aria-hidden="true"><span>JC</span><span>SR</span><span>AP</span></span><span>A preview of your future circle</span></div>
     <button class="eventcircle-explore" data-action="explore-circle" aria-haspopup="dialog" aria-controls="eventcircle-community-popup">Explore the event circle &rarr;</button>
     <span class="small-note">For registered attendees &middot; joining is optional</span>
   </aside>`;
