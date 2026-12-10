@@ -12,7 +12,7 @@ export function shouldMountEventCirclePreview(url) {
 }
 
 export default async function initEventCirclePreview(parent) {
-  if (!shouldMountEventCirclePreview(new URL(window.location.href))) return;
+  // if (!shouldMountEventCirclePreview(new URL(window.location.href))) return;
   if (parent !== document || document.querySelector('[data-eventcircle-preview]')) return;
   try {
     const { default: mount } = await import('./mount.js');
