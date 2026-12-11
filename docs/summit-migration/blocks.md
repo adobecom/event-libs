@@ -15,11 +15,11 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 |---|---|---|---|
 | 1 | Milo blocks used as is | 11 | `rich-content` (incl. `narrow`), `base-card` (incl. `featured`), `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-6`, colour `background`), `metadata`, `global-navigation` (incl. `universal-nav`), `global-footer`, `logo-ticker` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 8 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
+| 3 | Variations on Milo blocks | 9 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 2 | `image-links`, `event-carousel` (below) |
 | 5 | Net new blocks | 5 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up` (below) |
 
-### Variations on Milo blocks (8, Milo branch `summit-na`)
+### Variations on Milo blocks (9, Milo branch `summit-na`)
 
 | Milo block | Variant | Why |
 |---|---|---|
@@ -29,6 +29,7 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 | `base-card` | `media-portrait` | Portrait speaker photos |
 | `base-card` | `featured` with a list | A featured card with a list and no link ("Level up your skills" topics) shows the list in the right half, in two columns, from 1024px. Milo's featured grid only places a heading, text and a link |
 | Section | `photo-quote` | Quote banner over a background photo |
+| Section | `show-more` | Shows the first N blocks of a section and a button that reveals the rest (the speakers list: 72 of 569, "View more speakers"). Milo C2 had nothing for an authored grid; Milo C1's `collapse-ups-mobile` is mobile-only |
 | Section | `speaker-bio` | Speaker modal spacing: 24px photo to name, 8px name to title, 16px between bio paragraphs, 32px to Sessions, 16px to the list |
 | `logo-ticker` | Picture logos | The block only read icons from the federal icon set, which has no sponsor logos. The logo row now also takes pictures |
 
@@ -67,6 +68,7 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center)` | agenda |
 | Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait, card-hover)`** | home |
 | Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment with a **`speaker-bio`** section that opens in Milo's standard modal | home, speakers/online |
+| Full speaker list | 3 fragments (an Edge Delivery document holds at most 200 images; 569 speakers) included with `#_inline` into one `container, four-up` section, so the cards form one grid; **`show-more`** shows 72 with "View more speakers" | speakers/online |
 | Experience tiles | `Base Card` in `two-up, grid-width-6` sections; "Level up your skills" is **`Base Card (featured)`** with its topics list | home |
 | Cards on a dark band | `Base Card` CTAs are italic (white outline) | home |
 | Sponsor logo grids | **`Image Links`** (`large` / `medium` / `small`) | sponsors, sponsors/online |
@@ -98,6 +100,6 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | Pricing "Terms" side panels | Not migrated |
 | Sponsor detail side panels | Logos link to the sponsor's site |
 | Sponsor interest form fields | Heading and intro only |
-| Speaker search and filters | Full list, in 3 fragments |
+| Speaker search and filters | Full list (one grid from 3 inline fragments), 72 shown first |
 | Tablet / mobile hero videos, personalised offer text | Desktop video everywhere; default text only |
 | Pricing quote carousel | One slide |

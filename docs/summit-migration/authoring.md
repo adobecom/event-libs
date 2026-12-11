@@ -77,6 +77,8 @@ In `Section Metadata` → `style`:
 - **Rounded edges:** `rounded-corners`, `rounded-corners-top`, `rounded-corners-bottom` (Milo).
 - **Quote banner:** `photo-quote` (Milo branch).
 - **Speaker bio:** `speaker-bio` (Milo branch), in speaker-bio fragments only.
+- **Show more:** rows `show-more | <count>` and `show-more-label | <text>` (Milo branch) show the first <count> blocks and a button for the rest. Use a count that fills whole rows (e.g. 72 in a `four-up` grid).
+- **One grid from several fragments:** add `#_inline` to the fragment links and put them in their own `container, four-up` section; the fragments' cards join that section's grid. Needed when a list has more than 200 images (the per-document limit).
 - **Tabs:** a `tab | <id>, <n>` row makes the section panel *n* of `Tabs` with that `id`.
 
 ## Blocks
