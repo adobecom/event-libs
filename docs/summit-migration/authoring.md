@@ -76,6 +76,11 @@ In `Section Metadata` → `style`:
 - **Look:** `dark`, `scrim`, plus a `background` row: an image, a video link ending `#_autoplay`, or a colour such as `#f8f8f8`.
 - **Rounded edges:** `rounded-corners`, `rounded-corners-top`, `rounded-corners-bottom` (Milo).
 - **Quote banner:** `photo-quote` (Milo branch).
+- **Scroll effects** (Milo C2, as on the adobe.com C2 pages; skipped for reduced motion):
+  - `parallax-stagger-ltr` on card grids (`two-up` / `three-up` / `four-up`) and asides: the blocks slide in one after another (768px+). Not on a `show-more` list.
+  - `parallax-double-garage-door` on a dark band that is a single section (e.g. agenda's promo band): it slides up over the section before it. Not on bands split into several dark sections or followed by another dark section; the parts would slide over each other.
+  - `parallax-garage-door-reveal` on a photo band with text (`background` image, no rounded corners, e.g. `photo-quote`, the hotels band).
+  - Automatic, nothing to author: base-card photos zoom out (`parallax-scale-down`), featured card corners grow, FAQ Panel rows rise and fade in.
 - **Speaker bio:** `speaker-bio` (Milo branch), in speaker-bio fragments only.
 - **Show more:** rows `show-more | <count>` and `show-more-label | <text>` (Milo branch) show the first <count> blocks and a button for the rest. Use a count that fills whole rows (e.g. 72 in a `four-up` grid).
 - **One grid from several fragments:** add `#_inline` to the fragment links and put them in their own `container, four-up` section; the fragments' cards join that section's grid. Needed when a list has more than 200 images (the per-document limit).
