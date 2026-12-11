@@ -19,10 +19,21 @@ place the `event-carousel` block directly before the cards, in a section without
 style. `locateTrack`, the arrow scroll step and the resize observer use the `CARD_SELECTOR`
 (`.event-card, .base-card` with the option, `.event-card` without). Base-cards have no width of their own, so `event-carousel.css`
 sizes them with a peek of the next card (`--carousel-per-view`: 1.5 below 768px, 2.5 from
-768px, 4.5 from 1024px, 5.5 from 1600px, 6.5 from 1920px; 8px gaps), starts the track after a
-16px / 24px / 12px leading gutter, keeps the arrows at the inline end on mobile and keeps the
-arrow row inside the viewport. Base-cards get `height: auto` so every card stretches to the
-tallest one in the row (Milo's `height: 100%` would keep each at its own content height).
+768px, 4.5 from 1024px, 5.5 from 1600px, 6.5 from 1920px; 8px gaps), keeps the arrows at the
+inline end on mobile and keeps the arrow row inside the viewport. Base-cards get `height: auto` so
+every card stretches to the tallest one in the row (Milo's `height: 100%` would keep each at its
+own content height). For base-card tracks:
+
+- **Bleed:** the track runs edge to edge. The first card starts after a leading gutter
+  (`--carousel-gutter`: 16px / 24px from 768px / 12px from 1024px), set as that card's
+  `margin-inline-start`. `scroll-padding-inline-start` snaps every card to the gutter, and once
+  scrolled, cards pass it and run off the leading edge of the page. The gutter is not track
+  padding, so `getLeadingGutter()` stays `0`, the track starts at `scrollLeft` 0 and the
+  previous arrow starts disabled.
+- **Hover room:** a scrolling track clips in both axes. `--carousel-hover-room` (4px) of
+  block and trailing padding keeps the Milo `card-hover` outline (4px) whole, and the track's
+  block margins shrink by the same amount (28px + 4px), so the space around the row doesn't change.
+
 event-card carousels are unchanged.
 
 ## Layout notes
@@ -45,7 +56,7 @@ event-card carousels are unchanged.
 - The `.carousel-controls` UI (heading/pills/arrows) is desktop-only — hidden below
   900px in CSS. The track itself is a separate sibling, so it keeps scrolling/swiping
   at mobile/tablet regardless; only the controls disappear.
-- The 32px vertical margin on `.carousel-track` is an engineering-owned, intra-component
+- The 32px vertical margin on `.carousel-track` (28px margin + 4px hover room on base-card tracks) is an engineering-owned, intra-component
   offset (Figma spec: gap between the controls and the card row), not authorable section
   spacing.
 

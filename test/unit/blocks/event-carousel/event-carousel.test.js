@@ -90,6 +90,55 @@ describe('event-carousel', () => {
       nextBtn.click();
       expect(scrollArgs.left).to.equal(card.getBoundingClientRect().width + 8);
     });
+
+    describe('layout (event-carousel.css)', () => {
+      let css;
+      before(async () => {
+        css = await readFile({ path: '../../../../event-libs/v1/c2/blocks/event-carousel/event-carousel.css' });
+      });
+      beforeEach(() => { document.head.innerHTML = `<style>${css}</style>`; });
+      afterEach(async () => {
+        document.head.innerHTML = '';
+        await setViewport({ width: 800, height: 600 });
+      });
+
+      it('leaves 4px around the cards so the card-hover outline is not clipped, keeping the outer spacing', async () => {
+        await init(document.querySelector('.event-carousel'));
+        const style = getComputedStyle(document.querySelector('.carousel-track'));
+        expect(style.paddingTop).to.equal('4px');
+        expect(style.paddingBottom).to.equal('4px');
+        expect(style.paddingRight).to.equal('4px');
+        expect(style.marginTop).to.equal('28px');
+        expect(style.marginBottom).to.equal('28px');
+      });
+
+      it('runs the track edge to edge and starts the first card after the leading gutter', async () => {
+        const cases = [[390, '16px'], [800, '24px'], [1440, '12px']];
+        await init(document.querySelector('.event-carousel'));
+        const track = document.querySelector('.carousel-track');
+        const [first, second] = track.querySelectorAll(':scope > .base-card');
+        // eslint-disable-next-line no-restricted-syntax
+        for (const [width, gutter] of cases) {
+          // eslint-disable-next-line no-await-in-loop
+          await setViewport({ width, height: 800 });
+          const context = `${width}px viewport`;
+          const style = getComputedStyle(track);
+          expect(style.marginLeft, context).to.equal('0px');
+          expect(style.paddingLeft, context).to.equal('0px');
+          expect(style.scrollPaddingLeft, context).to.equal(gutter);
+          expect(getComputedStyle(first).marginLeft, context).to.equal(gutter);
+          expect(getComputedStyle(second).marginLeft, context).to.equal('0px');
+        }
+      });
+
+      it('starts at the first card with the previous arrow disabled (no track padding to skip)', async () => {
+        const el = document.querySelector('.event-carousel');
+        await init(el);
+        const track = document.querySelector('.carousel-track');
+        expect(track.scrollLeft).to.equal(0);
+        expect(el.querySelector('.carousel-arrow-prev').disabled).to.be.true;
+      });
+    });
   });
 
   describe('without the base-cards option (dev behaviour)', () => {

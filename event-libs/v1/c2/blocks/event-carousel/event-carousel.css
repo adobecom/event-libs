@@ -156,15 +156,31 @@
 }
 
 /* Base-card tracks: the arrow row stays inside the viewport (its inline padding is included in
-   its 100% width) and keeps its arrows at the inline end on mobile too; the track starts after a
-   small leading gutter (16px / 24px from 768px / 12px from 1024px, as on the source) and runs to
-   the trailing edge of the section. Horizontal only: no vertical spacing is added. */
+   its 100% width) and keeps its arrows at the inline end on mobile too.
+   - Bleed: the track runs edge to edge. The first card starts after a small leading gutter
+     (--carousel-gutter: 16px / 24px from 768px / 12px from 1024px, as on the source), and
+     scroll-padding snaps every card to that gutter; once scrolled, cards pass the gutter and
+     run off the leading edge of the page. The gutter is the first card's margin, not track
+     padding, which the script would treat as a leading gutter to scroll past.
+   - Hover room: a scrolling track clips in both axes, so --carousel-hover-room (4px) of padding
+     keeps the Milo `card-hover` outline (4px) visible above, below and after the cards. The
+     track's block margins shrink by the same amount, so the spacing around it is unchanged. */
 .carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
   box-sizing: border-box;
 }
 
 .carousel-track:has(> .base-card) {
-  margin-inline-start: 16px;
+  --carousel-gutter: 16px;
+  --carousel-hover-room: 4px;
+
+  margin-block: calc(var(--s2a-spacing-32, 32px) - var(--carousel-hover-room));
+  padding-block: var(--carousel-hover-room);
+  padding-inline-end: var(--carousel-hover-room);
+  scroll-padding-inline-start: var(--carousel-gutter);
+}
+
+.carousel-track > .base-card:first-child {
+  margin-inline-start: var(--carousel-gutter);
 }
 
 @media (width <= 767px) {
@@ -179,7 +195,7 @@
   }
 
   .carousel-track:has(> .base-card) {
-    margin-inline-start: 24px;
+    --carousel-gutter: 24px;
   }
 }
 
@@ -189,7 +205,7 @@
   }
 
   .carousel-track:has(> .base-card) {
-    margin-inline-start: 12px;
+    --carousel-gutter: 12px;
   }
 }
 
