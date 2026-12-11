@@ -124,7 +124,22 @@ function getLeadingGutter(track) {
   return parseFloat(getComputedStyle(track).paddingInlineStart) || 0;
 }
 
+/**
+ * True when every card fits in the track, so there is nothing to page through. Measured from the
+ * cards' own span plus the leading gutter on both sides, which centering does not change, so
+ * toggling `is-static` can't flip the result back.
+ */
+function fitsWithoutScrolling(track) {
+  const cards = track.querySelectorAll(TRACK_CARD);
+  if (!cards.length) return true;
+  const first = cards[0].getBoundingClientRect();
+  const last = cards[cards.length - 1].getBoundingClientRect();
+  const gutter = parseFloat(getComputedStyle(track).getPropertyValue('--carousel-gutter')) || 0;
+  return (last.right - first.left) + 2 * gutter <= track.clientWidth + 1;
+}
+
 function updateArrowState(track, prevBtn, nextBtn) {
+  track.classList.toggle('is-static', fitsWithoutScrolling(track));
   const minScroll = getLeadingGutter(track);
   const maxScroll = track.scrollWidth - track.clientWidth;
   prevBtn.disabled = track.scrollLeft <= minScroll;

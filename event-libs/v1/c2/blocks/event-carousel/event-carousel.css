@@ -183,6 +183,21 @@
   margin-inline-start: var(--carousel-gutter);
 }
 
+/* Base-card tracks whose cards all fit (event-carousel.js sets `is-static`, e.g. 6 speakers at
+   6.5 per view from 1920px): nothing to page through, so the cards are centered without the
+   leading gutter and the arrows are hidden. event-card tracks are unaffected. */
+.carousel-track.is-static:has(> .base-card) {
+  justify-content: center;
+}
+
+.carousel-track.is-static > .base-card:first-child {
+  margin-inline-start: 0;
+}
+
+.carousel-controls:has(+ .carousel-track.is-static > .base-card) .carousel-arrows {
+  display: none;
+}
+
 @media (width <= 767px) {
   .carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
     justify-content: flex-end;

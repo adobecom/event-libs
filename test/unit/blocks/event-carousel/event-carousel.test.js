@@ -131,6 +131,43 @@ describe('event-carousel', () => {
         }
       });
 
+      it('centers the cards and hides the arrows only when every card fits (no paging needed)', async () => {
+        const el = document.querySelector('.event-carousel');
+        await init(el);
+        const track = document.querySelector('.carousel-track');
+        const arrows = el.querySelector('.carousel-arrows');
+        const settle = async (expected) => {
+          for (let i = 0; i < 20 && track.classList.contains('is-static') !== expected; i += 1) {
+            // eslint-disable-next-line no-await-in-loop
+            await new Promise((resolve) => { setTimeout(resolve, 25); });
+          }
+        };
+
+        // 800px: 2.5 cards per view, 3 cards -> the track scrolls
+        await setViewport({ width: 800, height: 800 });
+        await settle(false);
+        expect(track.classList.contains('is-static')).to.be.false;
+        expect(getComputedStyle(arrows).display).to.not.equal('none');
+        expect(getComputedStyle(track).justifyContent).to.equal('normal');
+
+        // 1440px: 4.5 cards per view, 3 cards -> all fit
+        await setViewport({ width: 1440, height: 800 });
+        await settle(true);
+        expect(track.classList.contains('is-static')).to.be.true;
+        expect(getComputedStyle(arrows).display).to.equal('none');
+        expect(getComputedStyle(track).justifyContent).to.equal('center');
+        const first = track.querySelector('.base-card').getBoundingClientRect();
+        const cards = track.querySelectorAll('.base-card');
+        const last = cards[cards.length - 1].getBoundingClientRect();
+        const box = track.getBoundingClientRect();
+        expect(Math.abs((first.left - box.left) - (box.right - last.right))).to.be.below(6);
+
+        // back to 800px: scrolls again
+        await setViewport({ width: 800, height: 800 });
+        await settle(false);
+        expect(track.classList.contains('is-static')).to.be.false;
+      });
+
       it('starts at the first card with the previous arrow disabled (no track padding to skip)', async () => {
         const el = document.querySelector('.event-carousel');
         await init(el);

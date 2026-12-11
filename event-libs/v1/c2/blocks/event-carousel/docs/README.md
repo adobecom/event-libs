@@ -33,6 +33,11 @@ own content height). For base-card tracks:
 - **Hover room:** a scrolling track clips in both axes. `--carousel-hover-room` (4px) of
   block and trailing padding keeps the Milo `card-hover` outline (4px) whole, and the track's
   block margins shrink by the same amount (28px + 4px), so the space around the row doesn't change.
+- **No paging needed:** when every card fits (cards' span plus the gutter on both sides is at
+  most the track width, e.g. 6 speakers at 6.5 per view from 1920px), `updateArrowState` adds
+  `is-static` to the track. The cards are centered without the leading gutter and the arrow row is
+  hidden. The check uses `--carousel-gutter`, not the first card's margin, so it gives the same
+  result whether or not the cards are centered. It runs on every resize.
 
 event-card carousels are unchanged.
 
