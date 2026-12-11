@@ -23,3 +23,7 @@ A grey FAQ panel. Category rows open to their questions and start closed. Use it
 | `courses` | Each row is a course. Titles use the display font, and **bold** / *italic* links become buttons |
 
 Built on native `<details>`, so it works with the keyboard and screen readers. First used on the Adobe Summit FAQ, certification and preconference pages.
+
+## Scroll entry
+
+Each visible row (a category or a card) gets Milo's `parallax-move-up` and `parallax-opacity` classes, like Milo's own C2 `faq` block: it rises and fades in as it scrolls into view. Milo's C2 styles run the animation and skip it when the visitor prefers reduced motion. Questions inside a category are not animated on their own.

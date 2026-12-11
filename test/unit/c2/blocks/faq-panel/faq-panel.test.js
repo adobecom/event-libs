@@ -11,6 +11,17 @@ describe('C2 faq-panel', () => {
     document.querySelectorAll('.faq-panel').forEach((el) => init(el));
   });
 
+  it('gives each visible row and card the Milo scroll entry (rise and fade in)', () => {
+    const rows = [...document.querySelectorAll('.faq-panel-row, .faq-panel > .faq-panel-card')];
+    expect(rows.length).to.be.above(0);
+    rows.forEach((row) => {
+      expect(row.classList.contains('parallax-move-up')).to.be.true;
+      expect(row.classList.contains('parallax-opacity')).to.be.true;
+    });
+    // questions inside a closed category are not animated on their own
+    expect(document.querySelectorAll('.faq-panel-body .parallax-move-up')).to.have.lengthOf(0);
+  });
+
   it('keeps the group title', () => {
     expect(document.querySelector('#general .faq-panel-title').textContent).to.equal('General questions');
   });

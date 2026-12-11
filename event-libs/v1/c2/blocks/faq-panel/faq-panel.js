@@ -118,5 +118,10 @@ export default async function init(el) {
     if (items.length) out.push(createTag('div', { class: 'faq-panel-card' }, items));
   });
   el.replaceChildren(...out);
+  // Same scroll entry as Milo's C2 faq block: each visible row rises and fades in (Milo C2 styles
+  // run the animation and skip it for reduced motion).
+  el.querySelectorAll('.faq-panel-row, :scope > .faq-panel-card').forEach((row) => {
+    row.classList.add('parallax-move-up', 'parallax-opacity');
+  });
   if (el.classList.contains('courses')) await decorateCourseButtons(el);
 }
