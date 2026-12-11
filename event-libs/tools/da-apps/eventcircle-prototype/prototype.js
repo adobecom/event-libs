@@ -138,7 +138,7 @@ function community() {
       <h2>${scope.name}</h2><p class="muted">A little curiosity goes a long way.</p></div>
       ${button(canPost ? 'Leave circle' : 'Join circle', 'join', state.username ? '' : 'disabled', canPost ? 'secondary' : 'primary')}</div>
     <div class="membership ${canPost ? 'is-member' : ''}"><span class="live-dot"></span>
-      ${canPost ? `You're in. Posting as <strong>${escape(displayName())}</strong>.` : !state.username
+      ${canPost ? `You're in. Posting as <strong>Alex</strong>.` : !state.username
     ? 'Sign in on the event page to join and post with your profile name.'
     : registered()
     ? 'Join the circle to post and reply.'
