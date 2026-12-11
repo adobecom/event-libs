@@ -122,7 +122,6 @@ function peerRecommendations() {
     <p class="eyebrow">A preview of your future circle</p>
     <h3 id="peer-recommendations-title">${escape(state.profession || 'People')} You May Like to Follow</h3>
     <p class="muted">${joined ? 'Find a familiar interest. Select a person to meet them.' : 'Meet people who share your interests. Join the circle to view their profiles.'}</p>
-    ${sanJoseDemo ? '<p class="peer-attendance"><strong>Jamie Chen is going.</strong> Registered attendee &middot; Senior graphic designer &middot; 8 years of experience.</p>' : ''}
     <ul class="peer-list">${peers.map((peer) => `<li>${joined
     ? `<button type="button" class="peer-person" data-action="peer-profile" data-id="${peer.id}" aria-haspopup="dialog" aria-label="View ${peer.name}'s profile">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></button>`
     : `<div class="peer-person">${avatar(peer.name)}<span>${peer.name.split(' ')[0]}</span></div>`}</li>`).join('')}</ul>
