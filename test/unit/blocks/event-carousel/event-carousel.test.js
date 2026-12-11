@@ -58,6 +58,150 @@ describe('event-carousel', () => {
     expect(scrollArgs.left).to.be.greaterThan(0);
   });
 
+  describe('Milo base-card cards (Event Carousel (base-cards))', () => {
+    beforeEach(async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/base-cards.html' });
+    });
+
+    it('wraps the following base-cards in the track, keeping their content', async () => {
+      const el = document.querySelector('.event-carousel');
+      await init(el);
+
+      const track = document.querySelector('.carousel-track');
+      expect(track).to.exist;
+      expect(track.previousElementSibling).to.equal(el);
+      expect(track.querySelectorAll(':scope > .base-card')).to.have.lengthOf(3);
+      expect(track.querySelectorAll('a[href*="/fragments/speakers/"]')).to.have.lengthOf(2);
+      expect(el.querySelector('.carousel-arrows')).to.exist;
+    });
+
+    it('scrolls by one base-card width plus the gap', async () => {
+      const el = document.querySelector('.event-carousel');
+      await init(el);
+
+      const track = document.querySelector('.carousel-track');
+      const card = track.querySelector('.base-card');
+      card.style.width = '200px';
+      let scrollArgs;
+      track.scrollBy = (args) => { scrollArgs = args; };
+
+      const nextBtn = el.querySelector('.carousel-arrow-next');
+      nextBtn.disabled = false;
+      nextBtn.click();
+      expect(scrollArgs.left).to.equal(card.getBoundingClientRect().width + 8);
+    });
+
+    describe('layout (event-carousel.css)', () => {
+      let css;
+      before(async () => {
+        css = await readFile({ path: '../../../../event-libs/v1/c2/blocks/event-carousel/event-carousel.css' });
+      });
+      beforeEach(() => { document.head.innerHTML = `<style>${css}</style>`; });
+      afterEach(async () => {
+        document.head.innerHTML = '';
+        await setViewport({ width: 800, height: 600 });
+      });
+
+      it('leaves 4px around the cards so the card-hover outline is not clipped, keeping the outer spacing', async () => {
+        await init(document.querySelector('.event-carousel'));
+        const style = getComputedStyle(document.querySelector('.carousel-track'));
+        expect(style.paddingTop).to.equal('4px');
+        expect(style.paddingBottom).to.equal('4px');
+        expect(style.paddingRight).to.equal('4px');
+        expect(style.marginTop).to.equal('28px');
+        expect(style.marginBottom).to.equal('28px');
+      });
+
+      it('runs the track edge to edge and starts the first card after the leading gutter', async () => {
+        const cases = [[390, '16px'], [800, '24px'], [1440, '12px']];
+        await init(document.querySelector('.event-carousel'));
+        const track = document.querySelector('.carousel-track');
+        const [first, second] = track.querySelectorAll(':scope > .base-card');
+        // eslint-disable-next-line no-restricted-syntax
+        for (const [width, gutter] of cases) {
+          // eslint-disable-next-line no-await-in-loop
+          await setViewport({ width, height: 800 });
+          const context = `${width}px viewport`;
+          const style = getComputedStyle(track);
+          expect(style.marginLeft, context).to.equal('0px');
+          expect(style.paddingLeft, context).to.equal('0px');
+          expect(style.scrollPaddingLeft, context).to.equal(gutter);
+          expect(getComputedStyle(first).marginLeft, context).to.equal(gutter);
+          expect(getComputedStyle(second).marginLeft, context).to.equal('0px');
+        }
+      });
+
+      it('centers the cards and hides the arrows only when every card fits (no paging needed)', async () => {
+        const el = document.querySelector('.event-carousel');
+        await init(el);
+        const track = document.querySelector('.carousel-track');
+        const arrows = el.querySelector('.carousel-arrows');
+        const settle = async (expected) => {
+          for (let i = 0; i < 20 && track.classList.contains('is-static') !== expected; i += 1) {
+            // eslint-disable-next-line no-await-in-loop
+            await new Promise((resolve) => { setTimeout(resolve, 25); });
+          }
+        };
+
+        // 800px: 2.5 cards per view, 3 cards -> the track scrolls
+        await setViewport({ width: 800, height: 800 });
+        await settle(false);
+        expect(track.classList.contains('is-static')).to.be.false;
+        expect(getComputedStyle(arrows).display).to.not.equal('none');
+        expect(getComputedStyle(track).justifyContent).to.equal('normal');
+
+        // 1440px: 4.5 cards per view, 3 cards -> all fit
+        await setViewport({ width: 1440, height: 800 });
+        await settle(true);
+        expect(track.classList.contains('is-static')).to.be.true;
+        expect(getComputedStyle(arrows).display).to.equal('none');
+        expect(getComputedStyle(track).justifyContent).to.equal('center');
+        const first = track.querySelector('.base-card').getBoundingClientRect();
+        const cards = track.querySelectorAll('.base-card');
+        const last = cards[cards.length - 1].getBoundingClientRect();
+        const box = track.getBoundingClientRect();
+        expect(Math.abs((first.left - box.left) - (box.right - last.right))).to.be.below(6);
+
+        // back to 800px: scrolls again
+        await setViewport({ width: 800, height: 800 });
+        await settle(false);
+        expect(track.classList.contains('is-static')).to.be.false;
+      });
+
+      it('starts at the first card with the previous arrow disabled (no track padding to skip)', async () => {
+        const el = document.querySelector('.event-carousel');
+        await init(el);
+        const track = document.querySelector('.carousel-track');
+        expect(track.scrollLeft).to.equal(0);
+        expect(el.querySelector('.carousel-arrow-prev').disabled).to.be.true;
+      });
+    });
+  });
+
+  describe('without the base-cards option (dev behaviour)', () => {
+    beforeEach(async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/mixed.html' });
+    });
+
+    it('Event Card, Carousel, Base Card: wraps the Event Card and leaves the Base Card in place', async () => {
+      const section = document.querySelector('#ec-carousel-bc');
+      await init(section.querySelector('.event-carousel'));
+      const track = section.querySelector('.carousel-track');
+      expect(track.querySelectorAll('.event-card')).to.have.lengthOf(1);
+      expect(track.querySelector('.base-card')).to.equal(null);
+      expect(section.querySelector(':scope > .base-card')).to.not.equal(null);
+    });
+
+    it('Carousel, Event Card, Base Card: wraps only the Event Card', async () => {
+      const section = document.querySelector('#carousel-ec-bc');
+      await init(section.querySelector('.event-carousel'));
+      const track = section.querySelector('.carousel-track');
+      expect(track.querySelectorAll(':scope > .event-card')).to.have.lengthOf(1);
+      expect(track.querySelector('.base-card')).to.equal(null);
+      expect(section.querySelector(':scope > .base-card')).to.not.equal(null);
+    });
+  });
+
   it('removes the block when no adjacent cards are found', async () => {
     document.body.innerHTML = '<div class="event-carousel"><div><div></div></div></div>';
     const el = document.querySelector('.event-carousel');

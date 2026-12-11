@@ -1,0 +1,287 @@
+/*
+ * faq-panel: values from the summit.adobe.com FAQ page (.faq-accordion-container). The panel,
+ * card and row padding are the component's own; spacing around the block comes from section
+ * metadata.
+ */
+.faq-panel {
+  padding: 40px 24px 44px;
+  border-radius: 24px;
+  background: #f8f8f8;
+  color: #000;
+}
+
+.faq-panel .faq-panel-title {
+  margin: 0 0 40px;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.faq-panel-card,
+.faq-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #fff;
+}
+
+.faq-panel-card {
+  padding: 24px;
+  border-radius: 10px;
+}
+
+.faq-panel-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faq-panel-details {
+  border-radius: 10px;
+  background: #fff;
+}
+
+.faq-panel-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-panel-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.faq-panel-trigger:focus-visible {
+  outline: 2px solid #1473e6;
+  outline-offset: 2px;
+}
+
+.faq-panel .faq-panel-category {
+  margin: 0;
+  font-family: var(--body-font-family);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: normal;
+}
+
+.faq-panel-icon {
+  flex: 0 0 auto;
+  width: 21.5px;
+  height: 21.5px;
+  background: currentcolor;
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 12 1.5 5.6l1.2-1.2L8 9.6l5.3-5.2 1.2 1.2z"/></svg>') center / contain no-repeat;
+  transition: transform 0.2s ease;
+}
+
+.faq-panel-details[open] > .faq-panel-trigger .faq-panel-icon {
+  transform: rotate(180deg);
+}
+
+.faq-panel-body {
+  padding: 5px 24px 32px;
+  border-radius: 0 0 10px 10px;
+}
+
+.faq-panel .faq-panel-question {
+  margin: 0 0 8px;
+  font-family: var(--body-font-family);
+  letter-spacing: normal;
+  color: #707070;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.faq-panel-answer {
+  color: #212529;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.faq-panel-answer > :first-child {
+  margin-top: 0;
+}
+
+.faq-panel-answer > :last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .faq-panel {
+    padding: 40px 40px 44px;
+  }
+}
+
+/*
+ * `plain` option (FAQ Panel (plain), e.g. /na/faq/online): no panel or title; grey category
+ * rows (#f1f1f1, 16px radius, 20px bold labels, + icon that turns into x when open), the open row
+ * keeps the grey; centred, at most 1044px wide. Values from the source online FAQ.
+ */
+.faq-panel.plain {
+  max-width: 1044px;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+}
+
+.faq-panel.plain .faq-panel-rows {
+  gap: 16px;
+}
+
+.faq-panel.plain .faq-panel-details,
+.faq-panel.plain .faq-panel-body {
+  background: #f1f1f1;
+}
+
+.faq-panel.plain .faq-panel-details {
+  border-radius: 16px;
+}
+
+.faq-panel.plain .faq-panel-trigger {
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.faq-panel.plain .faq-panel-category {
+  font-size: 20px;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- size and shape only; the open-state rotation is set below */
+.faq-panel.plain .faq-panel-icon {
+  width: 16px;
+  height: 16px;
+  mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M7.25 1h1.5v6.25H15v1.5H8.75V15h-1.5V8.75H1v-1.5h6.25z"/></svg>');
+}
+
+.faq-panel.plain .faq-panel-details[open] > .faq-panel-trigger .faq-panel-icon {
+  transform: rotate(45deg);
+}
+
+.faq-panel.plain .faq-panel-body {
+  gap: 40px;
+  padding: 0 24px 32px;
+  border-radius: 0 0 16px 16px;
+}
+
+.faq-panel.plain .faq-panel-question {
+  margin-bottom: 4px;
+  color: #000;
+}
+
+.faq-panel.plain .faq-panel-answer {
+  color: #000;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .faq-panel.plain {
+    padding: 0;
+  }
+
+  .faq-panel.plain .faq-panel-trigger {
+    padding: 32px;
+  }
+
+  .faq-panel.plain .faq-panel-body {
+    padding: 0 32px 32px;
+  }
+}
+
+/*
+ * A category's intro (content before its first question), e.g. the certification description
+ * and catalog link: 24px above the questions, like the source.
+ */
+.faq-panel-intro {
+  color: #212529;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.faq-panel-intro p {
+  margin: 0 0 24px;
+}
+
+.faq-panel-intro p:last-child {
+  margin-bottom: 8px;
+}
+
+/*
+ * `nested` option (FAQ Panel (nested), e.g. /na/certifications): category rows and the exam rows
+ * inside them have a 1px #eee border and 16px corners; product labels use the display font; exam rows are closed by default, 8px
+ * apart, with a 16px bold grey (#707070) label in the display font and the same chevron.
+ * Values from the source certification accordions.
+ */
+.faq-panel.nested .faq-panel-details,
+.faq-panel.nested .faq-panel-sub {
+  border: 1px solid #eee;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.faq-panel.nested .faq-panel-trigger {
+  border-radius: 16px;
+}
+
+/* product labels in the display font (source .accordion-category-button: adobe-clean-display 24px) */
+.faq-panel.nested .faq-panel-category {
+  font-family: var(--heading-font-family);
+  font-weight: 900;
+}
+
+.faq-panel.nested .faq-panel-body {
+  gap: 8px;
+  border-radius: 0 0 16px 16px;
+}
+
+.faq-panel.nested .faq-panel-sub .faq-panel-question {
+  margin: 0;
+  font-family: var(--heading-font-family);
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.faq-panel.nested .faq-panel-sub[open] > .faq-panel-trigger .faq-panel-icon {
+  transform: rotate(180deg);
+}
+
+.faq-panel.nested .faq-panel-sub .faq-panel-answer {
+  padding: 5px 24px 32px;
+}
+
+/*
+ * Group headings inside a panel (an h3-only row, e.g. "Morning sessions"): 28px display font,
+ * 20px above its rows; groups 80px apart. Values from the source preconference half-day list.
+ */
+.faq-panel-group + .faq-panel-group {
+  margin-top: 80px;
+}
+
+.faq-panel .faq-panel-group-title {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/*
+ * `courses` option (FAQ Panel (courses), e.g. /na/preconference): course titles in the display
+ * font (source .accordion-button: adobe-clean-display 24px); the description, product line and
+ * Register button (Milo outline button) are the row's content. Values from the source.
+ */
+.faq-panel.courses .faq-panel-category {
+  font-family: var(--heading-font-family);
+  font-weight: 900;
+}
+
+.faq-panel.courses .faq-panel-intro .action-area {
+  margin-top: 24px;
+}

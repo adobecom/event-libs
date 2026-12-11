@@ -1,0 +1,176 @@
+/*
+ * pricing-panel: values from the summit.adobe.com pricing tables (.pricing-table-module).
+ * The panel and row padding are the component's own (internal) spacing; spacing around the block
+ * comes from section metadata.
+ */
+.pricing-panel {
+  padding: 32px 24px;
+  border-radius: 24px;
+  background: #f4f4f4;
+  color: #000;
+}
+
+.pricing-panel-title {
+  margin-bottom: 36px;
+}
+
+.pricing-panel-title .pricing-panel-heading {
+  margin: 0 0 4px;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.pricing-panel-title p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pricing-panel-rows,
+.pricing-panel-prices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pricing-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 50px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 10px;
+}
+
+.pricing-panel-row:nth-child(odd) {
+  background: #fff;
+}
+
+.pricing-panel-info {
+  flex: 1 1 100%;
+}
+
+.pricing-panel-row.single {
+  flex-wrap: nowrap;
+  column-gap: 16px;
+}
+
+.pricing-panel-row.single .pricing-panel-info {
+  flex: 1 1 0;
+}
+
+.pricing-panel-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.pricing-panel-note {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pricing-panel-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.pricing-panel-price {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100px;
+}
+
+.pricing-panel-amount {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pricing-panel-label {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pricing-panel-label strong {
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .pricing-panel {
+    padding: 40px 32px;
+  }
+
+  .pricing-panel-row {
+    padding: 24px 28px;
+  }
+
+  .pricing-panel-price {
+    max-width: none;
+  }
+
+  .pricing-panel-row:not(.single) .pricing-panel-prices {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 50px;
+  }
+}
+
+/*
+ * From 1024px: name on the left, prices in equal right-aligned columns on the right. A full row
+ * of 4 prices takes --price-grid of the row; rows with fewer prices keep the same column width
+ * (n columns, n - 1 gaps of 50px) and the name takes the rest.
+ */
+@media (min-width: 1024px) {
+  .pricing-panel-row {
+    --price-grid: 75%;
+
+    flex-wrap: nowrap;
+    column-gap: 0;
+  }
+
+  .pricing-panel-info,
+  .pricing-panel-row.single .pricing-panel-info {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .pricing-panel-row:not(.single) .pricing-panel-prices {
+    flex: 0 0 var(--price-grid);
+  }
+
+  .pricing-panel-row:not(.single) .pricing-panel-prices.prices-3 {
+    flex-basis: calc(0.75 * var(--price-grid) - 12.5px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pricing-panel-row:not(.single) .pricing-panel-prices.prices-2 {
+    flex-basis: calc(0.5 * var(--price-grid) - 25px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pricing-panel-price {
+    text-align: right;
+  }
+}
+
+@media (min-width: 1440px) {
+  .pricing-panel {
+    padding: 54px 67px;
+  }
+
+  .pricing-panel-title .pricing-panel-heading {
+    font-size: 42px;
+  }
+
+  .pricing-panel-row {
+    --price-grid: 76%;
+
+    padding: 24px 32px;
+  }
+}

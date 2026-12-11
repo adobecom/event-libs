@@ -226,6 +226,7 @@
     --s2a-spacing-80: 80px;
     --s2a-spacing-96: 96px;
     --s2a-spacing-124: 124px;
+    --s2a-spacing-128: 128px;
     --s2a-spacing-160: 160px;
     --s2a-spacing-240: 240px;
 
@@ -333,7 +334,10 @@
     /* Layout */
     --s2a-layout-sm: var(--s2a-spacing-80);
     --s2a-layout-md: var(--s2a-spacing-96);
-    --s2a-layout-lg: var(--s2a-spacing-124);
+
+    /* 128px as in Milo's s2a tokens (v0.0.24): this file is loaded after Milo's and used to
+       turn Milo's `spacing-xl` sections (layout-lg from 1280px) into 124px on event pages. */
+    --s2a-layout-lg: var(--s2a-spacing-128);
     --s2a-layout-xl: var(--s2a-spacing-160);
     --s2a-layout-2xl: var(--s2a-spacing-240);
 

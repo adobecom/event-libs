@@ -12,7 +12,7 @@
   display: none;
 }
 
-.carousel-track > .event-card {
+.carousel-track > :is(.event-card, .base-card) {
   scroll-snap-align: start;
 }
 
@@ -23,7 +23,7 @@
 }
 
 /* Inset, so the track's overflow can't clip it. */
-.carousel-track > .event-card:focus-visible {
+.carousel-track > :is(.event-card, .base-card):focus-visible {
   outline: var(--s2a-border-width-md, 2px) solid var(--s2a-color-focus-ring-default, #3b63fb);
   outline-offset: calc(-1 * var(--s2a-border-width-md, 2px));
 }
@@ -134,5 +134,104 @@
 
   .carousel-track > .event-card {
     scroll-snap-align: center;
+  }
+}
+
+/*
+ * Milo C2 base-cards (e.g. speaker cards) have no width of their own: size them so a part of
+ * the next card peeks in (--carousel-per-view cards per track width, 8px gaps). Values follow
+ * the summit.adobe.com speaker carousel: 1.5 below 768px, 2.5 from 768px, 4.5 from 1024px,
+ * 5.5 from 1600px, 6.5 from 1920px. event-card tracks are unaffected (event-cards size themselves).
+ */
+.carousel-track > .base-card {
+  --carousel-gaps: calc(var(--carousel-per-view, 1.5) - 0.5);
+
+  flex: 0 0 calc((100% - 8px * var(--carousel-gaps)) / var(--carousel-per-view, 1.5));
+  min-width: 0;
+
+  /* base-card sets height: 100%, which in the flex track resolves to its own content height;
+     auto lets every card stretch to the tallest card (e.g. a two-line title), so hover
+     backgrounds and outlines line up. */
+  height: auto;
+}
+
+/* Base-card tracks: the arrow row stays inside the viewport (its inline padding is included in
+   its 100% width) and keeps its arrows at the inline end on mobile too.
+   - Bleed: the track runs edge to edge. The first card starts after a small leading gutter
+     (--carousel-gutter: 16px / 24px from 768px / 12px from 1024px, as on the source), and
+     scroll-padding snaps every card to that gutter; once scrolled, cards pass the gutter and
+     run off the leading edge of the page. The gutter is the first card's margin, not track
+     padding, which the script would treat as a leading gutter to scroll past.
+   - Hover room: a scrolling track clips in both axes, so --carousel-hover-room (4px) of padding
+     keeps the Milo `card-hover` outline (4px) visible above, below and after the cards. The
+     track's block margins shrink by the same amount, so the spacing around it is unchanged. */
+.carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
+  box-sizing: border-box;
+}
+
+.carousel-track:has(> .base-card) {
+  --carousel-gutter: 16px;
+  --carousel-hover-room: 4px;
+
+  margin-block: calc(var(--s2a-spacing-32, 32px) - var(--carousel-hover-room));
+  padding-block: var(--carousel-hover-room);
+  padding-inline-end: var(--carousel-hover-room);
+  scroll-padding-inline-start: var(--carousel-gutter);
+}
+
+.carousel-track > .base-card:first-child {
+  margin-inline-start: var(--carousel-gutter);
+}
+
+/* Base-card tracks whose cards all fit (event-carousel.js sets `is-static`, e.g. 6 speakers at
+   6.5 per view from 1920px): nothing to page through, so the cards are centered without the
+   leading gutter and the arrows are hidden. event-card tracks are unaffected. */
+.carousel-track.is-static:has(> .base-card) {
+  justify-content: center;
+}
+
+.carousel-track.is-static > .base-card:first-child {
+  margin-inline-start: 0;
+}
+
+.carousel-controls:has(+ .carousel-track.is-static > .base-card) .carousel-arrows {
+  display: none;
+}
+
+@media (width <= 767px) {
+  .carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
+    justify-content: flex-end;
+  }
+}
+
+@media (width >= 768px) {
+  .carousel-track {
+    --carousel-per-view: 2.5;
+  }
+
+  .carousel-track:has(> .base-card) {
+    --carousel-gutter: 24px;
+  }
+}
+
+@media (width >= 1024px) {
+  .carousel-track {
+    --carousel-per-view: 4.5;
+  }
+
+  .carousel-track:has(> .base-card) {
+    --carousel-gutter: 12px;
+  }
+}
+
+@media (width >= 1600px) {
+  .carousel-track {
+    --carousel-per-view: 5.5;
+  }
+}
+
+@media (width >= 1920px) {
+  .carousel-track {
+    --carousel-per-view: 6.5;
   }
 }
