@@ -48,7 +48,7 @@ Apply these to every page and every new section.
 | Buttons on dark | No blue buttons on `dark` / `scrim` sections: the primary action is bold + `#_button-fill` (white filled), others are italic (white outline) |
 | 2-up cards | `Base Card` in `container, two-up, grid-width-6`. `grid-width-8` is a fixed 1280px, wider than the content at 1440, so it doesn't narrow anything below about 1540px |
 | Full-row card | `Base Card (featured)` in its own `container, grid-width-6` section, not a lone card in a `two-up` grid: Milo applies `fill-last-row` only between 768 and 1279px |
-| Spacing | As on the adobe.com C2 pages: major sections `spacing-xl` (128 / 80 / 40px at 1280+ / 768 / mobile); a section intro to its own content `spacing-xs` (32 / 24 / 24px); stacked card rows `spacing-md`; the last section before the footer `spacing-xl` bottom; no `spacing-5xs` between sections. Between two sections on the same background only one side carries the space (no 128 + 128); a section with its own background (dark, photo, video, colour) keeps its own padding. The review handoff asked for at least `spacing-lg` from an intro to its cards; the pages follow adobe.com's 32px instead |
+| Spacing | Follow [spacing.md](spacing.md): a new topic `spacing-xl` (40 / 80 / 128px), a section intro to its own content `spacing-xs` (24 / 24 / 32px), a page-title intro to its content `spacing-lg`, more of the same group `spacing-md`, the last section `spacing-xl` bottom. Only one side carries the space between same-background sections; bands keep their own padding |
 | Sponsors band | Light band (`background \| #f8f8f8`) directly above the footer: centred heading, "View all sponsors" (filled) and "Become a sponsor" (outline), then `Logo Ticker` |
 | Speaker bios | One section with style `container, spacing-md, speaker-bio`: photo, then a `Rich Content` with the name (H2), the title and the bio paragraphs, then the Sessions list. No empty paragraphs or line-break spacers |
 | Nav | No hand-authored "Sign in"; the Adobe sign-in and app switcher come from `universal-nav` |
@@ -72,7 +72,7 @@ In `Section Metadata` → `style`:
 
 - **Layout:** `container`, `two-up` / `three-up` / `four-up`, `fill-last-row` (768–1279px only).
 - **Narrower grid:** `grid-width-6` / `-8` / `-10` limit the content to a fixed 960 / 1280 / 1600px (6, 8 or 10 of 12 columns of Milo's 1920px grid). They need `container`. A `grid-width` section without `-up` is a single-column grid; use it for a featured card.
-- **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`. See the spacing rule above.
+- **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`. Which token goes where: [spacing.md](spacing.md).
 - **Look:** `dark`, `scrim`, plus a `background` row: an image, a video link ending `#_autoplay`, or a colour such as `#f8f8f8`.
 - **Rounded edges:** `rounded-corners`, `rounded-corners-top`, `rounded-corners-bottom` (Milo).
 - **Quote banner:** `photo-quote` (Milo branch).
