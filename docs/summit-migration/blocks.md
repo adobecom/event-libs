@@ -5,20 +5,21 @@ What each Summit page pattern uses. Everything is Milo C2 unless marked **event-
 - **event-libs blocks:** `event-libs/v1/c2/blocks/<name>/docs/README.md`.
 - **Milo branch variants:** Milo branch `summit-na`, in `libs/c2/blocks/base-card`, `section-metadata` and `logo-ticker`.
 - **Typography and spacing:** follow the Milo C2 tokens; no overrides.
+- **Design review round 1:** the rules from the Summit 27 pre-event review are in [authoring.md](authoring.md#design-review-rules). This page lists what each pattern uses after that review.
 
 ## Report
 
-Counted from the migrated content in `/drafts/summit-na/`: 15 pages, nav, footer and fragments.
+Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summit/`: 15 pages, nav, footer and fragments.
 
 | # | Category | Count | Blocks |
 |---|---|---|---|
-| 1 | Milo blocks used as is | 10 | `rich-content`, `base-card`, `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-8`), `metadata`, `global-navigation`, `global-footer` |
+| 1 | Milo blocks used as is | 11 | `rich-content` (incl. `narrow`), `base-card` (incl. `featured`), `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-6`, colour `background`), `metadata`, `global-navigation` (incl. `universal-nav`), `global-footer`, `logo-ticker` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 6 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
+| 3 | Variations on Milo blocks | 8 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 2 | `image-links`, `event-carousel` (below) |
 | 5 | Net new blocks | 5 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up` (below) |
 
-### Variations on Milo blocks (6, Milo branch `summit-na`)
+### Variations on Milo blocks (8, Milo branch `summit-na`)
 
 | Milo block | Variant | Why |
 |---|---|---|
@@ -26,7 +27,9 @@ Counted from the migrated content in `/drafts/summit-na/`: 15 pages, nav, footer
 | `base-card` | `photo-tile` (+ `badge-light`) | Tall photo tile with a badge; the schedule appears on hover |
 | `base-card` | `media-natural` | The photo keeps its own shape (wide banner cards) |
 | `base-card` | `media-portrait` | Portrait speaker photos |
+| `base-card` | `featured` with a list | A featured card with a list and no link ("Level up your skills" topics) shows the list in the right half, in two columns, from 1024px. Milo's featured grid only places a heading, text and a link |
 | Section | `photo-quote` | Quote banner over a background photo |
+| Section | `speaker-bio` | Speaker modal spacing: 24px photo to name, 8px name to title, 16px between bio paragraphs, 32px to Sessions, 16px to the list |
 | `logo-ticker` | Picture logos | The block only read icons from the federal icon set, which has no sponsor logos. The logo row now also takes pictures |
 
 Also on the branch: a `base-card` fix that keeps authored buttons centred.
@@ -38,7 +41,7 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | Block | Variation | Why |
 |---|---|---|
 | `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. Its `ticker` option is no longer used: the home ribbon is Milo `logo-ticker` |
-| `event-carousel` | Works with Milo `base-card` | Featured speakers row with arrows |
+| `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. The row leaves 4px for the `card-hover` outline, cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
 ### Net new blocks (5)
 
@@ -54,17 +57,20 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 
 | Pattern | Block or style | Pages |
 |---|---|---|
-| Photo or video opener with Register | `Rich Content (heading-1, center)` in a `dark, scrim` section with a `background`; photo openers add `rounded-corners-bottom` | home, attend, certifications, preconference |
+| Photo or video opener with Register | `Rich Content (heading-1, center, narrow)` in a `dark, scrim` section with a `background`; eyebrow paragraph above the H1; Register is bold + `#_button-fill`; photo openers add `rounded-corners-bottom` | home (left-aligned, no `center`), attend, certifications, preconference |
 | Online opener: video beside a red panel | **`Media Split Hero`** | faq/online, speakers/online, sponsors/online |
-| Page intro | `Rich Content (heading-1, center)` | agenda, pricing, sponsors, summit-online, hotels |
-| Card grid | `Base Card` in `two-up` / `three-up` sections; wide banner cards are **`Base Card (media-natural)`**. 2-up grids add `grid-width-8` (8 of 12 columns, from the C2 Cards Figma "Base Cards – 2up") | home, agenda, summit-online, attend, certifications, preconference, pricing |
-| Hotel cards | `Base Card` in a `two-up, grid-width-8` section | hotels |
+| Page intro | `Rich Content (heading-1, center, narrow)` | agenda, pricing, sponsors, summit-online, hotels, faq, become-a-sponsor, thank-you |
+| Section intro | `Rich Content (center, narrow)` | most pages |
+| Card grid | `Base Card` in `two-up` / `three-up` sections. 2-up grids add `grid-width-6` (960px from 1280px screens) | home, agenda, summit-online, attend, certifications, preconference, pricing |
+| Full-row card | **`Base Card (featured)`** (2.2:1 image from 1024px, 4:3 below) in its own `container, grid-width-6` section | home, attend, certifications, preconference |
+| Hotel cards | `Base Card` in a `two-up, grid-width-6` section | hotels |
 | Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center)` | agenda |
-| Featured speakers row | **`Event Carousel`** + **`Base Card (media-portrait, card-hover)`** | home |
-| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment that opens in Milo's standard modal | home, speakers/online |
-| Experience tiles | `Base Card` in `two-up, grid-width-8` sections, styled like the C2 Cards Figma; the wide card is **`Base Card (media-natural)`** with a plain topic list | home |
+| Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait, card-hover)`** | home |
+| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment with a **`speaker-bio`** section that opens in Milo's standard modal | home, speakers/online |
+| Experience tiles | `Base Card` in `two-up, grid-width-6` sections; "Level up your skills" is **`Base Card (featured)`** with its topics list | home |
+| Cards on a dark band | `Base Card` CTAs are italic (white outline) | home |
 | Sponsor logo grids | **`Image Links`** (`large` / `medium` / `small`) | sponsors, sponsors/online |
-| Scrolling sponsor ribbon | `Rich Content (center)` heading, then **`Logo Ticker`** with picture logos | home |
+| Sponsors band | Light band (`background` `#f8f8f8`): `Rich Content (center, narrow)` heading, "View all sponsors" (bold + `#_button-fill`) and "Become a sponsor" (italic), then **`Logo Ticker`** with picture logos | home |
 | Stats that count up | `Base Card (heading-super)` + **`Count Up`** | attend |
 | Quote over a photo | **`photo-quote`** section | attend, pricing |
 | Quote beside a photo mosaic | **`Quote Mosaic`** | agenda, summit-online |
@@ -75,12 +81,20 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | Course lists | **`FAQ Panel (courses)`** | preconference |
 | Text over a photo band | `Rich Content (heading-3)` | hotels |
 | Video beside text | `Aside (media-first)` with an Adobe TV video | become-a-sponsor, thank-you |
+| Nav | C2 `global-navigation`; `universal-nav \| profile, appswitcher` on every page; Register pill; no hand-authored Sign in | all |
+| Footer | C2 `global-footer` event layout: Community, Resources, Event support, Sponsorship; Sign up; social; legal row; Adobe Summit wordmark | all |
 
 ## Still missing
 
 | Gap | What the page does instead |
 |---|---|
 | Registration, sign-in, live sessions (out of scope) | Links to summit.adobe.com |
+| Sign in and app switcher in the nav | `universal-nav` is set, but they don't render on the `aem.page` previews: the browser blocks the Adobe sign-in check for that origin. Expected to work on the production domain |
+| "#AdobeSummit" above the footer social icons | Milo's C2 footer drops text in the social block; needs a Milo footer change |
+| 2-up cards at 1280px wide on very large screens | `grid-width-6` is a fixed 960px; the C2 Cards Figma shows 1280px at 2560. Matching every width needs Milo to compute grid widths from the available space |
+| Featured card photos cut for 2.2:1 | The source banners are cropped |
+| New speaker modal layout (role above name, photo below, sticky button) | Spacing only (`speaker-bio`); the layout needs design and production sign-off |
+| Home Figma items outside the review: registration ribbon, featured + 3-up cards, "Level up" hover list, quote carousel, router marquee | Not migrated |
 | Pricing "Terms" side panels | Not migrated |
 | Sponsor detail side panels | Logos link to the sponsor's site |
 | Sponsor interest form fields | Heading and intro only |

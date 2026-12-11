@@ -13,53 +13,79 @@
 6. **Second round (`/drafts/summit-na/`):** after a front-end review, the pages follow the C2 typography and spacing tokens. The typography and spacing overrides were dropped, and the visual variants moved to a Milo branch.
 7. **da-bacom-events copy (`/drafts/summit/`):**
    - The pages were copied to `adobecom/da-bacom-events`, which is now the working copy.
-   - Following the C2 Cards Figma ("Base Cards – 2up"), the home experience tiles became `Base Card`, and 2-up card grids use `grid-width-8`.
+   - Following the C2 Cards Figma ("Base Cards – 2up"), the home experience tiles became `Base Card`.
    - The home sponsor ribbon became Milo `Logo Ticker`; Milo branch `summit-na` lets it show picture logos.
+8. **Design review round 1** ("Summit 27 Pre-Event Site - Round 1"): every comment was applied as a pattern on all 15 pages. See [Design review rules](#design-review-rules).
+   - Content: nav, footer, marquee, buttons, sponsors band, `narrow`, `featured`, `grid-width-6` and spacing, through the import scripts.
+   - event-libs `event-carousel`: hover outline room, cards running off the left edge, centred cards when no paging is needed.
+   - Milo branch `summit-na`: `speaker-bio` modal spacing, and the `featured` card layout for a list.
 
 **Status:** 15 pages are in DA, previewed and not published, in two places:
 
 - `adobecom/da-bacom-events` under `/drafts/summit/`, the working copy.
-- `adobecom/da-events` under `/drafts/summit-na/`, which doesn't have the step 7 changes.
+- `adobecom/da-events` under `/drafts/summit-na/`, which doesn't have the step 7 and 8 changes.
 
-**Gaps:** registration and sign-in (out of scope), pricing "Terms" and sponsor detail panels, the sponsor form fields, per-viewport hero videos.
+**Gaps:** registration and sign-in (out of scope), pricing "Terms" and sponsor detail panels, the sponsor form fields, per-viewport hero videos. Open review items are in [blocks.md](blocks.md#still-missing).
 
 ## Before you edit
 
 - Edit in [DA](https://da.live/#/adobecom/da-bacom-events/drafts/summit), then **Preview**.
-- Check the preview on the `summit-na` code branch: `https://summit-na--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`, and hard refresh (Cmd+Shift+R).
-  - On `main--da-bacom-events`, sections lose their styles until da-bacom-events PR #3 is merged.
-  - The DA **Preview** button opens that `main--` address.
-- Every page's `Metadata` needs `foundation | c2`, or none of the styles apply.
+- Check the preview with the Summit branches: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`, and hard refresh (Cmd+Shift+R).
+  - The preview needs an `@adobe.com` sign-in (AEM Sidekick).
+  - Without `?eventlibs=summit-na&milolibs=summit-na` the Summit blocks and Milo variants don't load.
+- Every page's `Metadata` needs `foundation | c2`, or none of the styles apply. Every page also has `universal-nav | profile, appswitcher`.
 - Re-importing a page replaces DA edits to it. Agree who owns a page first.
+- Milo branch `summit-na` also receives merges from Milo `stage`. After a merge, check the pages again: one merge changed `fill-last-row`, and the featured cards moved into their own sections.
+
+## Design review rules
+
+Apply these to every page and every new section.
+
+| Topic | Rule |
+|---|---|
+| Marquee | Eyebrow as a plain paragraph, then the H1 statement headline, then the description, dates (one paragraph, a line break between them, no bullets), CTA and supplemental text |
+| Rich-content width | Every marquee (`heading-1`) and every centred intro gets `narrow` (heading 800px, body 515px on desktop) or `narrow-xs` for very short intros |
+| Buttons on dark | No blue buttons on `dark` / `scrim` sections: the primary action is bold + `#_button-fill` (white filled), others are italic (white outline) |
+| 2-up cards | `Base Card` in `container, two-up, grid-width-6`. `grid-width-8` is a fixed 1280px, wider than the content at 1440, so it doesn't narrow anything below about 1540px |
+| Full-row card | `Base Card (featured)` in its own `container, grid-width-6` section, not a lone card in a `two-up` grid: Milo applies `fill-last-row` only between 768 and 1279px |
+| Spacing | Major sections `spacing-xl` top; intro heading to its own cards at least `spacing-lg`; stacked card rows at least `spacing-md`; the last section before the footer at least `spacing-xl` bottom; no `spacing-5xs` between sections |
+| Sponsors band | Light band (`background \| #f8f8f8`) directly above the footer: centred heading, "View all sponsors" (filled) and "Become a sponsor" (outline), then `Logo Ticker` |
+| Speaker bios | One section with style `container, spacing-md, speaker-bio`: photo, then a `Rich Content` with the name (H2), the title and the bio paragraphs, then the Sessions list. No empty paragraphs or line-break spacers |
+| Nav | No hand-authored "Sign in"; the Adobe sign-in and app switcher come from `universal-nav` |
+| Footer | The shared `/drafts/summit/footer` fragment only: Community, Resources, Event support, Sponsorship; "Keep up with Adobe Summit." + Sign up; social links; contact support; legal row; wordmark |
+| Copy | Don't change copy, years or URLs beyond the review; flag them |
 
 ## Buttons
 
 | Type | Result |
 |---|---|
-| **Bold** link alone in a paragraph | Filled button |
-| *Italic* link alone in a paragraph | Outline button |
-| `#_button-fill` at the end of the URL | Black pill (white on dark sections) |
+| **Bold** link alone in a paragraph | Filled button (blue on light sections) |
+| *Italic* link alone in a paragraph | Outline button (white outline on dark sections) |
+| **Bold** link with `#_button-fill` at the end of the URL | Black pill on light sections, white pill on dark sections |
 | Plain link | Text link |
+
+Two buttons in one paragraph sit side by side, e.g. `**[View all sponsors](/drafts/summit/sponsors#_button-fill)** *[Become a sponsor](/drafts/summit/become-a-sponsor)*`.
 
 ## Sections
 
 In `Section Metadata` → `style`:
 
-- **Layout:** `container`, `two-up` / `three-up` / `four-up`, `fill-last-row`.
-- **Narrower grid:** `grid-width-8` keeps the content to the middle 8 of 12 columns; it needs `container`. All 2-up card grids use it. Milo also has `grid-width-6` and `grid-width-10`.
-- **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`.
-- **Look:** `dark`, `scrim`, plus a `background` row (an image, or a video link ending `#_autoplay`).
+- **Layout:** `container`, `two-up` / `three-up` / `four-up`, `fill-last-row` (768–1279px only).
+- **Narrower grid:** `grid-width-6` / `-8` / `-10` limit the content to a fixed 960 / 1280 / 1600px (6, 8 or 10 of 12 columns of Milo's 1920px grid). They need `container`. A `grid-width` section without `-up` is a single-column grid; use it for a featured card.
+- **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`. See the spacing rule above.
+- **Look:** `dark`, `scrim`, plus a `background` row: an image, a video link ending `#_autoplay`, or a colour such as `#f8f8f8`.
 - **Rounded edges:** `rounded-corners`, `rounded-corners-top`, `rounded-corners-bottom` (Milo).
 - **Quote banner:** `photo-quote` (Milo branch).
+- **Speaker bio:** `speaker-bio` (Milo branch), in speaker-bio fragments only.
 - **Tabs:** a `tab | <id>, <n>` row makes the section panel *n* of `Tabs` with that `id`.
 
 ## Blocks
 
 | Block | Structure |
 |---|---|
-| `Rich Content (options)` | One cell: eyebrow, heading, text, buttons. Options include `heading-1`, `center` |
-| `Base Card (options)` | Cell 1: text and link. Cell 2: image. Variants (Milo branch): `card-hover`, `photo-tile`, `media-natural`, `media-portrait` |
-| `Event Carousel (base-cards)` | Empty block before the cards; the base cards become one swipeable row |
+| `Rich Content (options)` | One cell: eyebrow, heading, text, buttons. Options include `heading-1`, `center`, `narrow`, `narrow-xs` |
+| `Base Card (options)` | Cell 1: text and link. Cell 2: image. Options: `featured` (full row, 2.2:1 image; a list without a link shows in two columns beside the text). Variants (Milo branch): `card-hover`, `photo-tile`, `media-natural`, `media-portrait` |
+| `Event Carousel (base-cards)` | Empty block before the cards; the base cards become one swipeable row. When every card fits, they are centred and the arrows hidden |
 | `Image Links` (`large` / `medium` / `small`) | Row 1: title. Then one linked logo per cell |
 | `Logo Ticker` | Row 1: one cell with one logo per paragraph (a picture, or a `:icon:`). Row 2: `screen-reader label \|\| play label \|\| pause label`. Put the heading before the block |
 | `Tabs (center)` | Row 1: a list of labels. Row 2: `id`, then the name |
@@ -74,5 +100,6 @@ Details: event-libs blocks in `event-libs/v1/c2/blocks/<name>/docs/README.md`; M
 ## Media and fragments
 
 - **Video:** upload the mp4 to `/drafts/summit/media/` and preview it. Then link the `…/media_<hash>.mp4` address it redirects to. `content.da.live` links don't play.
-- **Images:** paste them in and keep meaningful alt text.
+- **Images:** paste them in and keep meaningful alt text. Featured cards crop to 2.2:1, so use photos that work at that shape.
 - **Fragments:** in `/drafts/summit/fragments/`; speaker bios are in `fragments/speakers/<name>`.
+- **Nav and footer:** `/drafts/summit/gnav` and `/drafts/summit/footer` (the `#event` footer layout).
