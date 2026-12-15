@@ -15,11 +15,11 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 |---|---|---|---|
 | 1 | Milo blocks used as is | 11 | `rich-content` (incl. `narrow`), `base-card` (incl. `featured`), `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-6`, colour `background`), `metadata`, `global-navigation` (incl. `universal-nav`), `global-footer`, `logo-ticker` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 9 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
+| 3 | Variations on Milo blocks | 11 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 2 | `image-links`, `event-carousel` (below) |
 | 5 | Net new blocks | 5 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up` (below) |
 
-### Variations on Milo blocks (9, Milo branch `summit-na`)
+### Variations on Milo blocks (11, Milo branch `summit-na`)
 
 | Milo block | Variant | Why |
 |---|---|---|
@@ -30,10 +30,15 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 | `base-card` | `featured` with a list | A featured card with a list and no link ("Level up your skills" topics) shows the list in the right half, in two columns, from 1024px. Milo's featured grid only places a heading, text and a link |
 | Section | `photo-quote` | Quote banner over a background photo |
 | Section | `show-more` | Shows the first N blocks of a section and a button that reveals the rest (the speakers list: 72 of 569, "View more speakers"). Milo C2 had nothing for an authored grid; Milo C1's `collapse-ups-mobile` is mobile-only |
+| Section | `nav-offset` | C2 pulls the page up under the overlay nav, and only Milo's hero blocks add the nav height. A first section of `Rich Content` had its text under the nav (375–1024px). The option adds the nav height above the section's own spacing |
+| `tabs` | `fit` | Below 768px the two pills share the column and labels wrap; Milo's sideways-scrolling row was clipped by the block, so the last pill was cut off |
 | Section | `speaker-bio` | Speaker modal spacing: 24px photo to name, 8px name to title, 16px between bio paragraphs, 32px to Sessions, 16px to the list |
 | `logo-ticker` | Picture logos | The block only read icons from the federal icon set, which has no sponsor logos. The logo row now also takes pictures |
 
-Also on the branch: a `base-card` fix that keeps authored buttons centred.
+Also on the branch:
+- a `base-card` fix that keeps authored buttons centred;
+- below 768px, a `grid-width-*` card grid stays a grid, so stacked cards keep their 40px gap (they touched);
+- 40px between wrapped card rows at every width (it was 8px from 1280px).
 
 **Dropped:** these styles only tuned typography or spacing to match the published pages, so the pages now follow C2. They were `page-intro`, `w-800`…`w-1100`, `small-title`, `inline-list`, `list-columns`, `narrow-text`, `info-grid`, `card-pair` and `max-width-10`. The rounded overlaps use Milo's own `rounded-corners` styles.
 
@@ -51,7 +56,7 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | `faq-panel` | faq, faq/online, certifications, preconference | Milo `faq` always opens its first item and has no categories, nested rows or course rows |
 | `pricing-panel` | pricing | No Milo or event-libs block lays out offers with several price columns |
 | `quote-mosaic` | agenda, summit-online | No block animates photo columns on scroll; Milo `quote` / `social-proof` show one image |
-| `media-split-hero` | faq/online, speakers/online, sponsors/online | Milo openers put text over the video; the source puts the video beside a solid panel |
+| `media-split-hero` | sponsors/online (faq/online and speakers/online now open with the light page intro) | Milo openers put text over the video; the source puts the video beside a solid panel |
 | `count-up` | attend | No Milo or event-libs block animates numbers |
 
 ## Page patterns
@@ -59,13 +64,13 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | Pattern | Block or style | Pages |
 |---|---|---|
 | Photo or video opener with Register | `Rich Content (heading-1, center, narrow)` in a `dark, scrim` section with a `background`; eyebrow paragraph above the H1; Register is bold + `#_button-fill`; photo openers add `rounded-corners-bottom` | home (left-aligned, no `center`), attend, certifications, preconference |
-| Online opener: video beside a red panel | **`Media Split Hero`** | faq/online, speakers/online, sponsors/online |
+| Online opener: video beside a red panel | **`Media Split Hero`** | sponsors/online |
 | Page intro | `Rich Content (heading-1, center, narrow)` | agenda, pricing, sponsors, summit-online, hotels, faq, become-a-sponsor, thank-you |
 | Section intro | `Rich Content (center, narrow)` | most pages |
 | Card grid | `Base Card` in `two-up` / `three-up` sections. 2-up grids add `grid-width-6` (960px from 1280px screens) | home, agenda, summit-online, attend, certifications, preconference, pricing |
 | Full-row card | **`Base Card (featured)`** (2.2:1 image from 1024px, 4:3 below) in its own `container, grid-width-6` section | home, attend, certifications, preconference |
 | Hotel cards | `Base Card` in a `two-up, grid-width-6` section | hotels |
-| Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center)` | agenda |
+| Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center, fit)` | agenda |
 | Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait, card-hover)`** | home |
 | Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment with a **`speaker-bio`** section that opens in Milo's standard modal | home, speakers/online |
 | Full speaker list | 3 fragments (an Edge Delivery document holds at most 200 images; 569 speakers) included with `#_inline` into one `container, four-up` section, so the cards form one grid; **`show-more`** shows 72 with "View more speakers" | speakers/online |
@@ -78,9 +83,9 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 | Quote beside a photo mosaic | **`Quote Mosaic`** | agenda, summit-online |
 | Dark promo band | `dark` section with `rounded-corners` | agenda, summit-online |
 | Pricing passes | **`Pricing Panel`** | pricing |
-| FAQ groups | **`FAQ Panel`** (`plain` on the online page) | faq, faq/online |
+| FAQ groups | **`FAQ Panel`**, rows closed ("Top questions" too); deep links to every row | faq, faq/online |
 | Certification exams | **`FAQ Panel (nested)`** | certifications |
-| Course lists | **`FAQ Panel (courses)`** | preconference |
+| Course lists | **`FAQ Panel (courses, ids-full-day)`** / `(courses, ids-half-day)`: source ids `#full-day-<title>` | preconference |
 | Text over a photo band | `Rich Content (heading-3)` | hotels |
 | Video beside text | `Aside (media-first)` with an Adobe TV video | become-a-sponsor, thank-you |
 | Nav | C2 `global-navigation`; `universal-nav \| profile, appswitcher` on every page; Register pill; no hand-authored Sign in | all |

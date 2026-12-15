@@ -19,6 +19,10 @@
    - Content: nav, footer, marquee, buttons, sponsors band, `narrow`, `featured`, `grid-width-6` and spacing, through the import scripts.
    - event-libs `event-carousel`: hover outline room, cards running off the left edge, centred cards when no paging is needed.
    - Milo branch `summit-na`: `speaker-bio` modal spacing, and the `featured` card layout for a list.
+9. **Prototype review, batch 1** (fix list of 2026-12-15, against the C2 home prototype and six page rebuilds):
+   - Milo branch `summit-na`: `nav-offset` (first section below the nav), `Tabs (fit)`, gaps between stacked cards on phones, 40px between card rows at every width.
+   - event-libs `faq-panel`: deep links, row states, open and close animation.
+   - Content: card actions as links, light openers on faq/online and speakers/online, closed "Top questions" rows, no empty last section, link and label fixes.
 
 **Status:** 15 pages are in DA, previewed and not published, in two places:
 
@@ -53,6 +57,9 @@ Apply these to every page and every new section.
 | Speaker bios | One section with style `container, spacing-md, speaker-bio`: photo, then a `Rich Content` with the name (H2), the title and the bio paragraphs, then the Sessions list. No empty paragraphs or line-break spacers |
 | Nav | No hand-authored "Sign in"; the Adobe sign-in and app switcher come from `universal-nav` |
 | Footer | The shared `/drafts/summit/footer` fragment only: Community, Resources, Event support, Sponsorship; "Keep up with Adobe Summit." + Sign up; social links; contact support; legal row; wordmark |
+| First section | Style `nav-offset` on every page's first section, so its text starts below the nav. Photo openers use `spacing-md-top` (the home marquee text then starts 128px from the top at 1280px+), light openers `spacing-xl-top` |
+| Card actions | A card's link is a plain link (not bold or italic): Milo shows it as a standalone link with a chevron, and the whole card is clickable. Buttons stay for marquee and section CTAs outside cards |
+| Online openers | faq/online and speakers/online open with the light page intro (`Rich Content (heading-1, center, narrow)`, `container, spacing-xl-top`) like their sibling pages, not the red `Media Split Hero` |
 | Copy | Don't change copy, years or URLs beyond the review; flag them |
 
 ## Buttons
@@ -61,6 +68,7 @@ Apply these to every page and every new section.
 |---|---|
 | **Bold** link alone in a paragraph | Filled button (blue on light sections) |
 | *Italic* link alone in a paragraph | Outline button (white outline on dark sections) |
+| Plain link alone in a paragraph inside a `Base Card` | Standalone link (label and chevron; the whole card is clickable) |
 | **Bold** link with `#_button-fill` at the end of the URL | Black pill on light sections, white pill on dark sections |
 | Plain link | Text link |
 
@@ -74,6 +82,7 @@ In `Section Metadata` → `style`:
 - **Narrower grid:** `grid-width-6` / `-8` / `-10` limit the content to a fixed 960 / 1280 / 1600px (6, 8 or 10 of 12 columns of Milo's 1920px grid). They need `container`. A `grid-width` section without `-up` is a single-column grid; use it for a featured card.
 - **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`. Which token goes where: [spacing.md](spacing.md).
 - **Look:** `dark`, `scrim`, plus a `background` row: an image, a video link ending `#_autoplay`, or a colour such as `#f8f8f8`.
+- **First section:** `nav-offset` (Milo branch) starts the section's content below the overlay nav; the background still runs under the nav.
 - **Rounded edges:** `rounded-corners`, `rounded-corners-top`, `rounded-corners-bottom` (Milo).
 - **Quote banner:** `photo-quote` (Milo branch).
 - **Scroll effects** (Milo C2, as on the adobe.com C2 pages; skipped for reduced motion):
@@ -95,8 +104,8 @@ In `Section Metadata` → `style`:
 | `Event Carousel (base-cards)` | Empty block before the cards; the base cards become one swipeable row. When every card fits, they are centred and the arrows hidden |
 | `Image Links` (`large` / `medium` / `small`) | Row 1: title. Then one linked logo per cell |
 | `Logo Ticker` | Row 1: one cell with one logo per paragraph (a picture, or a `:icon:`). Row 2: `screen-reader label \|\| play label \|\| pause label`. Put the heading before the block |
-| `Tabs (center)` | Row 1: a list of labels. Row 2: `id`, then the name |
-| `FAQ Panel` (`plain` / `nested` / `courses`) | Rows: h3 category, then h4 questions and answers |
+| `Tabs (center, fit)` | Row 1: a list of labels. Row 2: `id`, then the name. `fit` (Milo branch): below 768px the tabs share the column and labels wrap |
+| `FAQ Panel` (`plain` / `nested` / `courses`, `ids-<prefix>`) | Rows: h3 category, then h4 questions and answers. Every row has an id: `page#id` opens it, opening a row puts its id in the address bar. `ids-full-day` gives `#full-day-<title>` ids |
 | `Pricing Panel` | Row 1: title. Then one row per offer: name, then up to 4 prices |
 | `Quote Mosaic` | Row 1: quote and attribution. Row 2: three cells of photos |
 | `Media Split Hero` (`media-end`) | One cell with the video or picture, one with the text |
