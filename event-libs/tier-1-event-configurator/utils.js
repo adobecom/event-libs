@@ -266,7 +266,10 @@ export function zonedDateTimeToEpochMs(localDateTimeStr, timeZone = EVENT_AUTHOR
   const [year, month, day] = datePart.split('-').map(Number);
   const [hour, minute] = (timePart || '00:00').split(':').map(Number);
   const guessUtcMs = Date.UTC(year, month - 1, day, hour, minute);
-  const offsetMinutes = getTimezoneOffsetMinutes(timeZone, new Date(guessUtcMs));
+  // The offset must be the one in effect at the target instant, not at the naive UTC guess:
+  // on DST-change mornings those differ, which used to save the time an hour off.
+  const firstPassMs = guessUtcMs - getTimezoneOffsetMinutes(timeZone, new Date(guessUtcMs)) * 60000;
+  const offsetMinutes = getTimezoneOffsetMinutes(timeZone, new Date(firstPassMs));
   return guessUtcMs - offsetMinutes * 60000;
 }
 

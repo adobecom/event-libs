@@ -1,5 +1,5 @@
 import { html } from '../../../../deps/htm-preact.js';
-import { useSessionGuide } from '../store/index.js';
+import { useSessionGuide, getDefaultDay } from '../store/index.js';
 import {
   sessions as sessionsSignal, liveStreamActiveIds as liveStreamActiveIdsSignal, sessionStateVersion,
 } from '../../../../utils/session-store.js';
@@ -7,16 +7,17 @@ import { Carousel } from './Carousel.js';
 import { TimeSlotRow } from './TimeSlotRow.js';
 import { NoResultsFound } from './NoResultsFound.js';
 import {
-  liveSessions, upcomingSessions, groupByStartTime, filterSessions, getRecommendedSessions,
+  liveSessions, upcomingSessions, groupByStartTime, filterSessions, getLiveRecommendedSessions,
   sessionsForDay, excludeOnDemandFormat, hasActiveSearchOrFilters,
 } from '../utils/session-filters.js';
 import { getNowMs, formatShortTime, formatTimezoneAbbr } from '../utils/time.js';
+import { useActiveScheduledIds } from '../utils/use-recommendation-schedule.js';
 
 export const buildLiveUpcomingView = () => LiveUpcomingView;
 
 export function LiveUpcomingView() {
   const { state } = useSessionGuide();
-  const { activeDay, guideConfig } = state;
+  const { activeDay, eventDays, guideConfig } = state;
   const sessions = sessionsSignal.value;
   const liveStreamActiveIds = liveStreamActiveIdsSignal.value;
   const activeFilters = state.activeFilters || {};
@@ -31,9 +32,16 @@ export function LiveUpcomingView() {
   const live = liveSessions(sessions, liveStreamActiveIds, activeDay, userTz, nowMs)
     .sort((a, b) => (a.startTimeUtc < b.startTimeUtc ? -1 : 1));
 
-  // Recommended sessions fill the live carousel when nothing is currently live
+  // Recommended sessions fill the live carousel when nothing is currently live.
+  const scheduledIds = useActiveScheduledIds(guideConfig.recommendationSchedule);
   const recommended = live.length === 0
-    ? getRecommendedSessions(sessions, guideConfig.recommendedSessions, activeDay, userTz)
+    ? getLiveRecommendedSessions(sessions, {
+      recommendedIds: guideConfig.recommendedSessions,
+      scheduledIds,
+      isCurrentDay: activeDay === getDefaultDay(eventDays, userTz),
+      activeDay,
+      userTz,
+    })
     : [];
 
   // Upcoming sessions have filters + search applied
