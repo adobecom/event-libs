@@ -87,10 +87,25 @@ The system automatically manages the following button states:
 - **Accessibility:** `tabindex="0"`
 
 ### 6. Event Closed State
-- **Trigger:** Event is full and waitlisting is disabled
+- **Trigger:** The selected registration path is full and waitlisting is disabled
 - **Text:** Retrieved from dictionary (`event-full-cta-text`)
 - **Appearance:** Disabled
 - **Accessibility:** `tabindex="-1"`
+
+### 7. Registration Closed State
+- **Trigger:** An explicit manual closure disables all RSVP buttons, including notification-pill links to `#rsvp-form`. A campaign link can also have its own closed status without closing other paths.
+- **Text:** Retrieved from dictionary (`registration-closed-cta-text`); defaults to “Registration is closed”
+- **Appearance:** Disabled
+- **Accessibility:** `aria-disabled="true"` and `tabindex="-1"`
+
+The standard RSVP path uses `registrationDetails.status` from the event response (or
+`base.status` from a supplied registration summary). `closed` on the base path can
+mean full without a waitlist; it does not close a campaign link. A supplied summary
+can provide the matching campaign's own status. Without it, existing event and
+campaign capacity checks still apply. The page does not request the permissioned
+summary endpoint. Event-wide closure requires
+`registrationDetails.settings.access.closeRegistration` or the supplied summary's
+`closeRegistration` to be explicitly `true`.
 
 ## Text Configuration
 
@@ -101,6 +116,7 @@ Button text is managed through the dictionary system. The following keys are use
 - `waitlisted-cta-text` - On waitlist text
 - `waitlist-cta-text` - Join waitlist text
 - `event-full-cta-text` - Event full text
+- `registration-closed-cta-text` - Registration is closed text
 
 ### Form error messages (RSVP form submit)
 
