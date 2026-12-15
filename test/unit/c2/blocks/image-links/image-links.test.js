@@ -102,6 +102,27 @@ describe('C2 image-links', () => {
     expect(el.querySelector('.image-links-header')).to.be.null;
   });
 
+  it('gives a tier grid the Milo C2 left-to-right stagger on its logo list', () => {
+    document.body.innerHTML = tierBody;
+    const el = document.querySelector('.image-links');
+    init(el);
+
+    const list = el.querySelector('ul.image-links-container');
+    expect(list.classList.contains('parallax-stagger-ltr')).to.be.true;
+    // Milo staggers the children of the class holder: each logo, not the header
+    expect([...list.children].every((li) => li.matches('.image-links-item'))).to.be.true;
+    expect(el.classList.contains('parallax-stagger-ltr')).to.be.false;
+  });
+
+  it('keeps the ticker logos without the stagger', () => {
+    document.body.innerHTML = tickerBody;
+    stubReducedMotion(false);
+    const el = document.querySelector('.image-links');
+    init(el);
+
+    expect(el.querySelector('.parallax-stagger-ltr')).to.be.null;
+  });
+
   it('removes the block when there are no logos', () => {
     document.body.innerHTML = emptyBody;
     const el = document.querySelector('.image-links');

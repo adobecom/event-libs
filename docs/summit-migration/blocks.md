@@ -41,7 +41,7 @@ Also on the branch: a `base-card` fix that keeps authored buttons centred.
 
 | Block | Variation | Why |
 |---|---|---|
-| `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. Its `ticker` option is no longer used: the home ribbon is Milo `logo-ticker` |
+| `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. The logos slide in left to right on scroll (Milo C2 `parallax-stagger-ltr`, from 768px). Its `ticker` option is no longer used: the home ribbon is Milo `logo-ticker` |
 | `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. The row leaves 4px for the `card-hover` outline, cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
 ### Net new blocks (5)

@@ -12,6 +12,7 @@ import { createTag } from '../../../utils/utils.js';
  * Variants: `large` | `medium` (default) | `small` set the tile size; `ticker` scrolls the
  * logos in one row with a pause/play button (static grid with reduced motion).
  * Logos are never cropped (object-fit: contain).
+ * Tier grids (not `ticker`) get Milo C2's `parallax-stagger-ltr` scroll entry on the logo list.
  */
 
 const SIZES = ['large', 'medium', 'small'];
@@ -109,7 +110,12 @@ export default function init(el) {
   const list = createTag('ul', { class: 'image-links-container' });
   logos.forEach((logo) => list.append(buildItem(logo)));
 
-  const content = el.classList.contains('ticker') ? decorateTicker(el, list) : [list];
+  const isTicker = el.classList.contains('ticker');
+  // Same scroll entry as Milo C2 card grids: the logos slide up into place one after another, left
+  // to right (Milo C2 styles run it from 768px and skip it for reduced motion; image-links.css
+  // gives Milo the column count). The ticker already moves, so it keeps still logos.
+  if (!isTicker) list.classList.add('parallax-stagger-ltr');
+  const content = isTicker ? decorateTicker(el, list) : [list];
   const hasHeader = header.textContent.trim() || header.querySelector('img, picture');
   el.replaceChildren(...(hasHeader ? [header] : []), ...content);
 }

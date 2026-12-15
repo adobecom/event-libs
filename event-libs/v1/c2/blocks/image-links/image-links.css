@@ -37,6 +37,37 @@
   margin: 0;
   padding: 0;
   list-style: none;
+
+  /* Milo C2 parallax-stagger-ltr (set by image-links.js) offsets each logo by its column and row */
+  --parallax-stagger-cols: var(--il-columns);
+}
+
+/* Logo grids of more than one row: like Milo's multi-row card grids, the stagger ends when the
+   grid reaches the top of the viewport, so the rows settle level (columns per size: see the
+   media queries at the end of this file) */
+@supports (animation-timeline: view()) {
+  @media (768px <= width < 1200px) {
+    .image-links:is(.medium, .small) .image-links-container.parallax-stagger-ltr:has(> :nth-child(5)),
+    .image-links.large .image-links-container.parallax-stagger-ltr:has(> :nth-child(4)) {
+      --parallax-range-end-name: exit-crossing;
+      --parallax-range-end-length: 0%;
+
+      /* stylelint-disable-next-line property-no-unknown -- scroll-driven animations (Milo C2) */
+      view-timeline-inset: 0 10%;
+    }
+  }
+
+  @media (width >= 1200px) {
+    .image-links.medium .image-links-container.parallax-stagger-ltr:has(> :nth-child(6)),
+    .image-links.large .image-links-container.parallax-stagger-ltr:has(> :nth-child(5)),
+    .image-links.small .image-links-container.parallax-stagger-ltr:has(> :nth-child(7)) {
+      --parallax-range-end-name: exit-crossing;
+      --parallax-range-end-length: 0%;
+
+      /* stylelint-disable-next-line property-no-unknown -- scroll-driven animations (Milo C2) */
+      view-timeline-inset: 0 10%;
+    }
+  }
 }
 
 .image-links .image-links-item {
