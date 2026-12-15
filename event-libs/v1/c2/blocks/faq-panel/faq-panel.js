@@ -42,6 +42,7 @@ export function buildItems(nodes, { nested = false } = {}) {
   nodes.forEach((node) => {
     if (node.nodeType === 1 && node.matches(QUESTION)) {
       const question = createTag('h4', { class: 'faq-panel-question' });
+      if (node.id) question.id = node.id;
       question.append(...node.childNodes);
       items.push({ question, answer: createTag('div', { class: 'faq-panel-answer' }) });
       return;
@@ -59,6 +60,7 @@ export function buildItems(nodes, { nested = false } = {}) {
 function buildCategory(titleCell, bodyCell, nested) {
   const heading = titleCell.querySelector('h1, h2, h3, h4, h5, h6');
   const label = createTag('h3', { class: 'faq-panel-category' });
+  if (heading?.id) label.id = heading.id;
   label.append(...(heading || titleCell).childNodes);
   const summary = createTag('summary', { class: 'faq-panel-trigger' }, [label, icon()]);
   const body = createTag('div', { class: 'faq-panel-body' }, buildItems([...bodyCell.childNodes], { nested }));
@@ -76,6 +78,74 @@ async function decorateCourseButtons(el) {
   } catch (e) {
     window.lana?.log(`faq-panel: could not decorate buttons: ${e.message}`, { tags: 'faq-panel' });
   }
+}
+
+/*
+ * Deep links: every category (h3) and question (h4) has an id, so `page#id` opens its row (and
+ * the row around it) and scrolls to it, and opening a category puts its id in the address bar.
+ * Authored heading ids are kept; otherwise the id is a slug of the text. An `ids-<prefix>` option
+ * puts `<prefix>-` in front of the new ids (e.g. `ids-full-day` gives `#full-day-<title>`, the
+ * ids of the source preconference page).
+ */
+export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// room for the sticky global navigation above a row scrolled into view
+const SCROLL_OFFSET = 120;
+
+function uniqueId(base) {
+  let id = base;
+  for (let n = 2; document.getElementById(id); n += 1) id = `${base}-${n}`;
+  return id;
+}
+
+function scrollToRow(target, behavior) {
+  const top = target.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion() ? 'instant' : behavior });
+}
+
+function openFromHash(el) {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (!id) return false;
+  const target = el.querySelector(`[id="${CSS.escape(id)}"]`);
+  if (!target) return false;
+  for (let d = target.closest('details'); d && el.contains(d); d = d.parentElement.closest('details')) {
+    d.dataset.fromHash = 'true';
+    d.open = true;
+  }
+  scrollToRow(target, 'instant');
+  // images and blocks above may still be loading: settle on the row once they have
+  setTimeout(() => scrollToRow(target, 'smooth'), 400);
+  return true;
+}
+
+function addDeepLinks(el) {
+  const prefixOption = [...el.classList].find((c) => c.startsWith('ids-'));
+  const prefix = prefixOption ? `${prefixOption.slice(4)}-` : '';
+  el.querySelectorAll('.faq-panel-category, .faq-panel-question').forEach((heading) => {
+    // authored ids are kept, unless an ids-<prefix> option asks for prefixed ids
+    if (heading.id && !prefix) return;
+    const slug = slugify(heading.textContent);
+    if (!slug) return;
+    heading.removeAttribute('id');
+    heading.id = uniqueId(`${prefix}${slug}`);
+  });
+  const courses = el.classList.contains('courses');
+  el.querySelectorAll('details').forEach((details) => {
+    details.addEventListener('toggle', () => {
+      const fromHash = details.dataset.fromHash === 'true';
+      delete details.dataset.fromHash;
+      if (!details.open || fromHash) return;
+      const heading = details.querySelector(':scope > summary :is(.faq-panel-category, .faq-panel-question)');
+      if (heading?.id && window.location.hash !== `#${heading.id}`) {
+        window.history.pushState(null, '', `#${heading.id}`);
+      }
+      // courses: bring the opened course to the top of the screen (source preconference page)
+      if (courses) setTimeout(() => scrollToRow(details, 'smooth'), 360);
+    });
+  });
+  openFromHash(el);
+  window.addEventListener('hashchange', () => openFromHash(el));
 }
 
 export default async function init(el) {
@@ -123,5 +193,6 @@ export default async function init(el) {
   el.querySelectorAll('.faq-panel-row, :scope > .faq-panel-card').forEach((row) => {
     row.classList.add('parallax-move-up', 'parallax-opacity');
   });
+  addDeepLinks(el);
   if (el.classList.contains('courses')) await decorateCourseButtons(el);
 }

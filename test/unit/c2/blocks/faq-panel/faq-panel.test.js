@@ -1,6 +1,6 @@
 import { expect } from '@esm-bundle/chai';
 import { readFile } from '@web/test-runner-commands';
-import init from '../../../../../event-libs/v1/c2/blocks/faq-panel/faq-panel.js';
+import init, { slugify } from '../../../../../event-libs/v1/c2/blocks/faq-panel/faq-panel.js';
 
 const body = await readFile({ path: './mocks/faq.html' });
 
@@ -95,5 +95,65 @@ describe('C2 faq-panel', () => {
     expect(rows[0].querySelector('.faq-panel-category').textContent).to.equal('First category');
     expect(rows[1].querySelector('.faq-panel-category').textContent).to.equal('Second category');
     expect(rows[1].querySelector('.faq-panel-question').textContent).to.equal('Question two?');
+  });
+
+  describe('deep links', () => {
+    const panel = (cls = '', h3 = '<h3 id="authored-id">Adobe Summit overview</h3>') => `
+      <div class="faq-panel ${cls}">
+        <div><div>${h3}</div><div><h4>What is Adobe Summit?</h4><p>The premier conference.</p></div></div>
+        <div><div><h3>Know what’s working: dive in</h3></div><div><h4>When?</h4><p>March.</p></div></div>
+      </div>`;
+    const setup = (html) => {
+      document.body.innerHTML = html;
+      const el = document.querySelector('.faq-panel');
+      return init(el).then(() => el);
+    };
+
+    afterEach(() => {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    });
+
+    it('slugifies text: lowercase, non-alphanumeric runs become one dash, trimmed', () => {
+      expect(slugify(' Know what’s working — dive in! ')).to.equal('know-what-s-working-dive-in');
+    });
+
+    it('keeps authored heading ids and gives the other categories and questions slug ids', async () => {
+      const el = await setup(panel());
+      const cats = el.querySelectorAll('.faq-panel-category');
+      expect(cats[0].id).to.equal('authored-id');
+      expect(cats[1].id).to.equal('know-what-s-working-dive-in');
+      expect(el.querySelector('.faq-panel-question').id).to.equal('what-is-adobe-summit');
+    });
+
+    it('ids-<prefix> puts the prefix in front of every row id', async () => {
+      const el = await setup(panel('ids-full-day'));
+      const cats = el.querySelectorAll('.faq-panel-category');
+      expect(cats[0].id).to.equal('full-day-adobe-summit-overview');
+      expect(cats[1].id).to.equal('full-day-know-what-s-working-dive-in');
+    });
+
+    it('opens the row named in the address on load, including its category for a question', async () => {
+      window.history.replaceState(null, '', '#when');
+      const el = await setup(panel());
+      const rows = el.querySelectorAll('details');
+      expect(rows[0].open).to.be.false;
+      expect(rows[1].open).to.be.true;
+    });
+
+    it('opens the row when the address hash changes', async () => {
+      const el = await setup(panel());
+      window.history.replaceState(null, '', '#authored-id');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      expect(el.querySelector('details').open).to.be.true;
+    });
+
+    it('puts the id of an opened category in the address', async () => {
+      const el = await setup(panel());
+      const details = el.querySelectorAll('details')[1];
+      details.open = true;
+      await new Promise((resolve) => { details.addEventListener('toggle', resolve, { once: true }); });
+      await new Promise((resolve) => { setTimeout(resolve, 0); });
+      expect(window.location.hash).to.equal('#know-what-s-working-dive-in');
+    });
   });
 });
