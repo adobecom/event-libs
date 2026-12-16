@@ -185,12 +185,13 @@ describe('Adobe Event Service API', () => {
       expect(lanaLogStub.firstCall.args[0]).to.include('event-123');
     });
 
-    it('should log a 404 (no attendee yet) as info, not error, since it is expected control flow', async () => {
+    it('should log a 404 (no attendee yet) as debug, not error, since it is expected control flow', async () => {
       sandbox.stub(window, 'fetch').resolves({ text: () => 'Not found', ok: false, status: 404 });
       const lanaLogStub = sandbox.stub(window.lana, 'log');
       await api.getAttendee('event-123');
       expect(lanaLogStub.calledOnce).to.equal(true);
-      expect(lanaLogStub.firstCall.args[1].severity).to.equal('info');
+      expect(lanaLogStub.firstCall.args[0]).to.include('No attendee record yet for event event-123');
+      expect(lanaLogStub.firstCall.args[1].severity).to.equal('debug');
       expect(lanaLogStub.firstCall.args[1]).to.not.have.property('sampleRate');
     });
 
@@ -218,12 +219,13 @@ describe('Adobe Event Service API', () => {
       expect(error.error).to.equal('Attendee not found');
     });
 
-    it('should log a 404 (no attendee yet) as info, not error, since it is expected control flow', async () => {
+    it('should log a 404 (no attendee yet) as debug, not error, since it is expected control flow', async () => {
       sandbox.stub(window, 'fetch').resolves({ text: () => 'Not found', ok: false, status: 404 });
       const lanaLogStub = sandbox.stub(window.lana, 'log');
       await api.getEventAttendee('event-123');
       expect(lanaLogStub.calledOnce).to.equal(true);
-      expect(lanaLogStub.firstCall.args[1].severity).to.equal('info');
+      expect(lanaLogStub.firstCall.args[0]).to.include('No attendee record yet for event event-123');
+      expect(lanaLogStub.firstCall.args[1].severity).to.equal('debug');
       expect(lanaLogStub.firstCall.args[1]).to.not.have.property('sampleRate');
     });
 
