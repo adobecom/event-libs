@@ -20,7 +20,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 
 | Status | Rows |
 |---|---|
-| Done | 70 |
+| Done | 69 |
 | Done (draft copy) | 7 |
 | Partly done | 7 |
 | Decided | 6 |
@@ -32,7 +32,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | Open: REBUILD files | 31 |
 | Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
-| Open: Milo C2 default | 0 |
+| Open: Milo C2 default | 1 |
 | Open: shared global nav | 0 |
 | Skipped (earlier decision) | 8 |
 
@@ -208,7 +208,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | SPKON-11 | P2 | Speaker modal close control `button.dialog-close` | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 base-card and modal as on adobe.com (no speaker-card or modal redesign) |
 | SPKON-12 | P3 | Speaker modal accessibility details | Resolved: follow Milo C2, as on adobe.com | Milo modal already names the dialog from the bio heading (aria-label) and moves focus into it |
 | SPKON-13 | P2 | S1 "Featured speakers" / S3 "Session speakers" (`rich-content` h2 `.he | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
-| SPKON-14 | P3 | Duplicate element IDs | Done | Milo branch: inlined fragment ids that already exist get a -2 suffix (36 duplicates gone) |
+| SPKON-14 | P3 | Duplicate element IDs | Open: Milo C2 default | reopened: the inline-fragment id fix was removed from core Milo (PR #7308 review); needs an opt-in fragment flag in Milo. 36 duplicate heading ids, no visual effect |
 | SPKON-15 | P3 | Modal role line content | Done | role line: the stray space before the comma removed (30 speaker bios) |
 | SPON-01 | P2 | All `image-links` tiers (S1–S7) | Done | image-links: a short last row is centred under the tier heading (wrapping row of equal tiles) |
 | SPON-02 | P2 | All `image-links` tiers | Resolved: follow Milo C2, as on adobe.com | content runs 1600px at 1920, as Milo C2 on adobe.com (design team 2026-12-16) |
