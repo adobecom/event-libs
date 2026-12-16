@@ -201,3 +201,23 @@
     margin-top: -7%;
   }
 }
+
+/* quote slide-in (quote-mosaic.js slideIn), from 1024px, as on the source */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .quote-mosaic.has-slide-in :is(.quote-mosaic-text, .quote-mosaic-cite) {
+    transform: translateX(-60px);
+  }
+
+  .quote-mosaic.has-slide-in.is-in-view :is(.quote-mosaic-text, .quote-mosaic-cite) {
+    animation: quote-mosaic-slide-in 0.3s cubic-bezier(0, 0, 0.58, 1) 0.05s forwards;
+  }
+
+  .quote-mosaic.has-slide-in.is-in-view .quote-mosaic-cite {
+    animation-delay: 0.1s;
+  }
+}
+
+@keyframes quote-mosaic-slide-in {
+  from { transform: translateX(-60px); }
+  to { transform: translateX(0); }
+}

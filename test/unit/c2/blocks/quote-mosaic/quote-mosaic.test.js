@@ -89,4 +89,23 @@ describe('C2 quote-mosaic', () => {
     expect(removeListener.calledWith('resize')).to.equal(true);
     expect(removeListener.calledWith('scroll')).to.equal(true);
   });
+
+  it('slides the quote in the first time the block comes into view', () => {
+    stubMotion(false);
+    let callback;
+    const disconnect = sinon.spy();
+    sinon.stub(window, 'IntersectionObserver').callsFake((cb) => {
+      callback = cb;
+      return { observe: () => {}, disconnect, unobserve: () => {} };
+    });
+    const el = document.querySelector('.quote-mosaic');
+    init(el);
+    expect(el.classList.contains('has-slide-in')).to.equal(true);
+    expect(el.classList.contains('is-in-view')).to.equal(false);
+    callback([{ isIntersecting: false }], { disconnect });
+    expect(el.classList.contains('is-in-view')).to.equal(false);
+    callback([{ isIntersecting: true }], { disconnect });
+    expect(el.classList.contains('is-in-view')).to.equal(true);
+    expect(disconnect.called).to.equal(true);
+  });
 });

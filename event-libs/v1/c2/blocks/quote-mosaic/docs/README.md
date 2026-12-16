@@ -20,4 +20,6 @@ A quote beside columns of photos that drift past each other as the page scrolls.
 | 768px and up | Quote beside the photos |
 | 1024px and up | Three columns that move as the page scrolls |
 
-The photos stay still below 1024px and with reduced motion. First used on the Adobe Summit agenda and online pages.
+From 1024px the quote and its attribution slide in from the left (60px, 0.3s) the first time the block comes into view, as on the source.
+
+The photos and the quote stay still below 1024px and with reduced motion. First used on the Adobe Summit agenda and online pages.

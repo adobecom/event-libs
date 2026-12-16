@@ -9,8 +9,9 @@
  * `Base Card (heading-super)` cards whose heading is "95%"). The block itself renders nothing
  * (hidden, so it takes no grid cell in a `four-up` section). Targets: base-card headings with
  * `heading-super`; the first number in the heading is animated, text around it (%, +, $) is kept.
- * The authored value is what search engines, no-JS and reduced-motion users get; while counting,
- * the heading carries the final value as its accessible name.
+ * The authored value is what search engines, no-JS and reduced-motion users get. While counting,
+ * the heading holds two spans: the counting number (aria-hidden) and the final value, visually
+ * hidden, so assistive tech always reads the final value.
  */
 
 export const DURATION = 1500;
@@ -51,12 +52,26 @@ export function formatStat(stat, value) {
 // latest run per heading: a run started while another is still counting replaces it
 const runs = new WeakMap();
 
+/** The heading's counting span (aria-hidden), next to a visually hidden final value. */
+function countingSpan(el, finalText) {
+  const existing = el.querySelector(':scope > .count-up-number');
+  if (existing) return existing;
+  const number = document.createElement('span');
+  number.className = 'count-up-number';
+  number.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.className = 'count-up-label';
+  label.textContent = finalText;
+  el.replaceChildren(number, label);
+  return number;
+}
+
 export function countUp(el, stat, duration = DURATION) {
   return new Promise((resolve) => {
     const finalText = formatStat(stat, stat.value);
     const run = {};
     runs.set(el, run);
-    el.setAttribute('aria-label', finalText);
+    const number = countingSpan(el, finalText);
     const start = performance.now();
     const step = (now) => {
       if (runs.get(el) !== run) {
@@ -64,15 +79,11 @@ export function countUp(el, stat, duration = DURATION) {
         return;
       }
       const t = Math.min(1, (now - start) / duration);
-      el.textContent = formatStat(stat, t < 1 ? Math.floor(stat.value * t) : stat.value);
-      if (t < 1) {
-        requestAnimationFrame(step);
-      } else {
-        el.removeAttribute('aria-label');
-        resolve();
-      }
+      number.textContent = formatStat(stat, t < 1 ? Math.floor(stat.value * t) : stat.value);
+      if (t < 1) requestAnimationFrame(step);
+      else resolve();
     };
-    el.textContent = formatStat(stat, 0);
+    number.textContent = formatStat(stat, 0);
     requestAnimationFrame(step);
   });
 }

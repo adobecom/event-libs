@@ -5,6 +5,8 @@ import init, { parseStat, formatStat, countUp } from '../../../../../event-libs/
 
 const statsBody = await readFile({ path: './mocks/stats.html' });
 const undecoratedBody = await readFile({ path: './mocks/undecorated.html' });
+// the number on screen (the counting span once a count has started)
+const shown = (h) => (h.querySelector('.count-up-number') || h).textContent;
 
 function stubReducedMotion(matches) {
   return sinon.stub(window, 'matchMedia').returns({
@@ -56,14 +58,16 @@ describe('C2 count-up', () => {
   it('counts a heading up to its authored value and restores it', async () => {
     const h = document.querySelector('h3');
     const done = countUp(h, parseStat('95%'), 30);
-    expect(h.textContent).to.equal('0%');
-    expect(h.getAttribute('aria-label')).to.equal('95%');
+    expect(shown(h)).to.equal('0%');
+    // assistive tech reads the final value; the counting number is hidden from it
+    expect(h.querySelector('.count-up-label').textContent).to.equal('95%');
+    expect(h.querySelector('.count-up-number').getAttribute('aria-hidden')).to.equal('true');
     tick(15);
-    expect(h.textContent).to.equal('47%');
+    expect(shown(h)).to.equal('47%');
     tick(30);
     await done;
-    expect(h.textContent).to.equal('95%');
-    expect(h.hasAttribute('aria-label')).to.equal(false);
+    expect(shown(h)).to.equal('95%');
+    expect(h.querySelector('.count-up-label').textContent).to.equal('95%');
   });
 
   it('hides itself and counts each number when it comes into view', () => {
@@ -79,11 +83,11 @@ describe('C2 count-up', () => {
     expect(observers[0].observe.calledWith(other)).to.equal(false);
 
     observers[0].callback([{ target: first, isIntersecting: false }]);
-    expect(first.textContent).to.equal('95%');
+    expect(shown(first)).to.equal('95%');
 
     observers[0].callback([{ target: first, isIntersecting: true }, { target: second, isIntersecting: true }]);
-    expect(first.textContent).to.equal('0%');
-    expect(second.textContent).to.equal('0+');
+    expect(shown(first)).to.equal('0%');
+    expect(shown(second)).to.equal('0+');
     expect(other.textContent).to.equal('Keynotes');
     expect(observers[0].disconnect.called).to.equal(false);
   });
@@ -94,14 +98,14 @@ describe('C2 count-up', () => {
     const first = countUp(h, stat, 20);
     tick(20);
     await first;
-    expect(h.textContent).to.equal('95%');
+    expect(shown(h)).to.equal('95%');
     const again = countUp(h, stat, 20);
-    expect(h.textContent).to.equal('0%');
+    expect(shown(h)).to.equal('0%');
     tick(10);
-    expect(h.textContent).to.equal('47%');
+    expect(shown(h)).to.equal('47%');
     tick(20);
     await again;
-    expect(h.textContent).to.equal('95%');
+    expect(shown(h)).to.equal('95%');
   });
 
   it('a restart replaces a count still running', async () => {
@@ -111,8 +115,8 @@ describe('C2 count-up', () => {
     const second = countUp(h, stat, 20);
     tick(20);
     await Promise.all([first, second]);
-    expect(h.textContent).to.equal('95%');
-    expect(h.hasAttribute('aria-label')).to.equal(false);
+    expect(shown(h)).to.equal('95%');
+    expect(h.querySelector('.count-up-label').textContent).to.equal('95%');
     expect(frames).to.have.lengthOf(0);
   });
 
@@ -133,7 +137,7 @@ describe('C2 count-up', () => {
     expect(observers[0].observe.calledWith(first)).to.equal(true);
     expect(observers[0].observe.calledWith(second)).to.equal(true);
     observers[0].callback([{ target: first, isIntersecting: true }]);
-    expect(first.textContent).to.equal('0%');
+    expect(shown(first)).to.equal('0%');
   });
 
   it('scans again when the stat cards appear after Count Up', async () => {

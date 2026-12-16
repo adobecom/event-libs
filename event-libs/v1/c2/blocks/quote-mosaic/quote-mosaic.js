@@ -16,6 +16,9 @@ import { createTag } from '../../../utils/utils.js';
  * beside 2 columns from 768px, 3 columns from 1024px. From 1024px the columns move vertically
  * with scroll progress through the viewport (TRAVEL px in total; column 1 up, column 2 down,
  * column 3 up from a lower start). Static, staggered layout under reduced motion and below 1024px.
+ * From 1024px the quote and its attribution slide in from the left (60px, 0.3s, 0.05s apart) the
+ * first time the block scrolls into view, like the source (.animate-slide-stagger); not with
+ * reduced motion.
  */
 
 export const TRAVEL = 364;
@@ -113,6 +116,18 @@ function animate(el, columns) {
   return teardown;
 }
 
+/** Quote slide-in: `has-slide-in` holds the text off to the left until `is-in-view` (CSS). */
+export function slideIn(el) {
+  if (!('IntersectionObserver' in window)) return;
+  el.classList.add('has-slide-in');
+  const observer = new IntersectionObserver((entries, obs) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    el.classList.add('is-in-view');
+    obs.disconnect();
+  }, { threshold: 0.1 });
+  observer.observe(el);
+}
+
 export default function init(el) {
   const rows = [...el.querySelectorAll(':scope > div')];
   const quoteCell = rows[0]?.querySelector(':scope > div');
@@ -122,4 +137,5 @@ export default function init(el) {
   el.replaceChildren(quote, tiles);
   const columns = [...tiles.children];
   if (columns.length) animate(el, columns);
+  slideIn(el);
 }
