@@ -42,7 +42,8 @@ Also on the branch:
 - below 768px, a `grid-width-*` card grid stays a grid, so stacked cards keep their 40px gap (they touched);
 - 40px between wrapped card rows at every width (it was 8px from 1280px);
 - photo tiles without a link take keyboard focus, so their list can be revealed;
-- a garage-door band that ends the page doesn't shift (it pulled the footer up over its photo).
+- a garage-door band that ends the page doesn't shift (it pulled the footer up over its photo);
+- ids in inlined fragments that already exist on the page get a `-2` suffix (the speakers page listed 36 heading ids twice).
 
 **Dropped:** these styles only tuned typography or spacing to match the published pages, so the pages now follow C2. They were `page-intro`, `w-800`…`w-1100`, `small-title`, `inline-list`, `list-columns`, `narrow-text`, `info-grid`, `card-pair` and `max-width-10`. The rounded overlaps use Milo's own `rounded-corners` styles.
 
