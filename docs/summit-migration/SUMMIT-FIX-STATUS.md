@@ -188,7 +188,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | PRICING-05 | P2 | Option cards width and gaps | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
 | PRICING-06 | P2 | Pricing modules container width | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com (content runs 1600px at 1920, no 1200px cap) |
 | PRICING-07 | P2 | Section rhythm: hero → cards → modules | Resolved: follow Milo C2, as on adobe.com | the REBUILD uses page CSS with raw px; design team 2026-12-16: Milo C2 section spacing tokens, as on adobe.com |
-| PRICING-08 | P2 | White panel end over the quote photo, and the footer join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
+| PRICING-08 | P2 | White panel end over the quote photo, and the footer join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440); 2026-12-16 fix: the white background had hidden the "Preconference and add-ons" panel (Pricing Panel now paints above section backgrounds) |
 | PRICING-09 | P2 | Group / single price columns wrap "per pass" | Done | pricing-panel price layout (REBUILD values from the row) |
 | PRICING-10 | P2 | Hero h1 column and description | Resolved: follow Milo C2, as on adobe.com | the REBUILD narrows the hero with page CSS (900px); design team 2026-12-16: Milo C2 Rich Content columns, as on adobe.com |
 | PRICING-11 | P3 | Price date labels: tier name placement | Done | pricing-panel price layout (REBUILD values from the row) |
