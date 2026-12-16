@@ -34,6 +34,7 @@
 14. **Preconference REBUILD files:** copy and session ids already matched the live page. FAQ Panel deep links now land below the sticky navigation (all FAQ Panel pages). The rebuild's page CSS (columns, spacing, a phone crop for the certifications promo) was not used: Milo C2 as on adobe.com.
 15. **Hotels REBUILD files:** the health and safety band uses the live photo crops per width, and the Venetian map and LVCVA links open in a new window (`#_blank`), as on live. The rebuild's page CSS (792px card grid, 1100px hero, raw px spacing) was not used: Milo C2 as on adobe.com.
 16. **Certifications REBUILD files:** copy, links and all 27 exam ids already matched the live page; nested exam deep links open their category and land below the navigation. The rebuild's page CSS (columns, spacing) was not used: Milo C2 as on adobe.com.
+17. **Agenda REBUILD files:** copy, links and the Awards photo crops already matched the live page; the Awards "Learn more" now opens in a new window (`#_blank`), as on live. The rebuild's page CSS (1200 / 1360px containers, per-card stagger offsets, raw px spacing) was not used: Milo C2 as on adobe.com.
 
 **Status:** 15 pages are in DA, previewed and not published, in two places:
 

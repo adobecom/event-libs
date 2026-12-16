@@ -1,6 +1,6 @@
 # Summit fix list: status
 
-Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend, preconference, hotels and certifications REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
+Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend, preconference, hotels, certifications and agenda REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
 
 Re-review only rows marked Done or Partly done; the others are waiting on the owner named in their status.
 
@@ -22,14 +22,14 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 |---|---|
 | Done | 77 |
 | Done (draft copy) | 7 |
-| Partly done | 4 |
+| Partly done | 3 |
 | Decided | 6 |
 | Resolved: Milo C2 type, as on adobe.com | 23 |
-| Resolved: follow Milo C2, as on adobe.com | 54 |
+| Resolved: follow Milo C2, as on adobe.com | 60 |
 | Resolved: matches adobe.com | 7 |
 | Not done yet | 0 |
 | Open: design team | 0 |
-| Open: REBUILD files | 6 |
+| Open: REBUILD files | 1 |
 | Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
 | Open: Milo C2 default | 1 |
@@ -72,16 +72,16 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | AGENDA-01 | P1 | Agenda tabs / `tabs center pill` | Done | Milo branch Tabs (fit) |
 | AGENDA-02 | P2 | Agenda tabs / pill styling and spacing | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | AGENDA-03 | P2 | Day schedule, in-person and online panels | Skipped (earlier decision) | reverse block choices already made (faq-panel, one schedule) |
-| AGENDA-04 | P2 | Day grid (≥1200) / width | Open: REBUILD files | page widths and quote insets |
+| AGENDA-04 | P2 | Day grid (≥1200) / width | Resolved: follow Milo C2, as on adobe.com | the rebuild sets live widths in page CSS (1200 / 1360px containers, per-card stagger offsets); design team 2026-12-16: Milo C2 grids and widths, as on adobe.com |
 | AGENDA-05 | P2 | Day cards / hover overlay accessibility | Done | photo tiles take focus (tabindex 0), reveal on focus, 0.85s fade |
 | AGENDA-06 | P2 | Awards h2 and agenda heading h2 | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | AGENDA-07 | P2 | Agenda heading / motion | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
-| AGENDA-08 | P2 | Info grid panel → Awards band → agenda panel | Partly done | rounding moved to the neighbouring sections; Awards min-height, crops and body caps need REBUILD |
-| AGENDA-09 | P2 | Info grid / columns, width and row gap | Open: REBUILD files | page widths and quote insets |
-| AGENDA-10 | P2 | Hero / `rich-content center narrow` | Open: REBUILD files | hero / band art direction, crops and text columns |
-| AGENDA-11 | P2 | Hero → info grid rhythm | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| AGENDA-08 | P2 | Info grid panel → Awards band → agenda panel | Resolved: follow Milo C2, as on adobe.com | rounding moved to the neighbouring sections; the Awards photo already uses the live phone / tablet / desktop crops. Band min-height and body width are page CSS in the rebuild: Milo C2, as on adobe.com. Also: the Awards "Learn more" opens in a new window, as on live |
+| AGENDA-09 | P2 | Info grid / columns, width and row gap | Resolved: follow Milo C2, as on adobe.com | the rebuild sets live widths in page CSS (1200 / 1360px containers, per-card stagger offsets); design team 2026-12-16: Milo C2 grids and widths, as on adobe.com |
+| AGENDA-10 | P2 | Hero / `rich-content center narrow` | Resolved: follow Milo C2, as on adobe.com | the rebuild sets the hero column in page CSS; Milo C2 Rich Content columns, as on adobe.com |
+| AGENDA-11 | P2 | Hero → info grid rhythm | Resolved: follow Milo C2, as on adobe.com | the rebuild sets live padding in page CSS (raw px); Milo C2 section spacing tokens, as on adobe.com |
 | AGENDA-12 | P2 | Quote mosaic / quote slide-in | Done | quote slide-in from 1024px (source values) |
-| AGENDA-13 | P3 | Disclaimer "Agenda subject to change" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| AGENDA-13 | P3 | Disclaimer "Agenda subject to change" | Resolved: follow Milo C2, as on adobe.com | the rebuild sets live padding in page CSS (raw px); Milo C2 section spacing tokens, as on adobe.com |
 | AGENDA-14 | P3 | Info grid / heading-5 tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | ATTEND-01 | P1 | Info grid (S1) base-card row gap | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
 | ATTEND-02 | P2 | Hero (S0) band height, crop and copy position | Done | hero photo crops per width from the live page (Milo section background: phone, tablet, desktop; the 1920px crop has no Milo tier, desktop keeps the 1024px crop live shows at 1440). Band height and copy column follow Milo C2 (design team 2026-12-16), not the rebuild page CSS |
