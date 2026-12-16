@@ -20,7 +20,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 
 | Status | Rows |
 |---|---|
-| Done | 69 |
+| Done | 70 |
 | Done (draft copy) | 7 |
 | Partly done | 7 |
 | Decided | 6 |
@@ -30,7 +30,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | Not done yet | 0 |
 | Open: design team | 0 |
 | Open: REBUILD files | 31 |
-| Open: content owner | 6 |
+| Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
 | Open: Milo C2 default | 0 |
 | Open: shared global nav | 0 |
@@ -100,7 +100,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | ATTEND-16 | P3 | Info-grid card title tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | ATTEND-17 | P3 | Stats heading tracking below 1024 | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | ATTEND-18 | P3 | Source line "Source: 2026 attendee survey results" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
-| BAS-01 | P1 | Section 2 "Sponsorship interest form" | Open: content owner | sponsor form: needs the form id (no C2 Marketo block) |
+| BAS-01 | P1 | Section 2 "Sponsorship interest form" | Done | event-libs Sponsor Form: same fields and systems as the source (sponsor lead action on Adobe I/O Runtime, subscription API on opt-in); dry run on previews, posts for real on the production domain or with ?sponsor-form=live; not tested end to end (no test lead sent) |
 | BAS-02 | P2 | Section 2 h2 `heading-2` "Sponsorship interest form" | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | BAS-03 | P2 | Page metadata | Done (draft copy) | sponsorship description (review copy) |
 | BAS-04 | P3 | Section 3 `aside-c2 media-first` foreground | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |

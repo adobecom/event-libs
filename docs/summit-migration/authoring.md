@@ -122,6 +122,7 @@ In `Section Metadata` → `style`:
 | `Quote Mosaic` | Row 1: quote and attribution. Row 2: three cells of photos |
 | `Media Split Hero` (`media-end`) | One cell with the video or picture, one with the text |
 | `Count Up` | Empty block after the stat cards |
+| `Sponsor Form` | Row 1: heading and intro. Then `endpoint`, `event-host`, `subscription`, `redirect`, `consent` (and optional `error`) rows. Previews do a dry run; `?sponsor-form=live` sends for real |
 
 Details: event-libs blocks in `event-libs/v1/c2/blocks/<name>/docs/README.md`; Milo blocks in `libs/c2/blocks/<name>/` on Milo.
 

@@ -17,7 +17,7 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
 | 3 | Variations on Milo blocks | 13 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 2 | `image-links`, `event-carousel` (below) |
-| 5 | Net new blocks | 5 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up` (below) |
+| 5 | Net new blocks | 6 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up`, `sponsor-form` (below) |
 
 ### Variations on Milo blocks (13, Milo branch `summit-na`)
 
@@ -55,7 +55,7 @@ Also on the branch:
 | `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. The logos slide in left to right on scroll (Milo C2 `parallax-stagger-ltr`, from 768px); a short last row is centred under the tier heading. Its `ticker` option is no longer used: the home ribbon is Milo `logo-ticker` |
 | `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. The row leaves 4px for the `card-hover` outline, cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
-### Net new blocks (5)
+### Net new blocks (6)
 
 | Block | Pages | Why nothing existing fit |
 |---|---|---|
@@ -64,6 +64,7 @@ Also on the branch:
 | `quote-mosaic` | agenda, summit-online | No block animates photo columns on scroll; Milo `quote` / `social-proof` show one image |
 | `media-split-hero` | none of the 15 pages any more: the three online pages open with the light page intro (review D10). Kept in event-libs | Milo openers put text over the video; the source puts the video beside a solid panel |
 | `count-up` | attend | No Milo or event-libs block animates numbers |
+| `sponsor-form` | become-a-sponsor | The source form posts to the sponsor lead action (Adobe I/O Runtime) and the subscription API; Milo's forms (Marketo, email collection) and event-libs' forms (event registration, mailing list) post elsewhere |
 
 ## Page patterns
 
@@ -111,7 +112,6 @@ Also on the branch:
 | Home Figma items outside the review: registration ribbon, featured + 3-up cards, "Level up" hover list, quote carousel, router marquee | Not migrated |
 | Pricing "Terms" side panels | Not migrated |
 | Sponsor detail side panels | Logos link to the sponsor's site |
-| Sponsor interest form fields | Heading and intro only |
 | Speaker search and filters | Full list (one grid from 3 inline fragments), 72 shown first |
 | Tablet / mobile hero videos, personalised offer text | Desktop video everywhere; default text only |
 | Pricing quote carousel | One slide |
