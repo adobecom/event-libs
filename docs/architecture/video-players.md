@@ -31,6 +31,15 @@ ASL replacement, or concurrent-video selection.
 worker's MR hold/end rules. See the [timing QA contract](timing-framework.md#timing-qa);
 do not implement a player-side-only approximation.
 
+When an `aslid` is configured, MR renders its own `#asl-button`, whose inline
+handler calls `window.__mr_player.toggleMedia()`. Every toggle (on or off)
+disposes the player and synchronously re-embeds an absolutely positioned one in
+`#mr-adobe`, which collapses to 0px unless the container has `isASL`. Both blocks
+watch the container's direct children with a `MutationObserver` (`#initASL`)
+and, on each re-embed, add `isASL` and move the stream-end listener to the new
+player. Don't go back to polling for or listening on the button: it can render
+late on slow connections, be re-rendered by MR, or be bypassed entirely.
+
 ## Other player surfaces
 
 | Surface | Player and scheduling ownership |
