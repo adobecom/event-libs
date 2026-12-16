@@ -90,3 +90,28 @@ describe('parse-config/filterCategories', () => {
     expect(config).to.not.have.property('authoredFilterCategories');
   });
 });
+
+describe('parse-config/recommendationSchedule', () => {
+  it('is [] for configs authored before scheduling existed', () => {
+    const config = parseSessionsGuideConfig(elWithConfig({ recommendedSessions: ['a'] }));
+    expect(config.recommendationSchedule).to.deep.equal([]);
+    expect(config.recommendedSessions).to.deep.equal(['a']);
+  });
+
+  it('normalizes authored windows and drops the ones the guide cannot evaluate', () => {
+    window.lana = { log: () => {} };
+    const config = parseSessionsGuideConfig(elWithConfig({
+      recommendationSchedule: [
+        {
+          id: 'w1', label: 'Morning', startDateTime: 1000, endDateTime: 2000, recommendedSessions: ['a'],
+        },
+        {
+          id: 'w2', label: '', startDateTime: null, endDateTime: 2000, recommendedSessions: ['b'],
+        },
+      ],
+    }));
+    expect(config.recommendationSchedule).to.deep.equal([{
+      id: 'w1', label: 'Morning', startMs: 1000, endMs: 2000, sessionIds: ['a'],
+    }]);
+  });
+});

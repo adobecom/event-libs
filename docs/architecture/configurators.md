@@ -115,7 +115,22 @@ The guide editor configures presentation and capabilities for one guide instance
 - `swimlaneOrder`: ordered `{ track, displayName, enabled }` entries seeded from
   primary tracks and override-lane labels.
 - `recommendedSessions`: curated session IDs/order, used by the guide's
-  Live/Recommended and on-demand views, not Homepage featured cards.
+  Live/Recommended and on-demand views, not Homepage featured cards. It is the
+  default list: on Live & Upcoming each ID shows only on its own air day.
+- `recommendationSchedule` (optional, MWPW-214345): time windows
+  `{ id, label, startDateTime, endDateTime, recommendedSessions }` with epoch-ms
+  bounds authored in America/Los_Angeles. A window is active from its start
+  (inclusive) to its end (exclusive). While any window is active, its sessions
+  replace the default list (overlaps combine in authored order, de-duplicated),
+  regardless of air day, on the day tab that stands for "now" (`getDefaultDay`)
+  and in On demand. Other day tabs, an empty match, and configs without windows
+  keep the default list. Recommended still hides while anything is live, and the
+  on-demand Format stays out of the live carousel. `parse-config.js` drops windows
+  it can't evaluate; `useActiveScheduledIds` re-renders at the next window
+  boundary, and at local midnight while windows remain (the "now" tab moves on),
+  because the session-state ticker only fires on session transitions. The
+  editor rejects wall times in the spring-forward gap and tolerates malformed
+  saved windows (shown as Incomplete) so authors can fix them.
 
 Save writes the library; Copy Link can also export the current unsaved edits.
 [utils.js](../../event-libs/session-guide-configurator/utils.js) builds the
