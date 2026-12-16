@@ -3,7 +3,7 @@ import init from '../../../../../event-libs/v1/c2/blocks/promo-variants/promo-va
 
 const page = () => `
   <div class="section">
-    <div class="rich-content"><div><div>
+    <div class="rich-content" data-block-status="loaded"><div><div>
       <p class="eyebrow">Pricing</p>
       <h1>Early Bird pricing available until December 31.</h1>
       <p>Save US$400 on a full conference in-person pass and pay just $1,895.</p>

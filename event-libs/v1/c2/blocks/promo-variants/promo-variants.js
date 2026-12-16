@@ -43,19 +43,26 @@ export function applyVariant(section, variant) {
  * copy swapped too early: wait until the section's Rich Content has loaded.
  */
 function whenHeroReady(section, apply) {
+  // ready once the hero Rich Content says it has loaded (a section without one: its h1 is there)
   const ready = () => {
     const rc = section.querySelector('.rich-content');
-    const loaded = !rc || !rc.hasAttribute('data-block-status') || rc.dataset.blockStatus === 'loaded';
-    return loaded && section.querySelector('h1');
+    return section.querySelector('h1') && (!rc || rc.dataset.blockStatus === 'loaded');
   };
-  if (ready()) { apply(); return; }
+  let done = false;
+  const run = () => {
+    if (done) return;
+    done = true;
+    apply();
+  };
+  if (ready()) { run(); return; }
   const observer = new MutationObserver(() => {
     if (!ready()) return;
     observer.disconnect();
-    apply();
+    run();
   });
   observer.observe(section, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-block-status'] });
-  setTimeout(() => observer.disconnect(), 15000);
+  // fallback if the status never arrives
+  setTimeout(() => { observer.disconnect(); if (section.querySelector('h1')) run(); }, 5000);
 }
 
 export default function init(el) {
