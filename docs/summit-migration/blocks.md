@@ -4,7 +4,7 @@ What each Summit page pattern uses. Everything is Milo C2 unless marked **event-
 
 - **event-libs blocks:** `event-libs/v1/c2/blocks/<name>/docs/README.md`.
 - **Milo branch variants:** Milo branch `summit-na`, in `libs/c2/blocks/base-card`, `section-metadata`, `tabs` and `logo-ticker`. All opt-in (Milo PR #7308 review): nothing changes unless the option is authored.
-- **Summit-only styles:** event-libs `event-libs/v1/c2/styles/c2-global.css` (`photo-quote`, `speaker-bio`, photo-tile badge colours, `garage-door-no-shift`), see [`docs/c2-opt-in-styles.md`](../c2-opt-in-styles.md).
+- **Summit-only styles:** event-libs `event-libs/v1/c2/styles/c2-global.css` (`photo-quote`, photo-tile badge colours, `garage-door-no-shift`), see [`docs/c2-opt-in-styles.md`](../c2-opt-in-styles.md).
 - **Typography and spacing:** follow the Milo C2 tokens, as adobe.com renders them (design team, 2026-12-16); no overrides.
 - **Design review round 1:** the rules from the Summit 27 pre-event review are in [authoring.md](authoring.md#design-review-rules). This page lists what each pattern uses after that review.
 
@@ -12,12 +12,14 @@ What each Summit page pattern uses. Everything is Milo C2 unless marked **event-
 
 Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summit/`: 15 pages, nav, footer and fragments.
 
+The Speakers (online), Sponsors and Sponsors (online) pages are out of scope (they need a dynamic data fetch), so their blocks were removed from this PR.
+
 | # | Category | Count | Blocks |
 |---|---|---|---|
 | 1 | Milo blocks used as is | 11 | `rich-content` (incl. `narrow`), `base-card` (incl. `featured`), `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-6`, colour `background`), `metadata`, `global-navigation` (incl. `universal-nav`), `global-footer`, `logo-ticker` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
 | 3 | Variations on Milo blocks | 12 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
-| 4 | Variations on event-libs blocks | 2 | `image-links`, `event-carousel` (below) |
+| 4 | Variations on event-libs blocks | 1 | `event-carousel` (below) |
 | 5 | Net new blocks | 6 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `count-up`, `sponsor-form`, `promo-variants` (below) |
 
 ### Variations on Milo blocks (12, Milo branch `summit-na`)
@@ -44,11 +46,10 @@ Also on the branch:
 
 **Dropped:** these styles only tuned typography or spacing to match the published pages, so the pages now follow C2. They were `page-intro`, `w-800`…`w-1100`, `small-title`, `inline-list`, `list-columns`, `narrow-text`, `info-grid`, `card-pair` and `max-width-10`. The rounded overlaps use Milo's own `rounded-corners` styles.
 
-### Variations on event-libs blocks (2)
+### Variations on event-libs blocks (1)
 
 | Block | Variation | Why |
 |---|---|---|
-| `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. The logos slide in left to right on scroll (Milo C2 `parallax-stagger-ltr`, from 768px); a short last row is centred under the tier heading |
 | `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. The row leaves 4px for the `card-hover` outline, cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
 ### Net new blocks (6)
@@ -75,11 +76,10 @@ Also on the branch:
 | Hotel cards | `Base Card` in a `two-up, grid-width-6` section | hotels |
 | Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center, fit)` | agenda |
 | Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait)`**: plain cards without a bio modal, as on the live home page since its December 2026 update (decided 2026-12-16; the prototype opens a modal) | home |
-| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment with a **`speaker-bio`** section that opens in Milo's standard modal | speakers/online |
+| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment that opens in Milo's standard modal | speakers/online |
 | Full speaker list | 3 fragments (an Edge Delivery document holds at most 200 images; 569 speakers) included with `#_inline` into one `container, four-up` section, so the cards form one grid; **`show-more`** shows 12, then 24 more per click ("View more speakers"); the featured speakers grid works the same way | speakers/online |
 | Experience tiles | `Base Card` in `two-up, grid-width-6` sections; "Level up your skills" is **`Base Card (featured)`** with its topics list | home |
 | Cards on a dark band | `Base Card` CTAs are italic (white outline) | home |
-| Sponsor logo grids | **`Image Links`** (`large` / `medium` / `small`) | sponsors, sponsors/online |
 | Sponsors band | Light band (`background` `#f8f8f8`): `Rich Content (center, narrow)` heading, "View all sponsors" (bold + `#_button-fill`) and "Become a sponsor" (italic), then **`Logo Ticker`** with picture logos | home |
 | Stats that count up | `Base Card (heading-super)` + **`Count Up`** | attend |
 | Quote over a photo | **`photo-quote`** section (event-libs) | attend, pricing |
@@ -104,7 +104,7 @@ Also on the branch:
 | 2-up cards at 1280px wide on very large screens | `grid-width-6` is a fixed 960px; the C2 Cards Figma shows 1280px at 2560. Matching every width needs Milo to compute grid widths from the available space |
 | Featured card photos cut for 2.2:1 | The source banners are cropped |
 | Home featured speakers open a bio modal (prototype) | Plain cards, like the live home page; 3 of the 7 new speakers have no bio |
-| New speaker modal layout (role above name, photo below, sticky button) | Spacing only (`speaker-bio`); the layout needs design and production sign-off |
+| New speaker modal layout (role above name, photo below, sticky button) | Not migrated; the layout needs design and production sign-off |
 | Home Figma items outside the review: registration ribbon, featured + 3-up cards, "Level up" hover list, quote carousel, router marquee | Not migrated |
 | Pricing "Terms" side panels | Not migrated |
 | Sponsor detail side panels | Logos link to the sponsor's site |

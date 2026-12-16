@@ -24,7 +24,6 @@ Test with `?eventlibs=summit-na&milolibs=summit-na`.
 | Class | What it does | How to author |
 |---|---|---|
 | `photo-quote` | Quote banner over a background photo, Summit sizes | `style \| …, photo-quote` |
-| `speaker-bio` | Speaker modal spacing | `style \| …, speaker-bio` (speaker-bio fragments) |
 | `photo-tile` badge colours | Blue badge, white with `badge-light`; two tiles in a four-up row centred | `Base Card (photo-tile, badge-light)` |
 | `garage-door-no-shift` | A garage-door photo band that ends the page doesn't shift (no footer overlap) | `style \| …, parallax-garage-door-reveal, garage-door-no-shift` |
 

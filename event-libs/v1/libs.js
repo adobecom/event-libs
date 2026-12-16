@@ -42,7 +42,6 @@ const EVENT_BLOCKS_C2 = [
   'event-speakers',
   'event-session-resources',
   'event-youtube',
-  'image-links',
   'count-up',
   'quote-mosaic',
   'pricing-panel',

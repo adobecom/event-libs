@@ -88,22 +88,6 @@ main .section.photo-quote.container {
   }
 }
 
-
-main .section.speaker-bio, .dialog-modal .section.speaker-bio {
-  > .rich-content {
-    margin-block-start: var(--s2a-spacing-24, 24px);
-  }
-
-  > .rich-content + .rich-content {
-    margin-block-start: var(--s2a-spacing-32, 32px);
-  }
-
-  > .rich-content .content > p + p,
-  > .rich-content .content > h3 + ul {
-    margin-block-start: var(--s2a-spacing-8, 8px);
-  }
-}
-
 /* one class more than Milo base-card.css `.base-card.photo-tile .foreground .eyebrow`, which loads later */
 main .section .base-card.photo-tile .foreground .eyebrow {
   border: 0.7px solid rgb(20 115 230 / 50%);
