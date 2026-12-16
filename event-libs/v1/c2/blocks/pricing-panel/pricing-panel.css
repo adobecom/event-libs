@@ -1,11 +1,5 @@
-/*
- * pricing-panel: values from the summit.adobe.com pricing tables (.pricing-table-module).
- * The panel and row padding are the component's own (internal) spacing; spacing around the block
- * comes from section metadata.
- */
 .pricing-panel {
-  /* above the section's .section-background (absolute, z-index 0) in a section with a
-     `background`, as Milo C2 rich-content does; unpositioned, the background paints over it */
+  /* above Milo section-metadata.css's absolute .section-background */
   position: relative;
   padding: 32px 24px;
   border-radius: 24px;
@@ -87,7 +81,6 @@
   gap: 8px;
 }
 
-/* "$1,695 per pass" stays on one line; the columns size to their prices (design review) */
 .pricing-panel-amount {
   font-size: 16px;
   font-weight: 800;
@@ -104,8 +97,6 @@
   font-weight: 700;
 }
 
-/* below 768px: two prices (preconference full / half day) at both ends of the row, and a
-   one-price row (Guest Bash) with its price under the text */
 @media (max-width: 767px) {
   .pricing-panel-prices.prices-2 {
     flex: 1 1 100%;
@@ -121,14 +112,12 @@
   }
 }
 
-/* below 1024px the tier name ("Early Bird thru Dec 31") is its own line above the date */
 @media (max-width: 1023px) {
   .pricing-panel-label strong {
     display: block;
   }
 }
 
-/* three prices: columns as wide as their prices, 50px apart, from 600px */
 @media (min-width: 600px) {
   .pricing-panel-row:not(.single) .pricing-panel-prices.prices-3 {
     display: grid;
@@ -155,11 +144,6 @@
   }
 }
 
-/*
- * From 1024px: name on the left, prices in equal right-aligned columns on the right. A full row
- * of 4 prices takes --price-grid of the row; rows with fewer prices keep the same column width
- * (n columns, n - 1 gaps of 50px) and the name takes the rest.
- */
 @media (min-width: 1024px) {
   .pricing-panel-row {
     --price-grid: 75%;
@@ -178,7 +162,6 @@
     flex: 0 0 var(--price-grid);
   }
 
-  /* three prices take at least 56% of the row; their columns share it */
   .pricing-panel-row:not(.single) .pricing-panel-prices.prices-3 {
     flex: 0 0 auto;
     min-width: 56%;
@@ -210,7 +193,6 @@
   }
 }
 
-/* two prices: 115px apart from 768px, 130px from 1440px (design review) */
 @media (min-width: 768px) {
   .pricing-panel-row:not(.single) .pricing-panel-prices.prices-2 {
     grid-template-columns: repeat(2, auto);

@@ -1,19 +1,5 @@
 import { createTag } from '../../../utils/utils.js';
 
-/*
- * C2 pricing-panel: a grey pricing panel with one row per offer (pass, ticket, plan). First built
- * for the Adobe Summit migration POC, like the summit.adobe.com pricing tables
- * (.pricing-table-module: "Full conference passes", "Preconference and add-ons").
- *
- * Authoring:
- *   | Pricing Panel |
- *   | title: heading + optional note (one cell)                                   |
- *   | pass name (first paragraph) + note | price (first paragraph) + label | ... |  (up to 4 prices)
- * Rows alternate white / panel grey. Prices line up in four right-aligned columns from 1024px
- * (a row with fewer prices fills the last columns); below 1024px they wrap under the pass name
- * (a single price stays beside it).
- */
-
 export const MAX_PRICES = 4;
 
 function splitCell(cell) {

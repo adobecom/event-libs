@@ -5,7 +5,6 @@ import init, { parseStat, formatStat, countUp } from '../../../../../event-libs/
 
 const statsBody = await readFile({ path: './mocks/stats.html' });
 const undecoratedBody = await readFile({ path: './mocks/undecorated.html' });
-// the number on screen (the counting span once a count has started)
 const shown = (h) => (h.querySelector('.count-up-number') || h).textContent;
 
 function stubReducedMotion(matches) {
@@ -19,9 +18,8 @@ function stubReducedMotion(matches) {
 describe('C2 count-up', () => {
   let observers;
   let frames;
-  // Animation frames are driven by the test (headless Chrome does not run requestAnimationFrame
-  // in background tabs, e.g. when the suite runs several files at once): tick(t) runs the queued
-  // frames at time t (ms since the count started).
+  // requestAnimationFrame is driven by tick(t): headless Chrome does not run it in background
+  // tabs, e.g. when several test files run at once.
   const tick = (t) => frames.splice(0).forEach((cb) => cb(t));
 
   beforeEach(() => {
@@ -59,7 +57,6 @@ describe('C2 count-up', () => {
     const h = document.querySelector('h3');
     const done = countUp(h, parseStat('95%'), 30);
     expect(shown(h)).to.equal('0%');
-    // assistive tech reads the final value; the counting number is hidden from it
     expect(h.querySelector('.count-up-label').textContent).to.equal('95%');
     expect(h.querySelector('.count-up-number').getAttribute('aria-hidden')).to.equal('true');
     tick(15);

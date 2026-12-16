@@ -1,20 +1,5 @@
 import { createTag } from '../../../utils/utils.js';
 
-/*
- * C2 image-links: linked logo grid (sponsor tiers, partner logos).
- *
- * Authoring matches the C1 block (event-libs/v1/blocks/image-links):
- *   | Image Links (large | medium | small | ticker) |
- *   | title row: heading, optional text (may be empty) |
- *   | [logo](https://partner) | [logo](https://partner) | ... |
- * Row 1 is always the title row. Every following cell that holds an image becomes one logo;
- * the image sits inside a link or next to one, and its alt text names the link.
- * Variants: `large` | `medium` (default) | `small` set the tile size; `ticker` scrolls the
- * logos in one row with a pause/play button (static grid with reduced motion).
- * Logos are never cropped (object-fit: contain).
- * Tier grids (not `ticker`) get Milo C2's `parallax-stagger-ltr` scroll entry on the logo list.
- */
-
 const SIZES = ['large', 'medium', 'small'];
 // width of one ticker tile (.image-links.ticker .image-links-item in image-links.css)
 const TICKER_ITEM_WIDTH = 180;
@@ -30,7 +15,6 @@ function getLogo(cell) {
 
 function buildItem({ picture, img, link, name }) {
   if (!img.getAttribute('alt')) img.setAttribute('alt', name);
-  // Reuse the authored (or hydrated) anchor so target, rel, title and other link attributes stay.
   let tile;
   if (link) {
     link.classList.add('image-links-tile');
@@ -45,7 +29,6 @@ function buildItem({ picture, img, link, name }) {
 function decorateTicker(el, list) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const track = createTag('div', { class: 'image-links-track' }, list);
-  // A hidden copy makes the loop seamless; assistive tech reads the first copy only.
   const copy = list.cloneNode(true);
   copy.setAttribute('aria-hidden', 'true');
   copy.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
@@ -67,9 +50,7 @@ function decorateTicker(el, list) {
     button.hidden = reduceMotion.matches || el.classList.contains('is-static');
     if (reduceMotion.matches) setPaused(true);
   };
-  // A list narrower than the ticker would leave an empty gap before the loop restarts: show it
-  // as a static row instead (re-checked on resize). The width comes from the item count, not
-  // the rendered row, so switching modes cannot change the result.
+  // From the item count, not the rendered row, so toggling is-static can't flip the result.
   const count = list.children.length;
   const applyFit = () => {
     const width = el.clientWidth;
@@ -83,8 +64,8 @@ function decorateTicker(el, list) {
   };
   reduceMotion.addEventListener('change', applyMotion);
   applyMotion();
-  // toggle on the next frame, so the layout change is not made inside the observer callback
   applyFit();
+  // rAF: changing layout inside a ResizeObserver callback causes 'ResizeObserver loop' errors
   if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(applyFit)).observe(el);
   return [viewport, button];
 }
@@ -111,9 +92,7 @@ export default function init(el) {
   logos.forEach((logo) => list.append(buildItem(logo)));
 
   const isTicker = el.classList.contains('ticker');
-  // Same scroll entry as Milo C2 card grids: the logos slide up into place one after another, left
-  // to right (Milo C2 styles run it from 768px and skip it for reduced motion; image-links.css
-  // gives Milo the column count). The ticker already moves, so it keeps still logos.
+  // parallax-stagger-ltr is animated by Milo libs/c2/styles/styles.css
   if (!isTicker) list.classList.add('parallax-stagger-ltr');
   const content = isTicker ? decorateTicker(el, list) : [list];
   const hasHeader = header.textContent.trim() || header.querySelector('img, picture');

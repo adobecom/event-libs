@@ -7,11 +7,8 @@
    sessions-guide imported its own standalone copy (sessions-guide-tokens.css) until it
    migrated to this shared file; that local copy is gone now, this is the only one.
 
-   Milo C2 pages: Milo's own tokens (libs/c2/styles/styles.css) are the reference, as on
-   adobe.com. The plain :root rules here use :where(:root) (no specificity), so wherever Milo
-   defines a token its value wins whatever the load order; this copy only fills the tokens Milo
-   doesn't define, and applies as is on pages without Milo C2 styles. (Design team, 2026-12-16:
-   follow what Milo C2 renders on adobe.com.)
+   Milo C2 pages: rules use :where(:root) so the tokens Milo defines (libs/c2/styles/styles.css)
+   win whatever the load order.
 
    Local extensions beyond the package:
      - Full font-family stacks (package ships single font name only)
@@ -340,9 +337,6 @@
     /* Layout */
     --s2a-layout-sm: var(--s2a-spacing-80);
     --s2a-layout-md: var(--s2a-spacing-96);
-
-    /* 128px as in Milo's s2a tokens (v0.0.24): this file is loaded after Milo's and used to
-       turn Milo's `spacing-xl` sections (layout-lg from 1280px) into 124px on event pages. */
     --s2a-layout-lg: var(--s2a-spacing-128);
     --s2a-layout-xl: var(--s2a-spacing-160);
     --s2a-layout-2xl: var(--s2a-spacing-240);
@@ -868,7 +862,7 @@ html:root {
     }
 }
 
-/* HD — 1440px+ (Milo C2 switches at 1440px; 1441px left exactly 1440px on the 1280 tier) */
+/* HD — 1440px+ */
 @media (min-width: 1440px) {
     :where(:root) {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);

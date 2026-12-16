@@ -18,7 +18,6 @@ describe('C2 faq-panel', () => {
       expect(row.classList.contains('parallax-move-up')).to.be.true;
       expect(row.classList.contains('parallax-opacity')).to.be.true;
     });
-    // questions inside a closed category are not animated on their own
     expect(document.querySelectorAll('.faq-panel-body .parallax-move-up')).to.have.lengthOf(0);
   });
 

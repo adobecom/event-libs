@@ -1,10 +1,3 @@
-/*
- * quote-mosaic: values from the summit.adobe.com quote section (.max-quote-animation).
- * The block's height from 768px (494 / 634 / 934 / 865px) and the quote padding below 768px are
- * the source's banner composition (documented exception to authored vertical spacing): the
- * photo columns overflow and are clipped to that height. Section spacing still comes from
- * section metadata.
- */
 .quote-mosaic {
   position: relative;
   overflow: hidden;
@@ -202,7 +195,6 @@
   }
 }
 
-/* quote slide-in (quote-mosaic.js slideIn), from 1024px, as on the source */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .quote-mosaic.has-slide-in :is(.quote-mosaic-text, .quote-mosaic-cite) {
     transform: translateX(-60px);

@@ -1,18 +1,5 @@
-/*
- * C2 promo-variants: alternative hero copy chosen by the URL hash, like the summit.adobe.com
- * pricing page (pricing.js): /pricing#tapa and /pricing#mailing show a promo heading and
- * description instead of the default ones.
- *
- * Authoring, in the hero's section, after the hero Rich Content:
- *   | Promo Variants |
- *   | tapa    | heading text | description (text, links) |
- *   | mailing | heading text | description (text, links) |
- * The hash is read once, on load (as on the source). When it matches a row's key, the section's
- * h1 and the paragraph after it take that row's heading and description; the hero's buttons stay.
- * The block itself never shows, and is removed once applied.
- */
-
 const DESCRIPTION = ':is(p, div):not(.eyebrow, .action-area):not(:has(> a:only-child.con-button))';
+const BLOCK_STATUS_TIMEOUT_MS = 5000;
 
 export function readVariants(el) {
   return [...el.querySelectorAll(':scope > div')].map((row) => {
@@ -38,12 +25,7 @@ export function applyVariant(section, variant) {
   return true;
 }
 
-/**
- * Milo decorates the hero Rich Content in parallel with this block, and its result would replace
- * copy swapped too early: wait until the section's Rich Content has loaded.
- */
 function whenHeroReady(section, apply) {
-  // ready once the hero Rich Content says it has loaded (a section without one: its h1 is there)
   const ready = () => {
     const rc = section.querySelector('.rich-content');
     return section.querySelector('h1') && (!rc || rc.dataset.blockStatus === 'loaded');
@@ -61,8 +43,7 @@ function whenHeroReady(section, apply) {
     run();
   });
   observer.observe(section, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-block-status'] });
-  // fallback if the status never arrives
-  setTimeout(() => { observer.disconnect(); if (section.querySelector('h1')) run(); }, 5000);
+  setTimeout(() => { observer.disconnect(); if (section.querySelector('h1')) run(); }, BLOCK_STATUS_TIMEOUT_MS);
 }
 
 export default function init(el) {

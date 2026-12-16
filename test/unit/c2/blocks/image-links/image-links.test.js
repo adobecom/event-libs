@@ -8,11 +8,10 @@ const tickerBody = await readFile({ path: './mocks/ticker.html' });
 const emptyBody = await readFile({ path: './mocks/empty.html' });
 const hydratedBody = await readFile({ path: './mocks/hydrated.html' });
 
-const settle = async (check) => {
-  for (let i = 0; i < 30 && !check(); i += 1) {
-    // eslint-disable-next-line no-await-in-loop
-    await new Promise((resolve) => { setTimeout(resolve, 16); });
-  }
+const settle = async (check, tries = 30) => {
+  if (!tries || check()) return;
+  await new Promise((resolve) => { setTimeout(resolve, 16); });
+  await settle(check, tries - 1);
 };
 
 function stubReducedMotion(matches) {
@@ -109,7 +108,7 @@ describe('C2 image-links', () => {
 
     const list = el.querySelector('ul.image-links-container');
     expect(list.classList.contains('parallax-stagger-ltr')).to.be.true;
-    // Milo staggers the children of the class holder: each logo, not the header
+    // Milo libs/c2/styles/styles.css staggers the direct children of .parallax-stagger-ltr
     expect([...list.children].every((li) => li.matches('.image-links-item'))).to.be.true;
     expect(el.classList.contains('parallax-stagger-ltr')).to.be.false;
   });

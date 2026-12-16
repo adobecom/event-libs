@@ -1,32 +1,5 @@
 import { createTag, getEventConfig, LIBS } from '../../../utils/utils.js';
 
-/*
- * C2 faq-panel: an FAQ panel. First built for the Adobe Summit migration POC, from the
- * summit.adobe.com FAQ page (.faq-accordion-container): a grey panel with the group title, then
- * either an open card of
- * questions and answers ("Top questions") or category rows that open to their questions and
- * answers (all closed by default).
- *
- * Authoring:
- *   | FAQ Panel |
- *   | <h2>group title</h2>                                         |
- *   | <h3>category</h3>   | <h4>question</h4> answer… <h4>…</h4> … |   (one row per category)
- *   | <h4>question</h4> answer… (one cell: shown open, no category) |
- * Questions are the h4 headings; everything up to the next h4 is the answer (paragraphs, lists,
- * links). Content before a category's first h4 is kept as its intro. Categories use native
- * <details>/<summary> (keyboard and screen-reader support).
- *
- *   | <h3>group heading</h3> (one cell, heading only) |   (e.g. "Morning sessions": a heading
- *     inside the panel; the rows after it form a new list)
- *
- * `nested` option (`FAQ Panel (nested)`, e.g. /na/certifications): inside an open category, each
- * h4 (an exam) is itself a closed row that opens to its answer, like the source's nested
- * certification accordions.
- * `courses` option (`FAQ Panel (courses)`, e.g. /na/preconference): rows are courses (h3 title |
- * description, product, Register button); labels in the display font, and em/strong links become
- * Milo buttons (Register = outline), like the source course lists.
- */
-
 const QUESTION = 'h4, h5, h6';
 
 const icon = () => createTag('span', { class: 'faq-panel-icon', 'aria-hidden': 'true' });
@@ -80,18 +53,11 @@ async function decorateCourseButtons(el) {
   }
 }
 
-/*
- * Deep links: every category (h3) and question (h4) has an id, so `page#id` opens its row (and
- * the row around it) and scrolls to it, and opening a category puts its id in the address bar.
- * Authored heading ids are kept; otherwise the id is a slug of the text. An `ids-<prefix>` option
- * puts `<prefix>-` in front of the new ids (e.g. `ids-full-day` gives `#full-day-<title>`, the
- * ids of the source preconference page).
- */
 export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-// room for the sticky global navigation above a row scrolled into view
-const SCROLL_OFFSET = 120;
+const STICKY_NAV_OFFSET = 120;
+const ROW_OPEN_TRANSITION_MS = 360;
 
 function uniqueId(base) {
   let id = base;
@@ -100,9 +66,8 @@ function uniqueId(base) {
 }
 
 /**
- * Page position from the layout boxes (offsetTop), not getBoundingClientRect: the rows' scroll
- * entry (rise and fade in) starts them translated down, and a position read during it would land
- * the row under the sticky navigation once the animation ends.
+ * offsetTop, not getBoundingClientRect: the latter includes the translate of Milo's
+ * parallax-move-up scroll entry (libs/c2/styles/styles.css).
  */
 export function layoutTop(el) {
   let top = 0;
@@ -111,18 +76,13 @@ export function layoutTop(el) {
 }
 
 function scrollToRow(target, behavior) {
-  const top = layoutTop(target) - SCROLL_OFFSET;
+  const top = layoutTop(target) - STICKY_NAV_OFFSET;
   window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion() ? 'instant' : behavior });
 }
 
 const USER_SCROLL = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
 export const SETTLE_MS = 3000;
 
-/**
- * Blocks and images above the row can still change height after the first scroll, which would
- * leave the row under the sticky navigation. Until SETTLE_MS has passed, or the visitor scrolls, keep the row
- * SCROLL_OFFSET below the top whenever the page above it changes size.
- */
 function settleOnRow(target) {
   let timer;
   let observer;
@@ -132,7 +92,7 @@ function settleOnRow(target) {
     USER_SCROLL.forEach((type) => window.removeEventListener(type, stop));
   };
   const settle = () => {
-    if (Math.abs(layoutTop(target) - window.scrollY - SCROLL_OFFSET) > 2) scrollToRow(target, 'instant');
+    if (Math.abs(layoutTop(target) - window.scrollY - STICKY_NAV_OFFSET) > 2) scrollToRow(target, 'instant');
   };
   USER_SCROLL.forEach((type) => window.addEventListener(type, stop, { passive: true }));
   if (window.ResizeObserver) {
@@ -160,7 +120,6 @@ function addDeepLinks(el) {
   const prefixOption = [...el.classList].find((c) => c.startsWith('ids-'));
   const prefix = prefixOption ? `${prefixOption.slice(4)}-` : '';
   el.querySelectorAll('.faq-panel-category, .faq-panel-question').forEach((heading) => {
-    // authored ids are kept, unless an ids-<prefix> option asks for prefixed ids
     if (heading.id && !prefix) return;
     const slug = slugify(heading.textContent);
     if (!slug) return;
@@ -177,8 +136,7 @@ function addDeepLinks(el) {
       if (heading?.id && window.location.hash !== `#${heading.id}`) {
         window.history.pushState(null, '', `#${heading.id}`);
       }
-      // courses: bring the opened course to the top of the screen (source preconference page)
-      if (courses) setTimeout(() => scrollToRow(details, 'smooth'), 360);
+      if (courses) setTimeout(() => scrollToRow(details, 'smooth'), ROW_OPEN_TRANSITION_MS);
     });
   });
   openFromHash(el);
@@ -195,18 +153,15 @@ export default async function init(el) {
     const cells = [...row.children];
     if (!cells.length) return;
     const filled = cells.filter((c) => c.textContent.trim());
-    // a blank authoring row (cells without text) is skipped instead of failing the whole block
     if (!filled.length) return;
     if (filled.length === 1 && headingOnly(filled[0])) {
       const heading = filled[0].firstElementChild;
       list = null;
-      // row 1 h1/h2 = the panel title
       if (i === 0 && /^H[12]$/.test(heading.tagName)) {
         heading.classList.add('faq-panel-title');
         out.push(heading);
         return;
       }
-      // an h3-only row = a group heading inside the panel; its rows follow it in the same group
       heading.classList.add('faq-panel-group-title');
       group = createTag('div', { class: 'faq-panel-group' }, heading);
       out.push(group);
@@ -225,8 +180,7 @@ export default async function init(el) {
     if (items.length) out.push(createTag('div', { class: 'faq-panel-card' }, items));
   });
   el.replaceChildren(...out);
-  // Same scroll entry as Milo's C2 faq block: each visible row rises and fades in (Milo C2 styles
-  // run the animation and skip it for reduced motion).
+  // parallax-move-up and parallax-opacity are animated by Milo libs/c2/styles/styles.css
   el.querySelectorAll('.faq-panel-row, :scope > .faq-panel-card').forEach((row) => {
     row.classList.add('parallax-move-up', 'parallax-opacity');
   });

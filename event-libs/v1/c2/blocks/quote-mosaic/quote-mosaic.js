@@ -1,28 +1,6 @@
 import { createTag } from '../../../utils/utils.js';
 
-/*
- * C2 quote-mosaic: a quote beside a mosaic of photo columns that drift past each other while the
- * section scrolls. First built for the Adobe Summit migration POC, like the summit.adobe.com quote
- * section (.max-quote-animation on agenda and summit-online).
- *
- * Authoring:
- *   | Quote Mosaic |
- *   | heading = quote (may start with “), paragraph(s) = attribution |
- *   | column 1 photos | column 2 photos | column 3 photos |
- * Photos are decorative (empty alt). Each column repeats its first photo at the end so the
- * moving columns never show a gap.
- *
- * Layout (source values, CSS): quote above 2 columns below 576px, 3 columns from 576px, quote
- * beside 2 columns from 768px, 3 columns from 1024px. From 1024px the columns move vertically
- * with scroll progress through the viewport (TRAVEL px in total; column 1 up, column 2 down,
- * column 3 up from a lower start). Static, staggered layout under reduced motion and below 1024px.
- * From 1024px the quote and its attribution slide in from the left (60px, 0.3s, 0.05s apart) the
- * first time the block scrolls into view, like the source (.animate-slide-stagger); not with
- * reduced motion.
- */
-
 export const TRAVEL = 364;
-// per column: [offset at progress 0, direction]; offset(p) = start + direction * TRAVEL * p
 export const COLUMN_MOTION = [[0, -1], [-TRAVEL, 1], [0.3 * TRAVEL, -1]];
 const MOTION_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)';
 
@@ -69,21 +47,15 @@ function buildColumns(cells) {
 
 function animate(el, columns) {
   const media = window.matchMedia(MOTION_QUERY);
+  const listeners = new AbortController();
   let frame = 0;
   let active = false;
   let observer = null;
-  // Everything registered here is released once the block has left the page (e.g. a replaced
-  // fragment), so no callback keeps reading the layout of a detached mosaic.
   const teardown = () => {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     observer?.disconnect();
-    // eslint-disable-next-line no-use-before-define
-    window.removeEventListener('scroll', onScroll);
-    // eslint-disable-next-line no-use-before-define
-    window.removeEventListener('resize', request);
-    // eslint-disable-next-line no-use-before-define
-    media.removeEventListener?.('change', request);
+    listeners.abort();
   };
   const update = () => {
     frame = 0;
@@ -109,14 +81,14 @@ function animate(el, columns) {
   } else {
     active = true;
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', request);
-  media.addEventListener?.('change', request);
+  const { signal } = listeners;
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
+  window.addEventListener('resize', request, { signal });
+  media.addEventListener?.('change', request, { signal });
   update();
   return teardown;
 }
 
-/** Quote slide-in: `has-slide-in` holds the text off to the left until `is-in-view` (CSS). */
 export function slideIn(el) {
   if (!('IntersectionObserver' in window)) return;
   el.classList.add('has-slide-in');

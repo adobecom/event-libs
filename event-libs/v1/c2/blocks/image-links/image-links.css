@@ -1,8 +1,6 @@
-/* C2 image-links: uncropped, linked logo grid (sponsor tiers, partner logos). */
-
 .image-links {
   --il-gap: var(--s2a-spacing-xs, 8px);
-  --il-tile-bg: #f8f8f8; /* source tile colour */
+  --il-tile-bg: #f8f8f8;
   --il-radius: var(--s2a-border-radius-md, 16px);
   --il-columns: 2;
   --il-ratio: 3 / 2;
@@ -15,10 +13,6 @@
 
 .image-links .image-links-header {
   text-align: center;
-
-  /* Engineering-owned gap between the title row and its logos (all viewports): the two belong
-     together, so this is not author spacing. Space above/below the block comes from section
-     metadata (MWPW-201396). */
   margin-block-end: var(--s2a-spacing-md, 24px);
 }
 
@@ -30,8 +24,6 @@
 .image-links .image-links-header > :first-child { margin-block-start: 0; }
 .image-links .image-links-header > :last-child { margin-block-end: 0; }
 
-/* a wrapping row of equal tiles: full rows look like a grid, a short last row is centred under
-   the centred tier heading (design review SPON-01) */
 .image-links .image-links-container {
   display: flex;
   flex-wrap: wrap;
@@ -41,13 +33,10 @@
   padding: 0;
   list-style: none;
 
-  /* Milo C2 parallax-stagger-ltr (set by image-links.js) offsets each logo by its column and row */
+  /* read by Milo libs/c2/scroll-animations.js for the parallax-stagger-ltr column count */
   --parallax-stagger-cols: var(--il-columns);
 }
 
-/* Logo grids of more than one row: like Milo's multi-row card grids, the stagger ends when the
-   grid reaches the top of the viewport, so the rows settle level (columns per size: see the
-   media queries at the end of this file) */
 @supports (animation-timeline: view()) {
   @media (768px <= width < 1200px) {
     .image-links:is(.medium, .small) .image-links-container.parallax-stagger-ltr:has(> :nth-child(5)),
@@ -55,7 +44,7 @@
       --parallax-range-end-name: exit-crossing;
       --parallax-range-end-length: 0%;
 
-      /* stylelint-disable-next-line property-no-unknown -- scroll-driven animations (Milo C2) */
+      /* stylelint-disable-next-line property-no-unknown -- valid CSS unknown to this stylelint version */
       view-timeline-inset: 0 10%;
     }
   }
@@ -67,7 +56,7 @@
       --parallax-range-end-name: exit-crossing;
       --parallax-range-end-length: 0%;
 
-      /* stylelint-disable-next-line property-no-unknown -- scroll-driven animations (Milo C2) */
+      /* stylelint-disable-next-line property-no-unknown -- valid CSS unknown to this stylelint version */
       view-timeline-inset: 0 10%;
     }
   }
@@ -108,14 +97,10 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-
-  /* logos exported on white blend into the tile instead of showing a white box */
   mix-blend-mode: multiply;
   transition: transform 0.3s ease-in-out;
 }
 
-/* linked logos in tier grids grow slightly on hover / keyboard focus (source sponsor grid: 110%,
-   0.3s); the ticker keeps still logos */
 .image-links:not(.ticker) a.image-links-tile:is(:hover, :focus-visible) img { transform: scale(1.1); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -123,7 +108,6 @@
   .image-links:not(.ticker) a.image-links-tile:is(:hover, :focus-visible) img { transform: none; }
 }
 
-/* ticker: one auto-scrolling row */
 .image-links.ticker .image-links-viewport {
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
@@ -144,6 +128,12 @@
 .image-links.ticker .image-links-item {
   flex: 0 0 auto;
   width: 180px;
+}
+
+.image-links.ticker.is-static .image-links-track {
+  width: auto;
+  justify-content: center;
+  animation: none;
 }
 
 .image-links.ticker.is-paused .image-links-track,
@@ -167,15 +157,7 @@
 
 .image-links.ticker .image-links-toggle[hidden] { display: none; }
 
-/* a logo list narrower than the ticker: a static row, no loop (set by image-links.js) */
 .image-links.ticker.is-static .image-links-viewport { mask-image: none; }
-
-/* stylelint-disable-next-line no-descending-specificity -- static mode overrides the running track */
-.image-links.ticker.is-static .image-links-track {
-  width: auto;
-  justify-content: center;
-  animation: none;
-}
 
 .image-links.ticker.is-static .image-links-container[aria-hidden='true'] { display: none; }
 
@@ -194,7 +176,6 @@
     animation: none;
   }
 
-  /* no motion: show the logos as a normal grid */
   .image-links.ticker .image-links-container {
     display: grid;
     grid-template-columns: repeat(var(--il-columns), minmax(0, 1fr));

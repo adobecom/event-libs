@@ -1,24 +1,8 @@
-/*
- * C2 count-up: counts the big stat numbers of the Milo C2 base-cards in the same
- * section up from 0 when the section scrolls into view, like the summit.adobe.com attendee stats
- * ("95%" counts 0 -> 95 in ~1.5s, linear). As on the source, every number counts again each time it
- * comes back into view (it starts as soon as any of it is visible) and keeps its final value while
- * out of view.
- *
- * Authoring: an empty `Count Up` block in the section, after the stat cards (e.g.
- * `Base Card (heading-super)` cards whose heading is "95%"). The block itself renders nothing
- * (hidden, so it takes no grid cell in a `four-up` section). Targets: base-card headings with
- * `heading-super`; the first number in the heading is animated, text around it (%, +, $) is kept.
- * The authored value is what search engines, no-JS and reduced-motion users get. While counting,
- * the heading holds two spans: the counting number (aria-hidden) and the final value, visually
- * hidden, so assistive tech always reads the final value.
- */
-
 export const DURATION = 1500;
 const NUMBER_RE = /^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/;
 const H = ':is(h1, h2, h3, h4, h5, h6)';
-// Stat headings, before or after Milo decorates the base-card (decoration adds `.foreground` to
-// the text cell; Count Up can load first, as Milo loads a section's blocks in parallel).
+// Milo base-card.js adds `.foreground` when it decorates, and Milo loads a section's blocks
+// in parallel (utils.js processSection), so headings may be found before or after decoration.
 const TARGETS = [
   `.base-card ${H}.heading-super`,
   `.base-card.heading-super .foreground > ${H}`,
@@ -49,10 +33,8 @@ export function formatStat(stat, value) {
   return `${stat.prefix}${number}${stat.suffix}`;
 }
 
-// latest run per heading: a run started while another is still counting replaces it
-const runs = new WeakMap();
+const latestRunByHeading = new WeakMap();
 
-/** The heading's counting span (aria-hidden), next to a visually hidden final value. */
 function countingSpan(el, finalText) {
   const existing = el.querySelector(':scope > .count-up-number');
   if (existing) return existing;
@@ -70,11 +52,11 @@ export function countUp(el, stat, duration = DURATION) {
   return new Promise((resolve) => {
     const finalText = formatStat(stat, stat.value);
     const run = {};
-    runs.set(el, run);
+    latestRunByHeading.set(el, run);
     const number = countingSpan(el, finalText);
     const start = performance.now();
     const step = (now) => {
-      if (runs.get(el) !== run) {
+      if (latestRunByHeading.get(el) !== run) {
         resolve();
         return;
       }
@@ -95,7 +77,6 @@ export default function init(el) {
 
   if (!('IntersectionObserver' in window)) return;
   const stats = new Map();
-  // Each entry into view (re)starts that number's count; leaving the view changes nothing.
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting && stats.has(entry.target)) countUp(entry.target, stats.get(entry.target));
@@ -112,8 +93,6 @@ export default function init(el) {
   };
   scan();
   if (stats.size || !('MutationObserver' in window)) return;
-  // Nothing to count yet: the stat cards may not be in place or decorated. Scan again when the
-  // section changes, until the first stats are found.
   const mutations = new MutationObserver(() => {
     scan();
     if (stats.size) mutations.disconnect();

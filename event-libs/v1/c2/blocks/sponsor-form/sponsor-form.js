@@ -1,31 +1,5 @@
 import { createTag } from '../../../utils/utils.js';
 
-/*
- * C2 sponsor-form: the sponsorship interest form of summit.adobe.com/na/become-a-sponsor, posting
- * to the same systems as the source page (assets/app.js):
- *  1. if the visitor opts in to emails, the Adobe subscription API (JSON: email, sname,
- *     consent_notice, current_url); a failure doesn't stop step 2, as on the source;
- *  2. the sponsor lead action (form-encoded: eventhost, first_name, last_name, title, email,
- *     phone, company, company_type, area_of_expertise, how_did_you_hear_about_event,
- *     referral_name, promo_email). When the response echoes the event host, the visitor goes to
- *     the thank-you page; otherwise an error message shows.
- * A hidden honeypot field (left empty by people) blocks bot submissions, as on the source.
- *
- * Authoring:
- *   | Sponsor Form |
- *   | <h2>title</h2> intro text            |   (row 1, optional)
- *   | endpoint     | <lead action URL>     |
- *   | event-host   | <event host key>      |
- *   | subscription | <subscription name>   |   (optional: no opt-in call without it)
- *   | redirect     | <thank-you path>      |
- *   | consent      | consent text (links)  |
- *   | error        | error message         |   (optional)
- *
- * Previews (aem.page, aem.live, hlx.page/live, localhost) don't send anything: the form
- * validates, logs what it would send and goes to the thank-you page. Add ?sponsor-form=live to a
- * preview URL to send for real.
- */
-
 export const FIELDS = [
   { name: 'first_name', label: 'First name', type: 'text', required: true, maxlength: 40, autocomplete: 'given-name', error: 'Please enter a first name.' },
   { name: 'last_name', label: 'Last name', type: 'text', required: true, maxlength: 80, autocomplete: 'family-name', error: 'Please enter a last name.' },
@@ -47,7 +21,6 @@ export const FIELDS = [
     label: 'Area of expertise',
     type: 'select',
     placeholder: 'Select an option...',
-    // options per company type; the field shows only for these types (source become.js)
     byType: {
       Agency: ['Advertising/Media Buying', 'Consulting', 'Design', 'Experiential Marketing', 'Marketing', 'System Integrator', 'Web Development', 'Other'],
       Hardware: ['Data Storage', 'Displays', 'Laptop', 'Work Station'],
@@ -184,7 +157,6 @@ async function subscribe(email, config, consent) {
       body: JSON.stringify({ email, sname: config.subscription, consent_notice: consent?.innerHTML || '', current_url: window.location.href }),
     });
   } catch (e) {
-    // as on the source, a failed opt-in call doesn't stop the lead
     window.lana?.log(`sponsor-form: subscription failed: ${e.message}`, { tags: 'sponsor-form' });
   }
 }
@@ -201,7 +173,6 @@ export default function init(el) {
   const fields = FIELDS.map(buildField);
   form.append(...fields);
 
-  // area of expertise: options and visibility follow the company type
   const areaField = form.querySelector('.field-area-of-expertise');
   const areaSelect = areaField.querySelector('select');
   const area = FIELDS.find((f) => f.name === 'area_of_expertise');
@@ -215,7 +186,7 @@ export default function init(el) {
   typeSelect.addEventListener('change', updateArea);
   updateArea();
 
-  const honeypot = createTag('div', { class: 'sponsor-form-hp', 'aria-hidden': 'true' }, createTag('input', { type: 'text', name: HONEYPOT, tabindex: '-1', autocomplete: 'off' }));
+  const honeypot = createTag('div', { class: 'sponsor-form-honeypot', 'aria-hidden': 'true' }, createTag('input', { type: 'text', name: HONEYPOT, tabindex: '-1', autocomplete: 'off' }));
   form.append(honeypot, buildOptIn());
   if (config.consent) form.append(createTag('div', { class: 'sponsor-form-consent' }, [...config.consent.childNodes]));
   const status = createTag('p', { class: 'sponsor-form-status', role: 'alert', hidden: '' });
@@ -230,8 +201,6 @@ export default function init(el) {
     if (invalid) { invalid.focus(); return; }
     const payload = payloadOf(form, config['event-host']);
     if (!env.isLive()) {
-      // eslint-disable-next-line no-console
-      console.info('sponsor-form (preview dry run, nothing sent):', payload);
       env.navigate(config.redirect);
       return;
     }
@@ -251,7 +220,6 @@ export default function init(el) {
       submit.disabled = false;
     }
   });
-  // after a first submit attempt, messages update as fields are fixed
   ['input', 'change'].forEach((type) => form.addEventListener(type, () => {
     if (form.dataset.tried) showErrors(form);
   }));

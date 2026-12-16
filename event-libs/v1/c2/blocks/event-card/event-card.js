@@ -98,11 +98,6 @@ function isLinkOnly(el) {
   return el.tagName === 'P' && !!link && el.textContent.trim() === link.textContent.trim();
 }
 
-/*
- * Opt-in `card-rich` content: keeps the authored structure instead of reading the first three
- * paragraphs by position. First heading (or first paragraph) is the title, other paragraphs are
- * descriptions, lists are kept as `.card-list`, and the last link-only paragraph is the CTA.
- */
 function buildRichTextNodes(contentWrapper) {
   const textRoot = contentWrapper?.querySelector(':scope > div') || contentWrapper;
   const children = [...(textRoot?.children || [])];

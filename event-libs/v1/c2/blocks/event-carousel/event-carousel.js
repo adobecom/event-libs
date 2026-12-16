@@ -4,12 +4,8 @@ const ICON_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="
 
 const BLOCK_CSS_URL = new URL('./event-carousel.css', import.meta.url).href;
 
-// Cards a track can hold: event-libs event-cards; Milo C2 base-cards (e.g. speaker cards) only
-// when the carousel opts in with `Event Carousel (base-cards)`, so existing carousels next to a
-// base-card keep their dev behaviour.
 const EVENT_CARDS = '.event-card';
 const WITH_BASE_CARDS = '.event-card, .base-card';
-// a card already in a track (whatever type the track was built with)
 const TRACK_CARD = `:scope > :is(${WITH_BASE_CARDS})`;
 const cardSelector = (el) => (el.classList.contains('base-cards') ? WITH_BASE_CARDS : EVENT_CARDS);
 
@@ -125,8 +121,7 @@ function getLeadingGutter(track) {
 }
 
 /**
- * True when every card fits in the track, so there is nothing to page through. Measured from the
- * cards' own span plus the leading gutter on both sides, which centering does not change, so
+ * Measured from the cards' own span plus the gutter, which centering does not change, so
  * toggling `is-static` can't flip the result back.
  */
 function fitsWithoutScrolling(track) {

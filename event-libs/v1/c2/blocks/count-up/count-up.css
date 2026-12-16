@@ -1,9 +1,7 @@
-/* Behaviour-only block: renders nothing and takes no grid cell. */
 .count-up {
   display: none;
 }
 
-/* the final value read by assistive tech while the number next to it counts (count-up.js) */
 .count-up-label {
   position: absolute;
   width: 1px;

@@ -18,7 +18,7 @@ describe('C2 section style speaker-bio', () => {
   after(() => stylesheet.remove());
 
   beforeEach(() => {
-    // speaker bios show in Milo's modal, outside main
+    // Milo's modal (libs/blocks/modal/modal.js) is appended to body, outside main
     modal = document.createElement('div');
     modal.className = 'dialog-modal';
     section = document.createElement('div');

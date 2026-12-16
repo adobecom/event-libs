@@ -79,15 +79,17 @@ describe('C2 quote-mosaic', () => {
     const el = document.querySelector('.quote-mosaic');
     init(el);
     const rect = sinon.spy(el, 'getBoundingClientRect');
-    const removeListener = sinon.spy(window, 'removeEventListener');
+    const abort = sinon.spy(AbortController.prototype, 'abort');
     el.remove();
 
     window.dispatchEvent(new Event('resize'));
+    const aborts = abort.callCount;
     window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('scroll'));
 
     expect(rect.called).to.equal(false);
-    expect(removeListener.calledWith('resize')).to.equal(true);
-    expect(removeListener.calledWith('scroll')).to.equal(true);
+    expect(aborts).to.be.above(0);
+    expect(abort.callCount).to.equal(aborts);
   });
 
   it('slides the quote in the first time the block comes into view', () => {

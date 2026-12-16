@@ -1,4 +1,3 @@
-/* Behaviour-only block: never shown (promo-variants.js swaps the hero copy and removes it). */
 .promo-variants {
   display: none;
 }

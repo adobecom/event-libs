@@ -112,23 +112,19 @@ describe('event-carousel', () => {
         expect(style.marginBottom).to.equal('28px');
       });
 
-      it('runs the track edge to edge and starts the first card after the leading gutter', async () => {
-        const cases = [[390, '16px'], [800, '24px'], [1440, '12px']];
-        await init(document.querySelector('.event-carousel'));
-        const track = document.querySelector('.carousel-track');
-        const [first, second] = track.querySelectorAll(':scope > .base-card');
-        // eslint-disable-next-line no-restricted-syntax
-        for (const [width, gutter] of cases) {
-          // eslint-disable-next-line no-await-in-loop
+      [[390, '16px'], [800, '24px'], [1440, '12px']].forEach(([width, gutter]) => {
+        it(`runs the track edge to edge and starts the first card after the ${gutter} gutter at ${width}px`, async () => {
+          await init(document.querySelector('.event-carousel'));
+          const track = document.querySelector('.carousel-track');
+          const [first, second] = track.querySelectorAll(':scope > .base-card');
           await setViewport({ width, height: 800 });
-          const context = `${width}px viewport`;
           const style = getComputedStyle(track);
-          expect(style.marginLeft, context).to.equal('0px');
-          expect(style.paddingLeft, context).to.equal('0px');
-          expect(style.scrollPaddingLeft, context).to.equal(gutter);
-          expect(getComputedStyle(first).marginLeft, context).to.equal(gutter);
-          expect(getComputedStyle(second).marginLeft, context).to.equal('0px');
-        }
+          expect(style.marginLeft).to.equal('0px');
+          expect(style.paddingLeft).to.equal('0px');
+          expect(style.scrollPaddingLeft).to.equal(gutter);
+          expect(getComputedStyle(first).marginLeft).to.equal(gutter);
+          expect(getComputedStyle(second).marginLeft).to.equal('0px');
+        });
       });
 
       it('centers the cards and hides the arrows only when every card fits (no paging needed)', async () => {
@@ -136,21 +132,18 @@ describe('event-carousel', () => {
         await init(el);
         const track = document.querySelector('.carousel-track');
         const arrows = el.querySelector('.carousel-arrows');
-        const settle = async (expected) => {
-          for (let i = 0; i < 20 && track.classList.contains('is-static') !== expected; i += 1) {
-            // eslint-disable-next-line no-await-in-loop
-            await new Promise((resolve) => { setTimeout(resolve, 25); });
-          }
+        const settle = async (expected, tries = 20) => {
+          if (!tries || track.classList.contains('is-static') === expected) return;
+          await new Promise((resolve) => { setTimeout(resolve, 25); });
+          await settle(expected, tries - 1);
         };
 
-        // 800px: 2.5 cards per view, 3 cards -> the track scrolls
         await setViewport({ width: 800, height: 800 });
         await settle(false);
         expect(track.classList.contains('is-static')).to.be.false;
         expect(getComputedStyle(arrows).display).to.not.equal('none');
         expect(getComputedStyle(track).justifyContent).to.equal('normal');
 
-        // 1440px: 4.5 cards per view, 3 cards -> all fit
         await setViewport({ width: 1440, height: 800 });
         await settle(true);
         expect(track.classList.contains('is-static')).to.be.true;
@@ -162,7 +155,6 @@ describe('event-carousel', () => {
         const box = track.getBoundingClientRect();
         expect(Math.abs((first.left - box.left) - (box.right - last.right))).to.be.below(6);
 
-        // back to 800px: scrolls again
         await setViewport({ width: 800, height: 800 });
         await settle(false);
         expect(track.classList.contains('is-static')).to.be.false;

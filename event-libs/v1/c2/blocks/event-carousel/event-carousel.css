@@ -137,34 +137,20 @@
   }
 }
 
-/*
- * Milo C2 base-cards (e.g. speaker cards) have no width of their own: size them so a part of
- * the next card peeks in (--carousel-per-view cards per track width, 8px gaps). Values follow
- * the summit.adobe.com speaker carousel: 1.5 below 768px, 2.5 from 768px, 4.5 from 1024px,
- * 5.5 from 1600px, 6.5 from 1920px. event-card tracks are unaffected (event-cards size themselves).
- */
 .carousel-track > .base-card {
   --carousel-gaps: calc(var(--carousel-per-view, 1.5) - 0.5);
 
   flex: 0 0 calc((100% - 8px * var(--carousel-gaps)) / var(--carousel-per-view, 1.5));
   min-width: 0;
 
-  /* base-card sets height: 100%, which in the flex track resolves to its own content height;
-     auto lets every card stretch to the tallest card (e.g. a two-line title), so hover
-     backgrounds and outlines line up. */
+  /* Milo base-card.css sets height: 100%; auto lets the cards stretch to the tallest one */
   height: auto;
 }
 
-/* Base-card tracks: the arrow row stays inside the viewport (its inline padding is included in
-   its 100% width) and keeps its arrows at the inline end on mobile too.
-   - Bleed: the track runs edge to edge. The first card starts after a small leading gutter
-     (--carousel-gutter: 16px / 24px from 768px / 12px from 1024px, as on the source), and
-     scroll-padding snaps every card to that gutter; once scrolled, cards pass the gutter and
-     run off the leading edge of the page. The gutter is the first card's margin, not track
-     padding, which the script would treat as a leading gutter to scroll past.
-   - Hover room: a scrolling track clips in both axes, so --carousel-hover-room (4px) of padding
-     keeps the Milo `card-hover` outline (4px) visible above, below and after the cards. The
-     track's block margins shrink by the same amount, so the spacing around it is unchanged. */
+/* The gutter is the first card's margin, not track padding: event-carousel.js
+   (getLeadingGutter) treats track padding as a leading gutter to scroll past.
+   A scrolling track clips both axes; the hover-room padding keeps the 4px outline of
+   Milo base-card.css `.base-card.card-hover` visible. */
 .carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
   box-sizing: border-box;
 }
@@ -183,9 +169,6 @@
   margin-inline-start: var(--carousel-gutter);
 }
 
-/* Base-card tracks whose cards all fit (event-carousel.js sets `is-static`, e.g. 6 speakers at
-   6.5 per view from 1920px): nothing to page through, so the cards are centered without the
-   leading gutter and the arrows are hidden. event-card tracks are unaffected. */
 .carousel-track.is-static:has(> .base-card) {
   justify-content: center;
 }

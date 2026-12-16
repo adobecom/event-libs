@@ -1,4 +1,3 @@
-/* C2 sponsor-form: fields on C2 tokens; two columns from 768px (source layout). */
 .sponsor-form {
   max-width: 800px;
   margin-inline: auto;
@@ -110,8 +109,7 @@
   margin: 0;
 }
 
-/* honeypot: off screen for people, still in the form for bots */
-.sponsor-form .sponsor-form-hp {
+.sponsor-form .sponsor-form-honeypot {
   position: absolute;
   width: 1px;
   height: 1px;

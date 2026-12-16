@@ -14,15 +14,6 @@
   }
 }
 
-/*
- * Summit migration POC: Summit-only opt-in styles (moved from the Milo summit-na branch after the
- * PR #7308 review; only generic, tokenized variants stay in Milo). Each needs its class.
- */
-
-/*
- * Section style `photo-quote`: a quote banner over a `background` photo (one rich-content with
- * the quote as heading and the attribution), sized per breakpoint, with a hanging opening quote.
- */
 main .section.photo-quote {
   display: flex;
   flex-direction: column;
@@ -37,12 +28,10 @@ main .section.photo-quote {
   }
 }
 
-/* stylelint-disable-next-line no-descending-specificity -- section background, not card media */
 main .section.photo-quote .section-background img {
   object-position: top center;
 }
 
-/* stylelint-disable-next-line no-descending-specificity -- different elements (quote banner vs card-hover cards) */
 main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
   position: relative;
   max-width: 350px;
@@ -56,9 +45,6 @@ main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) .op
   transform: translateX(-100%);
 }
 
-/* the quote column starts where the source's does (review PRICING-14 / ATTEND-15, page rebuild
-   values): 27px on phones; from 768px 8.98% of the width up to 100px, centred beyond 1572px
-   (69 / 92 / 100 / 274px at 768 / 1024 / 1440 / 1920) */
 main .section.photo-quote.container {
   padding-inline-start: 27px;
 }
@@ -74,7 +60,10 @@ main .section.photo-quote.container {
   }
 
   main .section.photo-quote.container {
-    padding-inline-start: calc(min(8.98%, 100px) + max(0px, (100% - 1572px) / 2));
+    --photo-quote-inset: min(8.98%, 100px);
+    --photo-quote-content-max: 1572px;
+
+    padding-inline-start: calc(var(--photo-quote-inset) + max(0px, (100% - var(--photo-quote-content-max)) / 2));
   }
 
   main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
@@ -100,13 +89,6 @@ main .section.photo-quote.container {
 }
 
 
-/*
- * Section style `speaker-bio`: a speaker bio shown in a modal (photo as default content, then a
- * rich-content with the name, title and bio paragraphs, then an optional rich-content with the
- * sessions list). Vertical spacing between the type blocks follows the Summit speaker-modal
- * design: 24px photo to name, 8px name to title (the rich-content gap), 16px between the title
- * and bio paragraphs, 32px from the bio to the sessions heading, 16px heading to list.
- */
 main .section.speaker-bio, .dialog-modal .section.speaker-bio {
   > .rich-content {
     margin-block-start: var(--s2a-spacing-24, 24px);
@@ -122,10 +104,7 @@ main .section.speaker-bio, .dialog-modal .section.speaker-bio {
   }
 }
 
-/*
- * Base Card (photo-tile) badge colours for Summit: translucent blue, or white with `badge-light`
- * (Milo's photo-tile badge is neutral). One level more than the Milo rule (block CSS loads later).
- */
+/* one class more than Milo base-card.css `.base-card.photo-tile .foreground .eyebrow`, which loads later */
 main .section .base-card.photo-tile .foreground .eyebrow {
   border: 0.7px solid rgb(20 115 230 / 50%);
   border-radius: 6.3px;
@@ -140,16 +119,12 @@ main .section .base-card.photo-tile.badge-light .foreground .eyebrow {
   color: #000;
 }
 
-/* two photo tiles in a four-up grid sit in the middle columns from 768px (the Summit agenda's
-   spacer cells) */
 @media (min-width: 768px) {
   main .section.four-up:has(> .base-card.photo-tile):not(:has(> :nth-child(3 of .base-card))) > :nth-child(1 of .base-card) {
     grid-column-start: 2;
   }
 }
 
-/* Section option `garage-door-no-shift`: a garage-door photo band that ends the page doesn't
-   shift (the shift pulled the footer up over the photo); the photo and text reveal stay. */
 @supports (animation-timeline: view()) {
   main > .section.parallax-garage-door-reveal.garage-door-no-shift {
     animation: none;
