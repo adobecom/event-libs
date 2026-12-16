@@ -8,14 +8,11 @@ Test with `?eventlibs=summit-na&milolibs=summit-na`.
 
 | Option | Milo file | How to author |
 |---|---|---|
-| `card-hover` | `libs/c2/blocks/base-card/base-card.css` | `Base Card (card-hover)` |
-| `photo-tile` | same (neutral badge) | `Base Card (photo-tile)` |
+| `photo-tile` | `libs/c2/blocks/base-card/base-card.css` (neutral badge) | `Base Card (photo-tile)` |
 | `media-natural`, `media-portrait` | same | `Base Card (media-natural)` |
 | `featured-stacked` | same + `base-card.js` | `Base Card (featured, featured-stacked)` |
-| `list-aside` | same | `Base Card (featured, list-aside)` |
 | `row-gap-xl` | `base-card.css`, `section-metadata.css` | `Section Metadata` → `style \| …, row-gap-xl` |
 | `nav-offset`, `parallax-text-reveal` | `libs/c2/blocks/section-metadata/section-metadata.css` | `style \| …, nav-offset` |
-| `show-more`, `show-more-step`, `show-more-label` | `section-metadata.js` | rows in `Section Metadata` |
 | `fit` | `libs/c2/blocks/tabs/tabs.css` | `Tabs (center, fit)` |
 | `pictures` | `libs/c2/blocks/logo-ticker/logo-ticker.js` | `Logo Ticker (pictures)` |
 

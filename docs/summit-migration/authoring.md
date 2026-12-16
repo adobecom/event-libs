@@ -24,10 +24,10 @@
    - event-libs `faq-panel`: deep links, row states, open and close animation.
    - Content: card actions as links, light openers on faq/online and speakers/online, closed "Top questions" rows, no empty last section, link and label fixes.
 10. **Prototype review, batch 2:**
-   - Milo branch `summit-na`: `parallax-text-reveal`, `Base Card (featured, featured-stacked)`, `show-more-step`, keyboard focus on photo tiles, no section shift when a garage-door band ends the page.
+   - Milo branch `summit-na`: `parallax-text-reveal`, `Base Card (featured, featured-stacked)`, keyboard focus on photo tiles, no section shift when a garage-door band ends the page.
    - event-libs: `count-up` reads the final value to screen readers, `quote-mosaic` quote slide-in, `pricing-panel` price columns.
    - Content: white panels with rounded corners at the photo openers and above the quote bands, heading reveals, `#000` dark bands, stacked featured cards, speakers shown 12 at a time.
-11. **Milo PR #7308 review:** every Milo branch change is opt-in (nothing changes on other pages unless authored). The global row gap and mobile grid became `row-gap-xl`, the featured list layout `list-aside`, `stacked` became `featured-stacked`, Logo Ticker pictures need `pictures`. Summit-only styles moved to event-libs `c2-global.css` (`photo-quote`, photo-tile badge colours, `garage-door-no-shift`). The inline-fragment id fix left core Milo (duplicate speaker ids are open again, SPKON-14).
+11. **Milo PR #7308 review:** every Milo branch change is opt-in (nothing changes on other pages unless authored). The global row gap and mobile grid became `row-gap-xl`, `stacked` became `featured-stacked`, Logo Ticker pictures need `pictures`. Summit-only styles moved to event-libs `c2-global.css` (`photo-quote`, photo-tile badge colours, `garage-door-no-shift`). The inline-fragment id fix left core Milo (duplicate speaker ids are open again, SPKON-14).
 
 12. **Pricing REBUILD files:** the pricing Terms panels became fragments (`fragments/pricing/terms-group`, `terms-tapa`, `terms-mailing`) opened in the Milo modal, the hero promo copy for `#tapa` / `#mailing` became the `Promo Variants` block (event-libs), and the photo-quote text inset follows the rebuild (attend, pricing). The rebuild's page CSS (raw px spacing, 900px hero, its own off-canvas dialog) was not used: Milo C2 as on adobe.com (design team, 2026-12-16).
 13. **Why-attend REBUILD files:** the attend, certifications and preconference heroes now use the live photo crops per width (section background: phone, tablet, desktop). The rebuild's page CSS (band heights, spacing, quote overlap, source line type) was not used: Milo C2 as on adobe.com.
@@ -107,12 +107,11 @@ In `Section Metadata` → `style`:
 - **Card rows:** `row-gap-xl` (Milo branch): 40px between card rows at every width, also when stacked on phones. The import adds it to every card section.
 - **Last photo band:** `garage-door-no-shift` (event-libs) on a `parallax-garage-door-reveal` band that ends the page, so it doesn't slide over the footer.
 - **Scroll effects** (Milo C2, as on the adobe.com C2 pages; skipped for reduced motion):
-  - `parallax-stagger-ltr` on card grids (`two-up` / `three-up` / `four-up`) and asides: the blocks slide in one after another (768px+). Not on a `show-more` list.
+  - `parallax-stagger-ltr` on card grids (`two-up` / `three-up` / `four-up`) and asides: the blocks slide in one after another (768px+).
   - `parallax-double-garage-door` on a dark band that is a single section (e.g. agenda's promo band): it slides up over the section before it. Not on bands split into several dark sections or followed by another dark section; the parts would slide over each other.
   - `parallax-garage-door-reveal` on a photo band with text (`background` image, no rounded corners, e.g. `photo-quote`, the hotels band).
   - `parallax-text-reveal` (Milo branch) on heading groups: the text half of the garage-door reveal, without moving the section.
   - Automatic, nothing to author: base-card photos zoom out (`parallax-scale-down`; not on `featured-stacked` cards), featured card corners grow, FAQ Panel rows rise and fade in.
-- **Show more:** rows `show-more | <count>`, `show-more-step | <n>` and `show-more-label | <text>` (Milo branch) show the first <count> blocks and a button that shows <n> more per click (all the rest without `show-more-step`). Use counts that fill whole rows, e.g. 12 and 24 in a `four-up` grid.
 - **One grid from several fragments:** add `#_inline` to the fragment links and put them in their own `container, four-up` section; the fragments' cards join that section's grid. Needed when a list has more than 200 images (the per-document limit).
 - **Tabs:** a `tab | <id>, <n>` row makes the section panel *n* of `Tabs` with that `id`.
 
@@ -121,7 +120,7 @@ In `Section Metadata` → `style`:
 | Block | Structure |
 |---|---|
 | `Rich Content (options)` | One cell: eyebrow, heading, text, buttons. Options include `heading-1`, `center`, `narrow`, `narrow-xs` |
-| `Base Card (options)` | Cell 1: text and link. Cell 2: image. Options: `featured` (full row, 2.2:1 image; a list without a link shows in two columns beside the text), `featured-stacked` with `featured` (Milo branch: copy under the photo, no zoom on scroll), `list-aside` with `featured` (a list without a link beside the text). Variants (Milo branch): `card-hover`, `photo-tile`, `media-natural`, `media-portrait` |
+| `Base Card (options)` | Cell 1: text and link. Cell 2: image. Options: `featured` (full row, 2.2:1 image), `featured-stacked` with `featured` (Milo branch: copy under the photo, no zoom on scroll). Variants (Milo branch): `photo-tile`, `media-natural`, `media-portrait` |
 | `Event Carousel (base-cards)` | Empty block before the cards; the base cards become one swipeable row. When every card fits, they are centred and the arrows hidden |
 | `Logo Ticker (pictures)` | Row 1: one cell with one logo per paragraph (a picture, or a `:icon:`; pictures need the `pictures` option). Row 2: `screen-reader label \|\| play label \|\| pause label`. Put the heading before the block |
 | `Tabs (center, fit)` | Row 1: a list of labels. Row 2: `id`, then the name. `fit` (Milo branch): below 768px the tabs share the column and labels wrap |

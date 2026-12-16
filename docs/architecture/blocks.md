@@ -67,7 +67,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `faq-panel` | FAQ panel: optional title row, then category rows (h3 category + h4 questions with answers) that open on click (native `details`, closed by default). Content before a category's first question is its intro; an h3-only row starts a group inside the panel. Options: `nested` (each question is its own closed row), `courses` (rows are courses with display-font titles and Milo buttons). Docs: `c2/blocks/faq-panel/docs/README.md`. |
 | `session-state-demo` | Developer reference for reading shared signals and invoking session actions; not a production event-page surface. |
 
-Visual variants for Milo blocks used on C2 pages (`card-hover`, `photo-tile`, `photo-quote`, …) are on Milo branch
+Visual variants for Milo blocks used on C2 pages (`photo-tile`, `featured-stacked`, `row-gap-xl`, …) are on Milo branch
 `summit-na`; see [C2 page styles](../c2-opt-in-styles.md).
 
 For behavior beyond the catalog, read [timing](timing-framework.md),

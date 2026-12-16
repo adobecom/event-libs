@@ -18,21 +18,18 @@ The Speakers (online), Sponsors and Sponsors (online) pages are out of scope (th
 |---|---|---|---|
 | 1 | Milo blocks used as is | 11 | `rich-content` (incl. `narrow`), `base-card` (incl. `featured`), `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-6`, colour `background`), `metadata`, `global-navigation` (incl. `universal-nav`), `global-footer`, `logo-ticker` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 12 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
+| 3 | Variations on Milo blocks | 9 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 1 | `event-carousel` (below) |
 | 5 | Net new blocks | 6 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `count-up`, `sponsor-form`, `promo-variants` (below) |
 
-### Variations on Milo blocks (12, Milo branch `summit-na`)
+### Variations on Milo blocks (9, Milo branch `summit-na`)
 
 | Milo block | Variant | Why |
 |---|---|---|
-| `base-card` | `card-hover` | Black card with a "+" icon on hover / focus; the whole card opens the bio |
 | `base-card` | `photo-tile` (+ `badge-light`) | Tall photo tile with a badge; the schedule appears on hover |
 | `base-card` | `media-natural` | The photo keeps its own shape (wide banner cards) |
 | `base-card` | `media-portrait` | Portrait speaker photos |
-| `base-card` | `featured` with a list | A featured card with a list and no link ("Level up your skills" topics) shows the list in the right half, in two columns, from 1024px. Milo's featured grid only places a heading, text and a link |
 | Section | `row-gap-xl` | 40px between wrapped card rows at every width (Milo: 8px from 1280px), and a `grid-width-*` card grid stays a grid below 768px so stacked cards keep their gap (they touched) |
-| Section | `show-more` | Shows the first N blocks of a section and a button that reveals the next ones (`show-more-step`) or the rest (the speakers lists: 12, then 24 more per click, "View more speakers"). Milo C2 had nothing for an authored grid; Milo C1's `collapse-ups-mobile` is mobile-only |
 | Section | `parallax-text-reveal` | The prototype's heading-group reveal (items fade in and rise 10px one after another). Milo's `parallax-garage-door-reveal` does this only together with moving the whole section, which suits photo bands, not plain heading sections |
 | `base-card` | `featured` + `featured-stacked` | The prototype and the page rebuilds put a featured card's copy under the photo; Milo's featured card splits title and link into a row. The photo doesn't zoom on scroll |
 | Section | `nav-offset` | C2 pulls the page up under the overlay nav, and only Milo's hero blocks add the nav height. A first section of `Rich Content` had its text under the nav (375–1024px). The option adds the nav height above the section's own spacing |
@@ -42,7 +39,7 @@ The Speakers (online), Sponsors and Sponsors (online) pages are out of scope (th
 Also on the branch:
 - photo tiles without a link take keyboard focus, so their list can be revealed;
 - a garage-door band that ends the page doesn't shift (it pulled the footer up over its photo);
-- a link inside a base card's text ("View pricing.") stays clickable above the card-wide link (non-card-hover cards with a standalone link).
+- a link inside a base card's text ("View pricing.") stays clickable above the card-wide link (cards with a standalone link).
 
 **Dropped:** these styles only tuned typography or spacing to match the published pages, so the pages now follow C2. They were `page-intro`, `w-800`…`w-1100`, `small-title`, `inline-list`, `list-columns`, `narrow-text`, `info-grid`, `card-pair` and `max-width-10`. The rounded overlaps use Milo's own `rounded-corners` styles.
 
@@ -50,7 +47,7 @@ Also on the branch:
 
 | Block | Variation | Why |
 |---|---|---|
-| `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. The row leaves 4px for the `card-hover` outline, cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
+| `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. Cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
 ### Net new blocks (6)
 
@@ -76,8 +73,6 @@ Also on the branch:
 | Hotel cards | `Base Card` in a `two-up, grid-width-6` section | hotels |
 | Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center, fit)` | agenda |
 | Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait)`**: plain cards without a bio modal, as on the live home page since its December 2026 update (decided 2026-12-16; the prototype opens a modal) | home |
-| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment that opens in Milo's standard modal | speakers/online |
-| Full speaker list | 3 fragments (an Edge Delivery document holds at most 200 images; 569 speakers) included with `#_inline` into one `container, four-up` section, so the cards form one grid; **`show-more`** shows 12, then 24 more per click ("View more speakers"); the featured speakers grid works the same way | speakers/online |
 | Experience tiles | `Base Card` in `two-up, grid-width-6` sections; "Level up your skills" is **`Base Card (featured)`** with its topics list | home |
 | Cards on a dark band | `Base Card` CTAs are italic (white outline) | home |
 | Sponsors band | Light band (`background` `#f8f8f8`): `Rich Content (center, narrow)` heading, "View all sponsors" (bold + `#_button-fill`) and "Become a sponsor" (italic), then **`Logo Ticker`** with picture logos | home |

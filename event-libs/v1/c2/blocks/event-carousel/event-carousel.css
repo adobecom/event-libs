@@ -148,20 +148,15 @@
 }
 
 /* The gutter is the first card's margin, not track padding: event-carousel.js
-   (getLeadingGutter) treats track padding as a leading gutter to scroll past.
-   A scrolling track clips both axes; the hover-room padding keeps the 4px outline of
-   Milo base-card.css `.base-card.card-hover` visible. */
+   (getLeadingGutter) treats track padding as a leading gutter to scroll past. */
 .carousel-controls:has(+ .carousel-track > .base-card) .carousel-arrows {
   box-sizing: border-box;
 }
 
 .carousel-track:has(> .base-card) {
   --carousel-gutter: 16px;
-  --carousel-hover-room: 4px;
 
-  margin-block: calc(var(--s2a-spacing-32, 32px) - var(--carousel-hover-room));
-  padding-block: var(--carousel-hover-room);
-  padding-inline-end: var(--carousel-hover-room);
+  margin-block: var(--s2a-spacing-32, 32px);
   scroll-padding-inline-start: var(--carousel-gutter);
 }
 

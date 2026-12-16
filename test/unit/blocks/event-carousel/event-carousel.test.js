@@ -102,14 +102,12 @@ describe('event-carousel', () => {
         await setViewport({ width: 800, height: 600 });
       });
 
-      it('leaves 4px around the cards so the card-hover outline is not clipped, keeping the outer spacing', async () => {
+      it('spaces the track 32px from the content around it, with no padding around the cards', async () => {
         await init(document.querySelector('.event-carousel'));
         const style = getComputedStyle(document.querySelector('.carousel-track'));
-        expect(style.paddingTop).to.equal('4px');
-        expect(style.paddingBottom).to.equal('4px');
-        expect(style.paddingRight).to.equal('4px');
-        expect(style.marginTop).to.equal('28px');
-        expect(style.marginBottom).to.equal('28px');
+        expect(style.padding).to.equal('0px');
+        expect(style.marginTop).to.equal('32px');
+        expect(style.marginBottom).to.equal('32px');
       });
 
       [[390, '16px'], [800, '24px'], [1440, '12px']].forEach(([width, gutter]) => {

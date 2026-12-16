@@ -30,9 +30,7 @@ own content height). For base-card tracks:
   scrolled, cards pass it and run off the leading edge of the page. The gutter is not track
   padding, so `getLeadingGutter()` stays `0`, the track starts at `scrollLeft` 0 and the
   previous arrow starts disabled.
-- **Hover room:** a scrolling track clips in both axes. `--carousel-hover-room` (4px) of
-  block and trailing padding keeps the Milo `card-hover` outline (4px) whole, and the track's
-  block margins shrink by the same amount (28px + 4px), so the space around the row doesn't change.
+- **Spacing:** the track is 32px from the content above and below it, with no padding around the cards.
 - **No paging needed:** when every card fits (cards' span plus the gutter on both sides is at
   most the track width, e.g. 6 speakers at 6.5 per view from 1920px), `updateArrowState` adds
   `is-static` to the track. The cards are centered without the leading gutter and the arrow row is
