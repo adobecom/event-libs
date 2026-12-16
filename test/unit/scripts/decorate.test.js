@@ -217,6 +217,33 @@ describe('Content Update Script', () => {
     container.remove();
   });
 
+  it('leaves Milo mailing-list button links unchanged without an error log (processHashtagLinks)', () => {
+    const hrefs = ['https://#submit#_button-fill', 'https://#close-form#_button-fill'];
+    const container = document.createElement('div');
+    container.innerHTML = hrefs.map((href) => `<p><a href="${href}">Button</a></p>`).join('');
+    document.body.appendChild(container);
+
+    const lanaSpy = sinon.spy(window.lana, 'log');
+    const miloDeps = {
+      getConfig: () => ({
+        locale: { ietf: 'en-US' },
+        miloConfig: { locale: { ietf: 'en-US' } },
+      }),
+      miloLibs: LIBS,
+    };
+
+    decorateEvent(container, miloDeps);
+
+    const links = container.querySelectorAll('a');
+    expect([...links].map((a) => a.getAttribute('href'))).to.deep.equal(hrefs);
+    const errorLogs = lanaSpy.getCalls()
+      .filter(({ args: [, options] }) => options?.severity === 'error');
+    expect(errorLogs.map(({ args: [message] }) => message)).to.deep.equal([]);
+
+    lanaSpy.restore();
+    container.remove();
+  });
+
   it('handles RSVP buttons correctly', async () => {
     document.body.innerHTML = body;
 

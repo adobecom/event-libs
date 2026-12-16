@@ -28,7 +28,7 @@ import {
   shouldForceGuestSignIn,
 } from './utils.js';
 import { massageMetadata } from './date-time-helper.js';
-import { logWarning, logError } from './lana-log.js';
+import { logDebug, logWarning, logError } from './lana-log.js';
 import { hydrateBlocks } from '../hydrate/hydrate.js';
 import { initSessionState } from './session-store.js';
 import { initTierOneEventConfig } from './tier-1-event-config.js';
@@ -498,8 +498,16 @@ function processHashtagLinks(parent) {
   const links = parent.querySelectorAll('a[href*="#"]');
 
   links.forEach((a) => {
+    let url;
     try {
-      const url = new URL(a.href);
+      url = new URL(a.href);
+    } catch {
+      // Not a URL (e.g. Milo button markers like `https://#submit#_button-fill`, SVG anchors)
+      logDebug('decorate,hashtag-link', `Skipping link with unparsable href ${a.getAttribute('href')}`);
+      return;
+    }
+
+    try {
       const isPlaceholderLink = url.pathname.startsWith('/events-placeholder');
       if (cmsType === 'SP') {
         processTemplateInLinkText(a);
