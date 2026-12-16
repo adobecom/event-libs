@@ -71,8 +71,8 @@ Also on the branch:
 | Full-row card | **`Base Card (featured)`** (2.2:1 image from 1024px, 4:3 below) in its own `container, grid-width-6` section | home, attend, certifications, preconference |
 | Hotel cards | `Base Card` in a `two-up, grid-width-6` section | hotels |
 | Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center, fit)` | agenda |
-| Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait, card-hover)`** | home |
-| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment with a **`speaker-bio`** section that opens in Milo's standard modal | home, speakers/online |
+| Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait)`**: plain cards without a bio modal, as on the live home page since its December 2026 update (decided 2026-12-16; the prototype opens a modal) | home |
+| Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment with a **`speaker-bio`** section that opens in Milo's standard modal | speakers/online |
 | Full speaker list | 3 fragments (an Edge Delivery document holds at most 200 images; 569 speakers) included with `#_inline` into one `container, four-up` section, so the cards form one grid; **`show-more`** shows 72 with "View more speakers" | speakers/online |
 | Experience tiles | `Base Card` in `two-up, grid-width-6` sections; "Level up your skills" is **`Base Card (featured)`** with its topics list | home |
 | Cards on a dark band | `Base Card` CTAs are italic (white outline) | home |
@@ -100,6 +100,7 @@ Also on the branch:
 | "#AdobeSummit" above the footer social icons | Milo's C2 footer drops text in the social block; needs a Milo footer change |
 | 2-up cards at 1280px wide on very large screens | `grid-width-6` is a fixed 960px; the C2 Cards Figma shows 1280px at 2560. Matching every width needs Milo to compute grid widths from the available space |
 | Featured card photos cut for 2.2:1 | The source banners are cropped |
+| Home featured speakers open a bio modal (prototype) | Plain cards, like the live home page; 3 of the 7 new speakers have no bio |
 | New speaker modal layout (role above name, photo below, sticky button) | Spacing only (`speaker-bio`); the layout needs design and production sign-off |
 | Home Figma items outside the review: registration ribbon, featured + 3-up cards, "Level up" hover list, quote carousel, router marquee | Not migrated |
 | Pricing "Terms" side panels | Not migrated |
