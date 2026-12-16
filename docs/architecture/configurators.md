@@ -127,7 +127,10 @@ The guide editor configures presentation and capabilities for one guide instance
   keep the default list. Recommended still hides while anything is live, and the
   on-demand Format stays out of the live carousel. `parse-config.js` drops windows
   it can't evaluate; `useActiveScheduledIds` re-renders at the next window
-  boundary, because the session-state ticker only fires on session transitions.
+  boundary, and at local midnight while windows remain (the "now" tab moves on),
+  because the session-state ticker only fires on session transitions. The
+  editor rejects wall times in the spring-forward gap and tolerates malformed
+  saved windows (shown as Incomplete) so authors can fix them.
 
 Save writes the library; Copy Link can also export the current unsaved edits.
 [utils.js](../../event-libs/session-guide-configurator/utils.js) builds the

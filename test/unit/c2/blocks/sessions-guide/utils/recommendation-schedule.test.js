@@ -2,7 +2,7 @@ import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
 import {
   normalizeRecommendationSchedule, getActiveScheduledIds, getNextScheduleBoundary,
-  scheduleNextBoundary, MAX_BOUNDARY_DELAY_MS,
+  scheduleNextBoundary, MAX_BOUNDARY_DELAY_MS, getNextLocalMidnight, getNextRecommendationWake,
 } from '../../../../../../event-libs/v1/c2/blocks/sessions-guide/utils/recommendation-schedule.js';
 
 const T = 1_800_000_000_000;
@@ -150,5 +150,53 @@ describe('recommendation-schedule/scheduleNextBoundary', () => {
     clock.tick(HOUR + 50);
     expect(onBoundary.called).to.be.false;
     expect(scheduleNextBoundary(null, Date.now, onBoundary)).to.equal(null);
+  });
+});
+
+describe('recommendation-schedule/getNextLocalMidnight', () => {
+  const iso = (ms) => new Date(ms).toISOString();
+
+  it('returns the next midnight in the given timezone', () => {
+    const noonPst = Date.parse('2026-11-10T20:00:00Z');
+    expect(iso(getNextLocalMidnight(noonPst, 'America/Los_Angeles'))).to.equal('2026-11-11T08:00:00.000Z');
+    expect(iso(getNextLocalMidnight(noonPst, 'Asia/Tokyo'))).to.equal('2026-11-11T15:00:00.000Z');
+  });
+
+  it('uses the offset in effect at that midnight on DST-change days', () => {
+    // LA falls back at 02:00 on 2026-11-01, so midnight that morning is still PDT (UTC-7).
+    expect(iso(getNextLocalMidnight(Date.parse('2026-10-31T20:00:00Z'), 'America/Los_Angeles')))
+      .to.equal('2026-11-01T07:00:00.000Z');
+    // ...and the next one is PST (UTC-8).
+    expect(iso(getNextLocalMidnight(Date.parse('2026-11-01T20:00:00Z'), 'America/Los_Angeles')))
+      .to.equal('2026-11-02T08:00:00.000Z');
+  });
+
+  it('is always after now, even exactly at midnight', () => {
+    const midnight = Date.parse('2026-11-11T08:00:00Z');
+    expect(iso(getNextLocalMidnight(midnight, 'America/Los_Angeles'))).to.equal('2026-11-12T08:00:00.000Z');
+  });
+});
+
+// Reported on #651: a window spanning midnight kept driving the previous day's tab after midnight.
+describe('recommendation-schedule/getNextRecommendationWake', () => {
+  const TZ = 'America/Los_Angeles';
+  const eveningPst = Date.parse('2026-11-11T05:00:00Z'); // Nov 10, 21:00 PST
+  const midnight = Date.parse('2026-11-11T08:00:00Z');
+  const spanning = normalizeRecommendationSchedule([
+    authored(eveningPst - HOUR, midnight + 3 * HOUR, ['a']),
+  ]);
+
+  it('wakes at local midnight inside a window that spans it', () => {
+    expect(getNextRecommendationWake(spanning, eveningPst, TZ)).to.equal(midnight);
+  });
+
+  it('still wakes at a window start/end that comes before midnight', () => {
+    const short = normalizeRecommendationSchedule([authored(eveningPst - HOUR, eveningPst + HOUR, ['a'])]);
+    expect(getNextRecommendationWake(short, eveningPst, TZ)).to.equal(eveningPst + HOUR);
+  });
+
+  it('stops waking once every window has ended, and skips midnight without a timezone', () => {
+    expect(getNextRecommendationWake(spanning, midnight + 3 * HOUR, TZ)).to.equal(null);
+    expect(getNextRecommendationWake(spanning, eveningPst, undefined)).to.equal(midnight + 3 * HOUR);
   });
 });

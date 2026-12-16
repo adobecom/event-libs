@@ -50,6 +50,35 @@ export function getNextScheduleBoundary(schedule, nowMs) {
     .reduce((min, ms) => (min === null || ms < min ? ms : min), next), null);
 }
 
+function zonedParts(ms, timeZone) {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+  }).formatToParts(new Date(ms)).reduce((acc, p) => ({ ...acc, [p.type]: Number(p.value) }), {});
+}
+
+function offsetMs(ms, timeZone) {
+  const p = zonedParts(ms, timeZone);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+}
+
+// The next local midnight in timeZone after nowMs: where the guide's "today" day tab moves on.
+export function getNextLocalMidnight(nowMs, timeZone) {
+  const p = zonedParts(nowMs, timeZone);
+  const wallMs = Date.UTC(p.year, p.month - 1, p.day + 1);
+  // Two passes: the offset in effect at midnight can differ from now's on DST-change days.
+  const firstPass = wallMs - offsetMs(wallMs, timeZone);
+  const midnight = wallMs - offsetMs(firstPass, timeZone);
+  return midnight > nowMs ? midnight : nowMs + 60 * 60 * 1000;
+}
+
+// When the scheduled carousel may need to change: a window start/end, or (while any window is
+// active or still ahead) the next local midnight, since windows only drive the "today" day tab.
+export function getNextRecommendationWake(schedule, nowMs, timeZone) {
+  const boundary = getNextScheduleBoundary(schedule, nowMs);
+  if (boundary === null || !timeZone) return boundary;
+  return Math.min(boundary, getNextLocalMidnight(nowMs, timeZone));
+}
+
 // Calls onBoundary just after `next` (or after MAX_BOUNDARY_DELAY_MS, whichever is sooner, so the
 // caller can re-check). `next` must be the boundary the caller rendered with: recomputing it here
 // would skip one that passed between render and effect. Returns a cancel function, or null.

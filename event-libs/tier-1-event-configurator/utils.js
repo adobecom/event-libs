@@ -287,6 +287,14 @@ export function epochMsToZonedDateTimeLocal(epochMs, timeZone = EVENT_AUTHORING_
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 
+// False for wall times that never happen in timeZone (the spring-forward gap, e.g. 02:30 on a
+// DST start day), which zonedDateTimeToEpochMs would otherwise silently move to another time.
+export function zonedDateTimeExists(localDateTimeStr, timeZone = EVENT_AUTHORING_TIMEZONE) {
+  if (!localDateTimeStr) return false;
+  const ms = zonedDateTimeToEpochMs(localDateTimeStr, timeZone);
+  return epochMsToZonedDateTimeLocal(ms, timeZone) === localDateTimeStr.slice(0, 16);
+}
+
 export function formatUpdatedTime(isoString) {
   if (!isoString) return '';
   try {

@@ -33,7 +33,7 @@ export function LiveUpcomingView() {
     .sort((a, b) => (a.startTimeUtc < b.startTimeUtc ? -1 : 1));
 
   // Recommended sessions fill the live carousel when nothing is currently live.
-  const scheduledIds = useActiveScheduledIds(guideConfig.recommendationSchedule);
+  const scheduledIds = useActiveScheduledIds(guideConfig.recommendationSchedule, userTz);
   const recommended = live.length === 0
     ? getLiveRecommendedSessions(sessions, {
       recommendedIds: guideConfig.recommendedSessions,

@@ -1,7 +1,7 @@
 import { expect } from '@esm-bundle/chai';
 import {
   extractTrackIconSlug, extractProductIconSlug, syncIconConfigWithCatalog, buildSessionAuthorEntry,
-  zonedDateTimeToEpochMs, epochMsToZonedDateTimeLocal,
+  zonedDateTimeToEpochMs, epochMsToZonedDateTimeLocal, zonedDateTimeExists,
 } from '../../../event-libs/tier-1-event-configurator/utils.js';
 
 describe('tier-1-event-configurator/utils extractTrackIconSlug', () => {
@@ -249,5 +249,21 @@ describe('tier-1 utils/zonedDateTimeToEpochMs on DST-change days', () => {
       expect(new Date(ms).toISOString()).to.equal(utc);
       expect(epochMsToZonedDateTimeLocal(ms)).to.equal(local);
     });
+  });
+});
+
+describe('tier-1 utils/zonedDateTimeExists', () => {
+  it('is false inside the spring-forward gap, which zonedDateTimeToEpochMs would move', () => {
+    expect(zonedDateTimeExists('2026-03-08T02:30')).to.be.false;
+    expect(zonedDateTimeExists('2026-03-08T02:00')).to.be.false;
+  });
+
+  it('is true for ordinary times, both sides of the gap, and the repeated fall-back hour', () => {
+    ['2026-03-08T01:59', '2026-03-08T03:00', '2026-11-01T01:30', '2026-06-15T09:00']
+      .forEach((t) => expect(zonedDateTimeExists(t), t).to.be.true);
+  });
+
+  it('is false for an empty value', () => {
+    expect(zonedDateTimeExists('')).to.be.false;
   });
 });
