@@ -1,6 +1,6 @@
 # Summit fix list: status
 
-Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 and 2. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
+Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
 
 Re-review only rows marked Done or Partly done; the others are waiting on the owner named in their status.
 
@@ -20,16 +20,16 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 
 | Status | Rows |
 |---|---|
-| Done | 69 |
+| Done | 73 |
 | Done (draft copy) | 7 |
 | Partly done | 7 |
 | Decided | 6 |
 | Resolved: Milo C2 type, as on adobe.com | 23 |
-| Resolved: follow Milo C2, as on adobe.com | 34 |
+| Resolved: follow Milo C2, as on adobe.com | 36 |
 | Resolved: matches adobe.com | 7 |
 | Not done yet | 0 |
 | Open: design team | 0 |
-| Open: REBUILD files | 31 |
+| Open: REBUILD files | 25 |
 | Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
 | Open: Milo C2 default | 1 |
@@ -96,7 +96,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | ATTEND-11 | P2 | Stats heading "2026 attendees left ready to innovate." tier | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | ATTEND-12 | P2 | Stats heading motion | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
 | ATTEND-14 | P2 | Quote band (S6) join with the panel above and the footer below | Partly done | rounded bottom above the quote and no footer overlap (last garage-door band no longer shifts); -132px mobile overlap not done |
-| ATTEND-15 | P2 | Quote text position | Open: REBUILD files | page widths and quote insets |
+| ATTEND-15 | P2 | Quote text position | Done | same photo-quote inset as PRICING-14 |
 | ATTEND-16 | P3 | Info-grid card title tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | ATTEND-17 | P3 | Stats heading tracking below 1024 | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | ATTEND-18 | P3 | Source line "Source: 2026 attendee survey results" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
@@ -181,20 +181,20 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | PRECON-21 | P3 | Card title tracking (C1), two cards and promo | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | PRECON-22 | P3 | Full-day "Preconference FAQs" pill gap | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
 | PRECON-23 | P3 | Page end / footer join (G4) | Done | G4: no empty last section |
-| PRICING-01 | P1 | Group passes row: "Terms" link and Group Terms panel | Open: REBUILD files | Terms dialog and promo variants need the REBUILD copy |
-| PRICING-02 | P1 | Hero promo variants `#tapa` / `#mailing` | Open: REBUILD files | Terms dialog and promo variants need the REBUILD copy |
+| PRICING-01 | P1 | Group passes row: "Terms" link and Group Terms panel | Done | Terms link opens the Group Terms fragment (`fragments/pricing/terms-group`) in the Milo modal: dialog, focus trap, Escape, focus returns. Live uses a right-hand off-canvas panel; the rebuild's own dialog is not a Milo C2 component, so the Milo modal is used |
+| PRICING-02 | P1 | Hero promo variants `#tapa` / `#mailing` | Done | new event-libs block Promo Variants: `#tapa` / `#mailing` show that promo's heading, description and Terms link (fragments terms-tapa / terms-mailing); copy from the live page |
 | PRICING-03 | P2 | Option cards: "Register now" / "Register for free" actions | Done | card actions are plain links (standalone link); the link follows the card text as Milo C2 base-card does on adobe.com (no bottom alignment) |
 | PRICING-04 | P2 | Option cards row gap | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
 | PRICING-05 | P2 | Option cards width and gaps | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
 | PRICING-06 | P2 | Pricing modules container width | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com (content runs 1600px at 1920, no 1200px cap) |
-| PRICING-07 | P2 | Section rhythm: hero → cards → modules | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| PRICING-07 | P2 | Section rhythm: hero → cards → modules | Resolved: follow Milo C2, as on adobe.com | the REBUILD uses page CSS with raw px; design team 2026-12-16: Milo C2 section spacing tokens, as on adobe.com |
 | PRICING-08 | P2 | White panel end over the quote photo, and the footer join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
 | PRICING-09 | P2 | Group / single price columns wrap "per pass" | Done | pricing-panel price layout (REBUILD values from the row) |
-| PRICING-10 | P2 | Hero h1 column and description | Open: REBUILD files | hero / band art direction, crops and text columns |
+| PRICING-10 | P2 | Hero h1 column and description | Resolved: follow Milo C2, as on adobe.com | the REBUILD narrows the hero with page CSS (900px); design team 2026-12-16: Milo C2 Rich Content columns, as on adobe.com |
 | PRICING-11 | P3 | Price date labels: tier name placement | Done | pricing-panel price layout (REBUILD values from the row) |
 | PRICING-12 | P3 | Preconference prices and Guest Bash row layout | Done | pricing-panel price layout (REBUILD values from the row) |
 | PRICING-13 | P3 | Pricing type details | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: no prototype type values; these event-libs blocks keep their current type |
-| PRICING-14 | P2 | Quote text position | Open: REBUILD files | page widths and quote insets |
+| PRICING-14 | P2 | Quote text position | Done | event-libs photo-quote inset, from the REBUILD: 27px on phones, min(8.98%, 100px) from 768px, centred past 1572px |
 | SPKON-01 | P2 | S0 hero `media-split-hero media-end` (legacy template) | Done | D10: light page intro instead of Media Split Hero; video dropped |
 | SPKON-02 | P2 | S2 Featured speakers and S4 Session speakers card media (`base-card ca | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 base-card and modal as on adobe.com (no speaker-card or modal redesign) |
 | SPKON-03 | P2 | Speaker card name and role | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |

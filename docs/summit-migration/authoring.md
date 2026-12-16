@@ -29,12 +29,14 @@
    - Content: white panels with rounded corners at the photo openers and above the quote bands, heading reveals, `#000` dark bands, stacked featured cards, speakers shown 12 at a time.
 11. **Milo PR #7308 review:** every Milo branch change is opt-in (nothing changes on other pages unless authored). The global row gap and mobile grid became `row-gap-xl`, the featured list layout `list-aside`, `stacked` became `featured-stacked`, Logo Ticker pictures need `pictures`. Summit-only styles moved to event-libs `c2-global.css` (`photo-quote`, `speaker-bio`, photo-tile badge colours, `garage-door-no-shift`). The inline-fragment id fix left core Milo (duplicate speaker ids are open again, SPKON-14).
 
+12. **Pricing REBUILD files:** the pricing Terms panels became fragments (`fragments/pricing/terms-group`, `terms-tapa`, `terms-mailing`) opened in the Milo modal, the hero promo copy for `#tapa` / `#mailing` became the `Promo Variants` block (event-libs), and the photo-quote text inset follows the rebuild (attend, pricing). The rebuild's page CSS (raw px spacing, 900px hero, its own off-canvas dialog) was not used: Milo C2 as on adobe.com (design team, 2026-12-16).
+
 **Status:** 15 pages are in DA, previewed and not published, in two places:
 
 - `adobecom/da-bacom-events` under `/drafts/summit/`, the working copy.
 - `adobecom/da-events` under `/drafts/summit-na/`, which doesn't have the step 7 and 8 changes.
 
-**Gaps:** registration and sign-in (out of scope), pricing "Terms" and sponsor detail panels, per-viewport hero videos. Open review items are in [blocks.md](blocks.md#still-missing).
+**Gaps:** registration and sign-in (out of scope), sponsor detail panels, per-viewport hero videos. Open review items are in [blocks.md](blocks.md#still-missing).
 
 ## Before you edit
 
@@ -126,6 +128,7 @@ In `Section Metadata` → `style`:
 | `Media Split Hero` (`media-end`) | One cell with the video or picture, one with the text |
 | `Count Up` | Empty block after the stat cards |
 | `Sponsor Form` | Row 1: heading and intro. Then `endpoint`, `event-host`, `subscription`, `redirect`, `consent` (and optional `error`) rows. Previews do a dry run; `?sponsor-form=live` sends for real |
+| `Promo Variants` | In the hero's section, after the hero Rich Content. One row per promo: `key` (the URL hash, without `#`) \| heading \| description (text and links). With `page#key` the hero shows that heading and description; the buttons stay. Never shows on its own |
 
 Details: event-libs blocks in `event-libs/v1/c2/blocks/<name>/docs/README.md`; Milo blocks in `libs/c2/blocks/<name>/` on Milo.
 
@@ -133,5 +136,5 @@ Details: event-libs blocks in `event-libs/v1/c2/blocks/<name>/docs/README.md`; M
 
 - **Video:** upload the mp4 to `/drafts/summit/media/` and preview it. Then link the `…/media_<hash>.mp4` address it redirects to. `content.da.live` links don't play.
 - **Images:** paste them in and keep meaningful alt text. Featured cards crop to 2.2:1, so use photos that work at that shape.
-- **Fragments:** in `/drafts/summit/fragments/`; speaker bios are in `fragments/speakers/<name>`.
+- **Fragments:** in `/drafts/summit/fragments/`; speaker bios are in `fragments/speakers/<name>`, pricing Terms in `fragments/pricing/terms-<key>`. A link to a fragment with a `#hash` (`…/terms-group#terms-group`) opens it in the Milo modal.
 - **Nav and footer:** `/drafts/summit/gnav` and `/drafts/summit/footer` (the `#event` footer layout).

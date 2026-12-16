@@ -18,7 +18,7 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
 | 3 | Variations on Milo blocks | 12 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 2 | `image-links`, `event-carousel` (below) |
-| 5 | Net new blocks | 6 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up`, `sponsor-form` (below) |
+| 5 | Net new blocks | 7 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up`, `sponsor-form`, `promo-variants` (below) |
 
 ### Variations on Milo blocks (12, Milo branch `summit-na`)
 
@@ -51,7 +51,7 @@ Also on the branch:
 | `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. The logos slide in left to right on scroll (Milo C2 `parallax-stagger-ltr`, from 768px); a short last row is centred under the tier heading. Its `ticker` option is no longer used: the home ribbon is Milo `logo-ticker` |
 | `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. The row leaves 4px for the `card-hover` outline, cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
-### Net new blocks (6)
+### Net new blocks (7)
 
 | Block | Pages | Why nothing existing fit |
 |---|---|---|
@@ -61,6 +61,7 @@ Also on the branch:
 | `media-split-hero` | none of the 15 pages any more: the three online pages open with the light page intro (review D10). Kept in event-libs | Milo openers put text over the video; the source puts the video beside a solid panel |
 | `count-up` | attend | No Milo or event-libs block animates numbers |
 | `sponsor-form` | become-a-sponsor | The source form posts to the sponsor lead action (Adobe I/O Runtime) and the subscription API; Milo's forms (Marketo, email collection) and event-libs' forms (event registration, mailing list) post elsewhere |
+| `promo-variants` | pricing | The source swaps the hero copy by URL hash (`#tapa`, `#mailing`); no Milo or event-libs block changes copy by hash. The block never shows: with a matching hash, the hero h1 and description take that row's copy |
 
 ## Page patterns
 
