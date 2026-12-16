@@ -1,6 +1,6 @@
 # Summit fix list: status
 
-Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
+Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing and why-attend REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
 
 Re-review only rows marked Done or Partly done; the others are waiting on the owner named in their status.
 
@@ -20,16 +20,16 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 
 | Status | Rows |
 |---|---|
-| Done | 73 |
+| Done | 76 |
 | Done (draft copy) | 7 |
-| Partly done | 7 |
+| Partly done | 6 |
 | Decided | 6 |
 | Resolved: Milo C2 type, as on adobe.com | 23 |
-| Resolved: follow Milo C2, as on adobe.com | 36 |
+| Resolved: follow Milo C2, as on adobe.com | 39 |
 | Resolved: matches adobe.com | 7 |
 | Not done yet | 0 |
 | Open: design team | 0 |
-| Open: REBUILD files | 25 |
+| Open: REBUILD files | 20 |
 | Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
 | Open: Milo C2 default | 1 |
@@ -84,22 +84,22 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | AGENDA-13 | P3 | Disclaimer "Agenda subject to change" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
 | AGENDA-14 | P3 | Info grid / heading-5 tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | ATTEND-01 | P1 | Info grid (S1) base-card row gap | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
-| ATTEND-02 | P2 | Hero (S0) band height, crop and copy position | Open: REBUILD files | hero / band art direction, crops and text columns |
+| ATTEND-02 | P2 | Hero (S0) band height, crop and copy position | Done | hero photo crops per width from the live page (Milo section background: phone, tablet, desktop; the 1920px crop has no Milo tier, desktop keeps the 1024px crop live shows at 1440). Band height and copy column follow Milo C2 (design team 2026-12-16), not the rebuild page CSS |
 | ATTEND-03 | P2 | Hero → info grid join (panel shape) | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
 | ATTEND-04 | P2 | Content width: info grid, featured card, stats, source | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
 | ATTEND-05 | P2 | Featured card "Make the case to attend." placement and spacing | Skipped (earlier decision) | a featured card in a fill-last-row grid breaks from 1280px (Milo applies fill-last-row only 768-1279) |
-| ATTEND-06 | P2 | Info grid section padding (panel rhythm) | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| ATTEND-06 | P2 | Info grid section padding (panel rhythm) | Resolved: follow Milo C2, as on adobe.com | the rebuild sets live padding in page CSS (raw px 68/100/124); design team 2026-12-16: Milo C2 section spacing tokens, as on adobe.com |
 | ATTEND-07 | P2 | Stats (S4) columns and gaps | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | ATTEND-08 | P2 | Stats number and label type | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: no prototype type values; these event-libs blocks keep their current type |
 | ATTEND-09 | P2 | Stats stagger | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: keep the Milo C2 motion as on adobe.com (card-grid stagger; logo-ticker scroll) |
 | ATTEND-10 | P2 | Stat count-up accessibility | Done | counting number aria-hidden, final value visually hidden |
 | ATTEND-11 | P2 | Stats heading "2026 attendees left ready to innovate." tier | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | ATTEND-12 | P2 | Stats heading motion | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
-| ATTEND-14 | P2 | Quote band (S6) join with the panel above and the footer below | Partly done | rounded bottom above the quote and no footer overlap (last garage-door band no longer shifts); -132px mobile overlap not done |
+| ATTEND-14 | P2 | Quote band (S6) join with the panel above and the footer below | Resolved: follow Milo C2, as on adobe.com | rounded bottom above the quote and no footer overlap are done; the rebuild's -132px / -32px quote overlap is page CSS (negative margin) with no Milo C2 option, so the quote band starts below the panel |
 | ATTEND-15 | P2 | Quote text position | Done | same photo-quote inset as PRICING-14 |
 | ATTEND-16 | P3 | Info-grid card title tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | ATTEND-17 | P3 | Stats heading tracking below 1024 | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
-| ATTEND-18 | P3 | Source line "Source: 2026 attendee survey results" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| ATTEND-18 | P3 | Source line "Source: 2026 attendee survey results" | Resolved: follow Milo C2, as on adobe.com | the rebuild sets the source line to 13.6px grey in page CSS; Milo C2 body type and spacing, as on adobe.com |
 | BAS-01 | P1 | Section 2 "Sponsorship interest form" | Done | event-libs Sponsor Form: same fields and systems as the source (sponsor lead action on Adobe I/O Runtime, subscription API on opt-in); dry run on previews, posts for real on the production domain or with ?sponsor-form=live; not tested end to end (no test lead sent) |
 | BAS-02 | P2 | Section 2 h2 `heading-2` "Sponsorship interest form" | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | BAS-03 | P2 | Page metadata | Done (draft copy) | sponsorship description (review copy) |
@@ -113,7 +113,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | CERT-01 | P1 | Exam accordion: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
 | CERT-02 | P2 | Hero (section 1): height and padding | Open: REBUILD files | hero / band art direction, crops and text columns |
 | CERT-03 | P2 | Hero → white panel join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
-| CERT-04 | P2 | Hero background image | Open: REBUILD files | hero / band art direction, crops and text columns |
+| CERT-04 | P2 | Hero background image | Done | hero photo crops per width from the live page (Milo section background: phone, tablet, desktop; the 1920px crop has no Milo tier, desktop keeps the 1024px crop live shows at 1440), as on attend |
 | CERT-05 | P2 | Hero text column | Open: REBUILD files | hero / band art direction, crops and text columns |
 | CERT-06 | P2 | Intro h2 "Adobe Customer Experience Certification exams" (C4) | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | CERT-07 | P2 | Intro supporting copy (date line) (C4) | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
@@ -162,7 +162,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | PRECON-02 | P2 | Session accordions: scroll on open | Done | courses: opened course scrolls to the top |
 | PRECON-03 | P2 | Hero (section 1): height and padding | Open: REBUILD files | hero / band art direction, crops and text columns |
 | PRECON-04 | P2 | Hero → white panel join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
-| PRECON-05 | P2 | Hero background image | Open: REBUILD files | hero / band art direction, crops and text columns |
+| PRECON-05 | P2 | Hero background image | Done | hero photo crops per width from the live page (Milo section background: phone, tablet, desktop; the 1920px crop has no Milo tier, desktop keeps the 1024px crop live shows at 1440), as on attend |
 | PRECON-06 | P2 | Hero text column | Open: REBUILD files | hero / band art direction, crops and text columns |
 | PRECON-07 | P2 | Two image cards: grid width | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
 | PRECON-08 | P2 | Two image cards: stacked gap | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |

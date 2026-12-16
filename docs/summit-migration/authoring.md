@@ -30,6 +30,7 @@
 11. **Milo PR #7308 review:** every Milo branch change is opt-in (nothing changes on other pages unless authored). The global row gap and mobile grid became `row-gap-xl`, the featured list layout `list-aside`, `stacked` became `featured-stacked`, Logo Ticker pictures need `pictures`. Summit-only styles moved to event-libs `c2-global.css` (`photo-quote`, `speaker-bio`, photo-tile badge colours, `garage-door-no-shift`). The inline-fragment id fix left core Milo (duplicate speaker ids are open again, SPKON-14).
 
 12. **Pricing REBUILD files:** the pricing Terms panels became fragments (`fragments/pricing/terms-group`, `terms-tapa`, `terms-mailing`) opened in the Milo modal, the hero promo copy for `#tapa` / `#mailing` became the `Promo Variants` block (event-libs), and the photo-quote text inset follows the rebuild (attend, pricing). The rebuild's page CSS (raw px spacing, 900px hero, its own off-canvas dialog) was not used: Milo C2 as on adobe.com (design team, 2026-12-16).
+13. **Why-attend REBUILD files:** the attend, certifications and preconference heroes now use the live photo crops per width (section background: phone, tablet, desktop). The rebuild's page CSS (band heights, spacing, quote overlap, source line type) was not used: Milo C2 as on adobe.com.
 
 **Status:** 15 pages are in DA, previewed and not published, in two places:
 
