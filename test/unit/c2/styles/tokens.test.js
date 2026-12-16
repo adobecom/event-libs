@@ -19,4 +19,10 @@ describe('C2 shared tokens (event-libs/v1/c2/styles/tokens.css)', () => {
     expect(getComputedStyle(probe).paddingTop).to.equal('128px');
     probe.remove();
   });
+
+  it('starts the HD tier at 1440px, like Milo C2 (not 1441px)', () => {
+    const media = [...style.sheet.cssRules].filter((r) => r instanceof CSSMediaRule).map((r) => r.conditionText);
+    expect(media.some((m) => m.includes('1440px'))).to.equal(true);
+    expect(media.some((m) => m.includes('1441px'))).to.equal(false);
+  });
 });

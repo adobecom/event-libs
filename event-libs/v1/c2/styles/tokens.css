@@ -862,8 +862,8 @@ html:root {
     }
 }
 
-/* HD — 1441px+ */
-@media (min-width: 1441px) {
+/* HD — 1440px+ (Milo C2 switches at 1440px; 1441px left exactly 1440px on the 1280 tier) */
+@media (min-width: 1440px) {
     :root {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);
         --s2a-viewport-vertical-padding-2xs: var(--s2a-spacing-xl);
