@@ -25,10 +25,10 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | Partly done | 3 |
 | Decided | 6 |
 | Resolved: Milo C2 type, as on adobe.com | 23 |
-| Resolved: follow Milo C2, as on adobe.com | 60 |
+| Resolved: follow Milo C2, as on adobe.com | 59 |
 | Resolved: matches adobe.com | 7 |
 | Not done yet | 0 |
-| Open: design team | 0 |
+| Open: design team | 1 |
 | Open: REBUILD files | 1 |
 | Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
@@ -190,7 +190,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | PRICING-07 | P2 | Section rhythm: hero → cards → modules | Resolved: follow Milo C2, as on adobe.com | the REBUILD uses page CSS with raw px; design team 2026-12-16: Milo C2 section spacing tokens, as on adobe.com |
 | PRICING-08 | P2 | White panel end over the quote photo, and the footer join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440); 2026-12-16 fix: the white background had hidden the "Preconference and add-ons" panel (Pricing Panel now paints above section backgrounds) |
 | PRICING-09 | P2 | Group / single price columns wrap "per pass" | Done | pricing-panel price layout (REBUILD values from the row) |
-| PRICING-10 | P2 | Hero h1 column and description | Resolved: follow Milo C2, as on adobe.com | the REBUILD narrows the hero with page CSS (900px); design team 2026-12-16: Milo C2 Rich Content columns, as on adobe.com |
+| PRICING-10 | P2 | Hero h1 column and description | Open: design team | hero h1 "Early Bird pricing available until December 31." wraps to 3 lines from 1440 (Milo C2 `narrow`, 800px column; h1 80px); the prototype has 2 lines from a 900px column in page CSS (Milo C2 has no 900px option). Without `narrow`: 3 / 2 / 2 / 2 / 1 lines at 375 / 768 / 1024 / 1440 / 1920 and a wider description (515 → 680px). Question for the design team: keep `narrow`, or drop it on pricing |
 | PRICING-11 | P3 | Price date labels: tier name placement | Done | pricing-panel price layout (REBUILD values from the row) |
 | PRICING-12 | P3 | Preconference prices and Guest Bash row layout | Done | pricing-panel price layout (REBUILD values from the row) |
 | PRICING-13 | P3 | Pricing type details | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: no prototype type values; these event-libs blocks keep their current type |
