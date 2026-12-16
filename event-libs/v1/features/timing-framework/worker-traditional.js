@@ -413,22 +413,26 @@ class TimingWorker {
     return this.hasToggleTimePassed(scheduleItem);
   }
 
-  async runTimer() {
+  /**
+   * Advances through every schedule item that is already due, so a worker that fell
+   * behind (sleep, background tab) lands on the latest due item in one tick. Each step
+   * applies the same rules as a single tick: a live MR stream in the current item holds
+   * it, inactive MR slots fall through and metadata conditions gate the next item.
+   */
+  async advanceToLatestDueItem() {
     await this.advancePastInactiveMrSlots();
-
-    const shouldTrigger = await this.shouldTriggerNextSchedule(this.nextScheduleItem);
-
-    let itemToSend = null;
-
-    if (shouldTrigger) {
-      itemToSend = this.nextScheduleItem;
+    while (await this.shouldTriggerNextSchedule(this.nextScheduleItem)) {
       this.currentScheduleItem = { ...this.nextScheduleItem };
       this.nextScheduleItem = this.nextScheduleItem.next;
-    } else {
-      // If no items are triggered, send the current schedule item
-      // This handles cases where mobileRider is still active or other blocking conditions
-      itemToSend = this.currentScheduleItem;
+      await this.advancePastInactiveMrSlots();
     }
+  }
+
+  async runTimer() {
+    await this.advanceToLatestDueItem();
+
+    // Only the item the schedule settled on is sent, not every item passed on the way
+    const itemToSend = this.currentScheduleItem;
 
     // Send the item if it's different from what we previously sent
     const isSameItem = (itemToSend && this.previouslySentItem)
