@@ -15,11 +15,11 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 |---|---|---|---|
 | 1 | Milo blocks used as is | 11 | `rich-content` (incl. `narrow`), `base-card` (incl. `featured`), `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-6`, colour `background`), `metadata`, `global-navigation` (incl. `universal-nav`), `global-footer`, `logo-ticker` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 11 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
+| 3 | Variations on Milo blocks | 13 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
 | 4 | Variations on event-libs blocks | 2 | `image-links`, `event-carousel` (below) |
 | 5 | Net new blocks | 5 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up` (below) |
 
-### Variations on Milo blocks (11, Milo branch `summit-na`)
+### Variations on Milo blocks (13, Milo branch `summit-na`)
 
 | Milo block | Variant | Why |
 |---|---|---|
@@ -29,7 +29,9 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 | `base-card` | `media-portrait` | Portrait speaker photos |
 | `base-card` | `featured` with a list | A featured card with a list and no link ("Level up your skills" topics) shows the list in the right half, in two columns, from 1024px. Milo's featured grid only places a heading, text and a link |
 | Section | `photo-quote` | Quote banner over a background photo |
-| Section | `show-more` | Shows the first N blocks of a section and a button that reveals the rest (the speakers list: 72 of 569, "View more speakers"). Milo C2 had nothing for an authored grid; Milo C1's `collapse-ups-mobile` is mobile-only |
+| Section | `show-more` | Shows the first N blocks of a section and a button that reveals the next ones (`show-more-step`) or the rest (the speakers lists: 12, then 24 more per click, "View more speakers"). Milo C2 had nothing for an authored grid; Milo C1's `collapse-ups-mobile` is mobile-only |
+| Section | `parallax-text-reveal` | The prototype's heading-group reveal (items fade in and rise 10px one after another). Milo's `parallax-garage-door-reveal` does this only together with moving the whole section, which suits photo bands, not plain heading sections |
+| `base-card` | `featured` + `stacked` | The prototype and the page rebuilds put a featured card's copy under the photo; Milo's featured card splits title and link into a row. The photo doesn't zoom on scroll |
 | Section | `nav-offset` | C2 pulls the page up under the overlay nav, and only Milo's hero blocks add the nav height. A first section of `Rich Content` had its text under the nav (375–1024px). The option adds the nav height above the section's own spacing |
 | `tabs` | `fit` | Below 768px the two pills share the column and labels wrap; Milo's sideways-scrolling row was clipped by the block, so the last pill was cut off |
 | Section | `speaker-bio` | Speaker modal spacing: 24px photo to name, 8px name to title, 16px between bio paragraphs, 32px to Sessions, 16px to the list |
@@ -38,7 +40,9 @@ Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summi
 Also on the branch:
 - a `base-card` fix that keeps authored buttons centred;
 - below 768px, a `grid-width-*` card grid stays a grid, so stacked cards keep their 40px gap (they touched);
-- 40px between wrapped card rows at every width (it was 8px from 1280px).
+- 40px between wrapped card rows at every width (it was 8px from 1280px);
+- photo tiles without a link take keyboard focus, so their list can be revealed;
+- a garage-door band that ends the page doesn't shift (it pulled the footer up over its photo).
 
 **Dropped:** these styles only tuned typography or spacing to match the published pages, so the pages now follow C2. They were `page-intro`, `w-800`…`w-1100`, `small-title`, `inline-list`, `list-columns`, `narrow-text`, `info-grid`, `card-pair` and `max-width-10`. The rounded overlaps use Milo's own `rounded-corners` styles.
 
@@ -68,12 +72,12 @@ Also on the branch:
 | Page intro | `Rich Content (heading-1, center, narrow)` | agenda, pricing, sponsors, summit-online, hotels, faq, become-a-sponsor, thank-you |
 | Section intro | `Rich Content (center, narrow)` | most pages |
 | Card grid | `Base Card` in `two-up` / `three-up` sections. 2-up grids add `grid-width-6` (960px from 1280px screens) | home, agenda, summit-online, attend, certifications, preconference, pricing |
-| Full-row card | **`Base Card (featured)`** (2.2:1 image from 1024px, 4:3 below) in its own `container, grid-width-6` section | home, attend, certifications, preconference |
+| Full-row card | **`Base Card (featured, stacked)`**, copy under the photo (home: 2.2:1 image from 1024px, 4:3 below; subpage promo banners add `media-natural`) in its own `container, grid-width-6` section | home, attend, certifications, preconference |
 | Hotel cards | `Base Card` in a `two-up, grid-width-6` section | hotels |
 | Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center, fit)` | agenda |
 | Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait)`**: plain cards without a bio modal, as on the live home page since its December 2026 update (decided 2026-12-16; the prototype opens a modal) | home |
 | Speaker grid with bios | **`Base Card (card-hover)`**; each bio is a fragment with a **`speaker-bio`** section that opens in Milo's standard modal | speakers/online |
-| Full speaker list | 3 fragments (an Edge Delivery document holds at most 200 images; 569 speakers) included with `#_inline` into one `container, four-up` section, so the cards form one grid; **`show-more`** shows 72 with "View more speakers" | speakers/online |
+| Full speaker list | 3 fragments (an Edge Delivery document holds at most 200 images; 569 speakers) included with `#_inline` into one `container, four-up` section, so the cards form one grid; **`show-more`** shows 12, then 24 more per click ("View more speakers"); the featured speakers grid works the same way | speakers/online |
 | Experience tiles | `Base Card` in `two-up, grid-width-6` sections; "Level up your skills" is **`Base Card (featured)`** with its topics list | home |
 | Cards on a dark band | `Base Card` CTAs are italic (white outline) | home |
 | Sponsor logo grids | **`Image Links`** (`large` / `medium` / `small`) | sponsors, sponsors/online |
