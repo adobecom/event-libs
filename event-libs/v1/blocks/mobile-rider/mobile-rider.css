@@ -59,3 +59,36 @@
 .marquee .asset .mobile-rider video {
   height: 100%;
 }
+
+/* Shown when the player script can't load after a retry (MWPW-217276). */
+.mobile-rider .mobile-rider-load-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  padding: 24px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+
+.mobile-rider .mobile-rider-load-fallback-message { margin: 0; }
+
+.mobile-rider .mobile-rider-load-fallback-retry {
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 2px solid currentcolor;
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mobile-rider .mobile-rider-load-fallback-retry:focus-visible {
+  outline: 2px solid #3b63fb;
+  outline-offset: 2px;
+}

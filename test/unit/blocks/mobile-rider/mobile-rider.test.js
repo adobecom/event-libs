@@ -5,6 +5,20 @@ import { sessions, favorited } from '../../../../event-libs/v1/utils/session-sto
 import { setEventConfig } from '../../../../event-libs/v1/utils/utils.js';
 import { initTierOneEventConfig } from '../../../../event-libs/v1/utils/tier-1-event-config.js';
 import { setFederalRootOverride } from '../../../../event-libs/v1/features/icons/federal-icons.js';
+import {
+  configureMobileRiderLoader,
+  resetMobileRiderLoader,
+  LOAD_FALLBACK_COPY,
+} from '../../../../event-libs/v1/utils/mobile-rider-loader.js';
+
+async function waitFor(conditionFn, timeoutMs = 3000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (conditionFn()) return;
+    await new Promise((r) => { setTimeout(r, 20); });
+  }
+  throw new Error('waitFor: condition not met within timeout');
+}
 
 const defaultHtml = `
 <div class="mobile-rider">
@@ -709,6 +723,94 @@ function runMobileRiderSuite(modulePath, variantLabel) {
       // No script tag created since mobilerider is already present
       const scriptTag = document.head.querySelector('script[src*="mobilerider"]');
       expect(scriptTag).to.be.null;
+    });
+
+    describe('when the player script fails to load', () => {
+      const MISSING_URL = '/test/unit/blocks/mobile-rider/mocks/missing-player.js';
+      const PLAYER_URL = '/test/unit/blocks/mobile-rider/mocks/player.js';
+      let observer;
+      let insertedScripts;
+      const scriptLoadLogs = () => mockLana.log.args
+        .map(([message]) => message)
+        .filter((message) => message.startsWith('[mobile-rider,script-load]'));
+
+      // Records each player <script> the loader inserts; onInsert can swap the URL for the retry.
+      function watchScripts(onInsert = () => {}) {
+        observer = new MutationObserver((mutations) => mutations.forEach(({ addedNodes }) => {
+          addedNodes.forEach((node) => {
+            if (node.nodeName !== 'SCRIPT' || !node.src.includes('/mobile-rider/mocks/')) return;
+            insertedScripts.push(node.getAttribute('src'));
+            onInsert();
+          });
+        }));
+        observer.observe(document.head, { childList: true });
+      }
+
+      beforeEach(() => {
+        delete globalThis.mobilerider;
+        insertedScripts = [];
+        resetMobileRiderLoader();
+        configureMobileRiderLoader({ scriptUrl: MISSING_URL, retryDelayMs: 10 });
+      });
+
+      afterEach(() => {
+        observer?.disconnect();
+        observer = null;
+        resetMobileRiderLoader();
+      });
+
+      it('retries once and loads the player when the retry succeeds', async () => {
+        // The CDN is back by the time the loader retries.
+        watchScripts(() => configureMobileRiderLoader({ scriptUrl: PLAYER_URL }));
+        document.body.innerHTML = defaultHtml;
+        const el = document.querySelector('.mobile-rider');
+        riderInstance = init(el);
+
+        await waitFor(() => el.querySelector('.mobile-rider-container'));
+        expect(insertedScripts).to.deep.equal([MISSING_URL, PLAYER_URL]);
+        expect(el.querySelector('.mobile-rider-load-fallback')).to.be.null;
+        expect(scriptLoadLogs()).to.have.length(1);
+        expect(scriptLoadLogs()[0]).to.include('Player script loaded on retry');
+      });
+
+      it('shows a fallback in each player after one shared retry fails and logs once', async () => {
+        watchScripts();
+        document.body.innerHTML = `${defaultHtml}${defaultHtml}`;
+        const els = [...document.querySelectorAll('.mobile-rider')];
+        els.forEach((el) => init(el));
+
+        await waitFor(() => els.every((el) => el.querySelector('.video-wrapper .mobile-rider-load-fallback')));
+        expect(insertedScripts, 'both players share one attempt and one retry').to.deep.equal([MISSING_URL, MISSING_URL]);
+
+        const fallback = els[0].querySelector('.mobile-rider-load-fallback');
+        const button = fallback.querySelector('button');
+        expect(button.type).to.equal('button');
+        expect(button.textContent).to.equal(LOAD_FALLBACK_COPY.retry);
+        const status = fallback.querySelector('[role="status"]');
+        await waitFor(() => status.textContent === LOAD_FALLBACK_COPY.message);
+
+        expect(scriptLoadLogs()).to.have.length(1);
+        expect(scriptLoadLogs()[0]).to.include(`Player script failed to load after retry: ${MISSING_URL}`);
+        expect(mockLana.log.args.some(([m]) => m.includes('Failed to initialize'))).to.be.false;
+      });
+
+      it('loads the player from the fallback\'s "Try again" without a reload', async () => {
+        document.body.innerHTML = defaultHtml;
+        const el = document.querySelector('.mobile-rider');
+        riderInstance = init(el);
+        await waitFor(() => el.querySelector('.mobile-rider-load-fallback'));
+
+        configureMobileRiderLoader({ scriptUrl: PLAYER_URL });
+        const button = el.querySelector('.mobile-rider-load-fallback-retry');
+        button.focus();
+        button.click();
+
+        await waitFor(() => el.querySelector('.mobile-rider-container'));
+        expect(el.querySelector('.mobile-rider-load-fallback')).to.be.null;
+        expect(globalThis.mobilerider).to.exist;
+        const wrapper = el.querySelector('.video-wrapper');
+        await waitFor(() => document.activeElement === wrapper);
+      });
     });
   });
 
