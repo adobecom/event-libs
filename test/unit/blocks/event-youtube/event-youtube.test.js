@@ -515,22 +515,36 @@ describe('Event YouTube Module', () => {
       expect(window._satellite.track.calledOnceWithExactly('trackYoutube')).to.be.true;
     });
 
-    [undefined, {}].forEach((satellite) => {
-      it(`logs unavailable Launch (${satellite ? 'no track method' : 'absent'}) without removing the player`, async () => {
-        window._satellite = satellite;
-        const log = sandbox.spy(window.lana, 'log');
-        const block = createBlock();
-        document.body.append(block);
-        const { default: init } = await import(modulePath);
-        await init(block);
-        clock.tick(100);
-        expect(block.isConnected).to.be.true;
-        expect(block.querySelector('iframe.youtube-video')).not.to.be.null;
-        expect(block.querySelector('iframe.youtube-chat')).not.to.be.null;
-        expect(log.calledOnce).to.be.true;
-        expect(log.firstCall.args[0]).to.include('YouTube tracking unavailable');
-        expect(log.firstCall.args[1].severity).to.equal('warning');
-      });
+    it('logs unavailable Launch after waiting, without removing the player', async () => {
+      window._satellite = undefined;
+      const log = sandbox.spy(window.lana, 'log');
+      const block = createBlock();
+      document.body.append(block);
+      const { default: init } = await import(modulePath);
+      await init(block);
+      clock.tick(29000);
+      expect(log.called).to.be.false;
+      clock.tick(1000);
+      expect(block.isConnected).to.be.true;
+      expect(block.querySelector('iframe.youtube-video')).not.to.be.null;
+      expect(block.querySelector('iframe.youtube-chat')).not.to.be.null;
+      expect(log.calledOnce).to.be.true;
+      expect(log.firstCall.args[0]).to.include('YouTube tracking unavailable');
+      expect(log.firstCall.args[1].severity).to.equal('warning');
+    });
+
+    it('registers once Launch gains its track method', async () => {
+      window._satellite = {};
+      const log = sandbox.spy(window.lana, 'log');
+      const block = createBlock();
+      document.body.append(block);
+      const { default: init } = await import(modulePath);
+      await init(block);
+      clock.tick(1000);
+      window._satellite.track = sandbox.spy();
+      clock.tick(60000);
+      expect(window._satellite.track.calledOnceWithExactly('trackYoutube')).to.be.true;
+      expect(log.called).to.be.false;
     });
 
     ['true', 'false'].forEach((autoplay) => {
