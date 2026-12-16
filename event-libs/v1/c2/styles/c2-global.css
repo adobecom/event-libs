@@ -13,3 +13,135 @@
     padding-bottom: 0;
   }
 }
+
+/*
+ * Summit migration POC: Summit-only opt-in styles (moved from the Milo summit-na branch after the
+ * PR #7308 review; only generic, tokenized variants stay in Milo). Each needs its class.
+ */
+
+/*
+ * Section style `photo-quote`: a quote banner over a `background` photo (one rich-content with
+ * the quote as heading and the attribution), sized per breakpoint, with a hanging opening quote.
+ */
+main .section.photo-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-height: 1003px;
+}
+
+@media (width < 768px) {
+  main .section.photo-quote {
+    padding-top: 132px;
+  }
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- section background, not card media */
+main .section.photo-quote .section-background img {
+  object-position: top center;
+}
+
+/* stylelint-disable-next-line no-descending-specificity -- different elements (quote banner vs card-hover cards) */
+main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  max-width: 500px;
+  font-size: 40px;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) .opening-quote {
+  position: absolute;
+  transform: translateX(-100%);
+}
+
+@media (min-width: 768px) {
+  main .section.photo-quote {
+    justify-content: center;
+    min-height: 771px;
+  }
+
+  main .section.photo-quote .section-background img {
+    object-position: center;
+  }
+
+  main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 295px;
+  }
+}
+
+@media (min-width: 1024px) {
+  main .section.photo-quote {
+    min-height: 692px;
+  }
+
+  main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 555px;
+    font-size: 48px;
+  }
+}
+
+@media (min-width: 1920px) {
+  main .section.photo-quote {
+    min-height: 770px;
+  }
+}
+
+
+/*
+ * Section style `speaker-bio`: a speaker bio shown in a modal (photo as default content, then a
+ * rich-content with the name, title and bio paragraphs, then an optional rich-content with the
+ * sessions list). Vertical spacing between the type blocks follows the Summit speaker-modal
+ * design: 24px photo to name, 8px name to title (the rich-content gap), 16px between the title
+ * and bio paragraphs, 32px from the bio to the sessions heading, 16px heading to list.
+ */
+main .section.speaker-bio, .dialog-modal .section.speaker-bio {
+  > .rich-content {
+    margin-block-start: var(--s2a-spacing-24, 24px);
+  }
+
+  > .rich-content + .rich-content {
+    margin-block-start: var(--s2a-spacing-32, 32px);
+  }
+
+  > .rich-content .content > p + p,
+  > .rich-content .content > h3 + ul {
+    margin-block-start: var(--s2a-spacing-8, 8px);
+  }
+}
+
+/*
+ * Base Card (photo-tile) badge colours for Summit: translucent blue, or white with `badge-light`
+ * (Milo's photo-tile badge is neutral). One level more than the Milo rule (block CSS loads later).
+ */
+main .section .base-card.photo-tile .foreground .eyebrow {
+  border: 0.7px solid rgb(20 115 230 / 50%);
+  border-radius: 6.3px;
+  background: rgb(20 115 230 / 50%);
+  backdrop-filter: blur(20px);
+  color: #fff;
+}
+
+main .section .base-card.photo-tile.badge-light .foreground .eyebrow {
+  border-color: rgb(255 255 255 / 50%);
+  background: rgb(255 255 255 / 50%);
+  color: #000;
+}
+
+/* two photo tiles in a four-up grid sit in the middle columns from 768px (the Summit agenda's
+   spacer cells) */
+@media (min-width: 768px) {
+  main .section.four-up:has(> .base-card.photo-tile):not(:has(> :nth-child(3 of .base-card))) > :nth-child(1 of .base-card) {
+    grid-column-start: 2;
+  }
+}
+
+/* Section option `garage-door-no-shift`: a garage-door photo band that ends the page doesn't
+   shift (the shift pulled the footer up over the photo); the photo and text reveal stay. */
+@supports (animation-timeline: view()) {
+  main > .section.parallax-garage-door-reveal.garage-door-no-shift {
+    animation: none;
+  }
+}
+
