@@ -1,6 +1,6 @@
 import { expect } from '@esm-bundle/chai';
 import { readFile } from '@web/test-runner-commands';
-import init, { slugify } from '../../../../../event-libs/v1/c2/blocks/faq-panel/faq-panel.js';
+import init, { slugify, layoutTop } from '../../../../../event-libs/v1/c2/blocks/faq-panel/faq-panel.js';
 
 const body = await readFile({ path: './mocks/faq.html' });
 
@@ -154,6 +154,18 @@ describe('C2 faq-panel', () => {
       await new Promise((resolve) => { details.addEventListener('toggle', resolve, { once: true }); });
       await new Promise((resolve) => { setTimeout(resolve, 0); });
       expect(window.location.hash).to.equal('#know-what-s-working-dive-in');
+    });
+
+    it('measures a row from the layout, ignoring the rise-in transform', () => {
+      const box = document.createElement('div');
+      box.style.cssText = 'position: absolute; top: 300px; transform: translateY(100px);';
+      const row = document.createElement('h3');
+      row.style.marginTop = '20px';
+      box.append(row);
+      document.body.append(box);
+      expect(layoutTop(row)).to.equal(320);
+      expect(Math.round(row.getBoundingClientRect().top + window.scrollY)).to.equal(420);
+      box.remove();
     });
   });
 });

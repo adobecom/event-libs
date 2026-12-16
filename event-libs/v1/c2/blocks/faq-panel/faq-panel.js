@@ -99,9 +99,47 @@ function uniqueId(base) {
   return id;
 }
 
+/**
+ * Page position from the layout boxes (offsetTop), not getBoundingClientRect: the rows' scroll
+ * entry (rise and fade in) starts them translated down, and a position read during it would land
+ * the row under the sticky navigation once the animation ends.
+ */
+export function layoutTop(el) {
+  let top = 0;
+  for (let node = el; node; node = node.offsetParent) top += node.offsetTop;
+  return top;
+}
+
 function scrollToRow(target, behavior) {
-  const top = target.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET;
+  const top = layoutTop(target) - SCROLL_OFFSET;
   window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion() ? 'instant' : behavior });
+}
+
+const USER_SCROLL = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+export const SETTLE_MS = 3000;
+
+/**
+ * Blocks and images above the row can still change height after the first scroll, which would
+ * leave the row under the sticky navigation. Until SETTLE_MS has passed, or the visitor scrolls, keep the row
+ * SCROLL_OFFSET below the top whenever the page above it changes size.
+ */
+function settleOnRow(target) {
+  let timer;
+  let observer;
+  const stop = () => {
+    observer?.disconnect();
+    clearTimeout(timer);
+    USER_SCROLL.forEach((type) => window.removeEventListener(type, stop));
+  };
+  const settle = () => {
+    if (Math.abs(layoutTop(target) - window.scrollY - SCROLL_OFFSET) > 2) scrollToRow(target, 'instant');
+  };
+  USER_SCROLL.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(settle);
+    observer.observe(document.body);
+  }
+  timer = setTimeout(() => { settle(); stop(); }, SETTLE_MS);
 }
 
 function openFromHash(el) {
@@ -114,8 +152,7 @@ function openFromHash(el) {
     d.open = true;
   }
   scrollToRow(target, 'instant');
-  // images and blocks above may still be loading: settle on the row once they have
-  setTimeout(() => scrollToRow(target, 'smooth'), 400);
+  settleOnRow(target);
   return true;
 }
 
