@@ -32,6 +32,7 @@
 12. **Pricing REBUILD files:** the pricing Terms panels became fragments (`fragments/pricing/terms-group`, `terms-tapa`, `terms-mailing`) opened in the Milo modal, the hero promo copy for `#tapa` / `#mailing` became the `Promo Variants` block (event-libs), and the photo-quote text inset follows the rebuild (attend, pricing). The rebuild's page CSS (raw px spacing, 900px hero, its own off-canvas dialog) was not used: Milo C2 as on adobe.com (design team, 2026-12-16).
 13. **Why-attend REBUILD files:** the attend, certifications and preconference heroes now use the live photo crops per width (section background: phone, tablet, desktop). The rebuild's page CSS (band heights, spacing, quote overlap, source line type) was not used: Milo C2 as on adobe.com.
 14. **Preconference REBUILD files:** copy and session ids already matched the live page. FAQ Panel deep links now land below the sticky navigation (all FAQ Panel pages). The rebuild's page CSS (columns, spacing, a phone crop for the certifications promo) was not used: Milo C2 as on adobe.com.
+15. **Hotels REBUILD files:** the health and safety band uses the live photo crops per width, and the Venetian map and LVCVA links open in a new window (`#_blank`), as on live. The rebuild's page CSS (792px card grid, 1100px hero, raw px spacing) was not used: Milo C2 as on adobe.com.
 
 **Status:** 15 pages are in DA, previewed and not published, in two places:
 

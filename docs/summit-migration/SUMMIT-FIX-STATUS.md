@@ -1,6 +1,6 @@
 # Summit fix list: status
 
-Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend and preconference REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
+Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend, preconference and hotels REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
 
 Re-review only rows marked Done or Partly done; the others are waiting on the owner named in their status.
 
@@ -20,16 +20,16 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 
 | Status | Rows |
 |---|---|
-| Done | 76 |
+| Done | 77 |
 | Done (draft copy) | 7 |
 | Partly done | 4 |
 | Decided | 6 |
 | Resolved: Milo C2 type, as on adobe.com | 23 |
-| Resolved: follow Milo C2, as on adobe.com | 46 |
+| Resolved: follow Milo C2, as on adobe.com | 49 |
 | Resolved: matches adobe.com | 7 |
 | Not done yet | 0 |
 | Open: design team | 0 |
-| Open: REBUILD files | 15 |
+| Open: REBUILD files | 11 |
 | Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
 | Open: Milo C2 default | 1 |
@@ -150,11 +150,11 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | FAQON-09 | P3 | Category label | Done | Summit overview |
 | FAQON-10 | P3 | Deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
 | HOTELS-01 | P1 | Cards / `two-up` base-card grid | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
-| HOTELS-02 | P2 | Cards / grid width and gaps | Open: REBUILD files | page widths and quote insets |
-| HOTELS-03 | P2 | Hero / `rich-content center narrow` | Open: REBUILD files | hero / band art direction, crops and text columns |
-| HOTELS-04 | P2 | Hero → cards rhythm | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| HOTELS-02 | P2 | Cards / grid width and gaps | Resolved: follow Milo C2, as on adobe.com | the rebuild narrows the card grid to 792px with page CSS gaps (22 / 54px); design team 2026-12-16: Milo C2 two-up grid, as on adobe.com |
+| HOTELS-03 | P2 | Hero / `rich-content center narrow` | Resolved: follow Milo C2, as on adobe.com | the rebuild sets a 1100px hero column in page CSS; Milo C2 Rich Content columns, as on adobe.com |
+| HOTELS-04 | P2 | Hero → cards rhythm | Resolved: follow Milo C2, as on adobe.com | the rebuild sets live padding in page CSS (raw px); Milo C2 section spacing tokens, as on adobe.com |
 | HOTELS-05 | P2 | Safety band / h2 | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
-| HOTELS-06 | P2 | Safety band / height and background | Open: REBUILD files | hero / band art direction, crops and text columns |
+| HOTELS-06 | P2 | Safety band / height and background | Done | safety band photo crops per width from the live page (phone, tablet, desktop; the 1920px crop has no Milo tier). Band height follows Milo C2 (design team 2026-12-16), not the rebuild page CSS. Also: the Venetian map and LVCVA links open in a new window, as on live |
 | HOTELS-07 | P2 | Safety band / content width | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | HOTELS-08 | P2 | Safety band → footer join (G4) | Done | G4: no empty last section |
 | HOTELS-09 | P3 | Cards / heading-5 tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
