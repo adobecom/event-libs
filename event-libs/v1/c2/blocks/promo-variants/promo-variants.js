@@ -38,11 +38,31 @@ export function applyVariant(section, variant) {
   return true;
 }
 
+/**
+ * Milo decorates the hero Rich Content in parallel with this block, and its result would replace
+ * copy swapped too early: wait until the section's Rich Content has loaded.
+ */
+function whenHeroReady(section, apply) {
+  const ready = () => {
+    const rc = section.querySelector('.rich-content');
+    const loaded = !rc || !rc.hasAttribute('data-block-status') || rc.dataset.blockStatus === 'loaded';
+    return loaded && section.querySelector('h1');
+  };
+  if (ready()) { apply(); return; }
+  const observer = new MutationObserver(() => {
+    if (!ready()) return;
+    observer.disconnect();
+    apply();
+  });
+  observer.observe(section, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-block-status'] });
+  setTimeout(() => observer.disconnect(), 15000);
+}
+
 export default function init(el) {
   el.hidden = true;
   const section = el.closest('.section') || el.parentElement;
   const key = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
   const variant = key && readVariants(el).find((v) => v.key === key);
-  if (variant && section) applyVariant(section, variant);
   el.remove();
+  if (variant && section) whenHeroReady(section, () => applyVariant(section, variant));
 }

@@ -44,4 +44,16 @@ describe('C2 promo-variants', () => {
     init(document.querySelector('.promo-variants'));
     expect(document.querySelector('h1').nextElementSibling.textContent).to.equal('Save $600 with promo code S27ML.');
   });
+
+  it('waits for the hero Rich Content to finish loading before swapping', async () => {
+    setHash('#tapa');
+    document.body.innerHTML = page();
+    const rc = document.querySelector('.rich-content');
+    rc.setAttribute('data-block-status', 'loading');
+    init(document.querySelector('.promo-variants'));
+    expect(document.querySelector('h1').textContent).to.equal('Early Bird pricing available until December 31.');
+    rc.setAttribute('data-block-status', 'loaded');
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    expect(document.querySelector('h1').textContent).to.equal('Register by December 31 and save.');
+  });
 });
