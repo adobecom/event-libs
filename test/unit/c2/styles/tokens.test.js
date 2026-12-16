@@ -25,4 +25,16 @@ describe('C2 shared tokens (event-libs/v1/c2/styles/tokens.css)', () => {
     expect(media.some((m) => m.includes('1440px'))).to.equal(true);
     expect(media.some((m) => m.includes('1441px'))).to.equal(false);
   });
+
+  it('yields to Milo C2 tokens: a :root value loaded before this file still wins', () => {
+    const milo = document.createElement('style');
+    milo.textContent = ':root { --s2a-layout-lg: 1px; }';
+    document.head.prepend(milo);
+    const probe = document.createElement('div');
+    probe.style.paddingTop = 'var(--s2a-layout-lg)';
+    document.body.append(probe);
+    expect(getComputedStyle(probe).paddingTop).to.equal('1px');
+    probe.remove();
+    milo.remove();
+  });
 });

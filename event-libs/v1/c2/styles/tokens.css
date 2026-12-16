@@ -7,6 +7,12 @@
    sessions-guide imported its own standalone copy (sessions-guide-tokens.css) until it
    migrated to this shared file; that local copy is gone now, this is the only one.
 
+   Milo C2 pages: Milo's own tokens (libs/c2/styles/styles.css) are the reference, as on
+   adobe.com. The plain :root rules here use :where(:root) (no specificity), so wherever Milo
+   defines a token its value wins whatever the load order; this copy only fills the tokens Milo
+   doesn't define, and applies as is on pages without Milo C2 styles. (Design team, 2026-12-16:
+   follow what Milo C2 renders on adobe.com.)
+
    Local extensions beyond the package:
      - Full font-family stacks (package ships single font name only)
      - --s2a-router-card-*, --s2a-app-card-*, --s2a-product-lockup-*,
@@ -18,7 +24,7 @@
    Primitive Tokens
    Source: tokens.primitives.css
    ========================================= */
-   :root {
+   :where(:root) {
     /* Color — Gray */
     --s2a-color-gray-25: #fff;
     --s2a-color-gray-50: #f8f8f8;
@@ -421,7 +427,7 @@ html:root {
    Semantic Color Tokens — Light Mode
    Source: tokens.semantic.light.css
    ========================================= */
-:root,
+:where(:root),
 :root[data-theme="light"] {
     --s2a-color-background-default: var(--s2a-color-gray-25);
     --s2a-color-background-subtle: var(--s2a-color-gray-50);
@@ -708,7 +714,7 @@ html:root {
 
 /* Tablet — 1024px+ */
 @media (min-width: 1024px) {
-    :root {
+    :where(:root) {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);
         --s2a-viewport-vertical-padding-2xs: var(--s2a-spacing-xl);
         --s2a-viewport-vertical-padding-xs: var(--s2a-spacing-2xl);
@@ -786,7 +792,7 @@ html:root {
 
 /* Desktop — 1280px+ */
 @media (min-width: 1280px) {
-    :root {
+    :where(:root) {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);
         --s2a-viewport-vertical-padding-2xs: var(--s2a-spacing-xl);
         --s2a-viewport-vertical-padding-xs: var(--s2a-spacing-4xl);
@@ -864,7 +870,7 @@ html:root {
 
 /* HD — 1440px+ (Milo C2 switches at 1440px; 1441px left exactly 1440px on the 1280 tier) */
 @media (min-width: 1440px) {
-    :root {
+    :where(:root) {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);
         --s2a-viewport-vertical-padding-2xs: var(--s2a-spacing-xl);
         --s2a-viewport-vertical-padding-xs: var(--s2a-spacing-4xl);
