@@ -33,7 +33,7 @@
 - `adobecom/da-bacom-events` under `/drafts/summit/`, the working copy.
 - `adobecom/da-events` under `/drafts/summit-na/`, which doesn't have the step 7 and 8 changes.
 
-**Gaps:** registration and sign-in (out of scope), pricing "Terms" and sponsor detail panels, the sponsor form fields, per-viewport hero videos. Open review items are in [blocks.md](blocks.md#still-missing).
+**Gaps:** registration and sign-in (out of scope), pricing "Terms" and sponsor detail panels, per-viewport hero videos. Open review items are in [blocks.md](blocks.md#still-missing).
 
 ## Before you edit
 
