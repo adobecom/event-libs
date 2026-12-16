@@ -4,7 +4,7 @@ What each Summit page pattern uses. Everything is Milo C2 unless marked **event-
 
 - **event-libs blocks:** `event-libs/v1/c2/blocks/<name>/docs/README.md`.
 - **Milo branch variants:** Milo branch `summit-na`, in `libs/c2/blocks/base-card`, `section-metadata` and `logo-ticker`.
-- **Typography and spacing:** follow the Milo C2 tokens; no overrides.
+- **Typography and spacing:** follow the Milo C2 tokens, as adobe.com renders them (design team, 2026-12-16); no overrides.
 - **Design review round 1:** the rules from the Summit 27 pre-event review are in [authoring.md](authoring.md#design-review-rules). This page lists what each pattern uses after that review.
 
 ## Report
