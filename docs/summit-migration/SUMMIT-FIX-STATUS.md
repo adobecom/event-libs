@@ -1,6 +1,6 @@
 # Summit fix list: status
 
-Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend, preconference and hotels REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
+Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend, preconference, hotels and certifications REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
 
 Re-review only rows marked Done or Partly done; the others are waiting on the owner named in their status.
 
@@ -25,11 +25,11 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | Partly done | 4 |
 | Decided | 6 |
 | Resolved: Milo C2 type, as on adobe.com | 23 |
-| Resolved: follow Milo C2, as on adobe.com | 49 |
+| Resolved: follow Milo C2, as on adobe.com | 54 |
 | Resolved: matches adobe.com | 7 |
 | Not done yet | 0 |
 | Open: design team | 0 |
-| Open: REBUILD files | 11 |
+| Open: REBUILD files | 6 |
 | Open: content owner | 5 |
 | Open: sponsors on hold | 0 |
 | Open: Milo C2 default | 1 |
@@ -110,23 +110,23 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | BASTY-03 | P2 | h2 "Thank you." `heading-2` (only if kept as a section heading) | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | BASTY-04 | P2 | Page metadata | Done | robots noindex, nofollow; own description (suggested copy, flag to content owner) |
 | BASTY-05 | P3 | Section 3 `aside-c2 media-first` ("Why sponsor Adobe Summit" + video) | Open: content owner | keep or remove the sales aside on the thank-you page |
-| CERT-01 | P1 | Exam accordion: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
-| CERT-02 | P2 | Hero (section 1): height and padding | Open: REBUILD files | hero / band art direction, crops and text columns |
+| CERT-01 | P1 | Exam accordion: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day); all 27 ids match the live page; a nested exam opens its category and lands below the sticky navigation |
+| CERT-02 | P2 | Hero (section 1): height and padding | Resolved: follow Milo C2, as on adobe.com | the rebuild sets these in page CSS (900px hero, 800px intro, raw px padding); design team 2026-12-16: Milo C2 columns and section spacing tokens, as on adobe.com |
 | CERT-03 | P2 | Hero → white panel join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
 | CERT-04 | P2 | Hero background image | Done | hero photo crops per width from the live page (Milo section background: phone, tablet, desktop; the 1920px crop has no Milo tier, desktop keeps the 1024px crop live shows at 1440), as on attend |
-| CERT-05 | P2 | Hero text column | Open: REBUILD files | hero / band art direction, crops and text columns |
+| CERT-05 | P2 | Hero text column | Resolved: follow Milo C2, as on adobe.com | the rebuild sets these in page CSS (900px hero, 800px intro, raw px padding); design team 2026-12-16: Milo C2 columns and section spacing tokens, as on adobe.com |
 | CERT-06 | P2 | Intro h2 "Adobe Customer Experience Certification exams" (C4) | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | CERT-07 | P2 | Intro supporting copy (date line) (C4) | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | CERT-08 | P2 | Intro heading motion (C4) | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
-| CERT-09 | P2 | Intro text column | Open: REBUILD files | hero / band art direction, crops and text columns |
-| CERT-10 | P2 | Vertical rhythm (hero → intro → accordion → promo → footer) | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| CERT-09 | P2 | Intro text column | Resolved: follow Milo C2, as on adobe.com | the rebuild sets these in page CSS (900px hero, 800px intro, raw px padding); design team 2026-12-16: Milo C2 columns and section spacing tokens, as on adobe.com |
+| CERT-10 | P2 | Vertical rhythm (hero → intro → accordion → promo → footer) | Resolved: follow Milo C2, as on adobe.com | the rebuild sets these in page CSS (900px hero, 800px intro, raw px padding); design team 2026-12-16: Milo C2 columns and section spacing tokens, as on adobe.com |
 | CERT-11 | P2 | Accordion panel and promo width | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com (content runs 1600px at 1920, no 1200px cap) |
 | CERT-12 | P2 | Category triggers on mobile | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: no prototype type values; these event-libs blocks keep their current type |
 | CERT-13 | P2 | Preconference promo (`base-card featured`) layout and media | Resolved: follow Milo C2, as on adobe.com | copy under the photo, no zoom (Base Card featured, featured-stacked, media-natural). The live page and the rebuild switch to a 596x474 crop on phones; a Milo C2 base card takes one image, so the wide banner shows at every width |
 | CERT-14 | P3 | Accordion states and motion | Done | hover, focus ring, open-trigger corners and 350ms animation done; the rise-and-fade stays (Milo C2 faq behaviour, design team 2026-12-16) |
-| CERT-15 | P3 | Exam links | Done | #_blank on certification.adobe.com and share.articulate.com links |
+| CERT-15 | P3 | Exam links | Done | #_blank on certification.adobe.com and share.articulate.com links. Live and the rebuild also tell screen readers "(opens in a new window)"; Milo `#_blank` links do not, on adobe.com either (a Milo-wide item) |
 | CERT-16 | P3 | Promo title tracking (C1) | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
-| CERT-17 | P3 | Intro "Certification FAQs" pill gap | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| CERT-17 | P3 | Intro "Certification FAQs" pill gap | Resolved: follow Milo C2, as on adobe.com | the rebuild sets the pill gap in page CSS; Milo C2 Rich Content spacing, as on adobe.com |
 | CERT-18 | P3 | Page end / footer join (G4) | Done | G4: no empty last section |
 | CERT-19 | P3 | Block choice for the exam list | Skipped (earlier decision) | reverse block choices already made (faq-panel, one schedule) |
 | FAQ-01 | P2 | General / In-person / Summit Online `faq-panel` category triggers (`su | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: no prototype type values; these event-libs blocks keep their current type |
