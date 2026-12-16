@@ -1,6 +1,6 @@
 import {
   auth, sessions, scheduled, favorited, pendingActions, liveStreamActiveIds, toggleSchedule,
-  toggleFavorite, getEventApiConfig, provisionRfAttendee, setPending,
+  toggleFavorite, getEventApiConfig, provisionRfAttendee, setPending, setFavorited, waitForRfAttendee,
 } from '../../utils/session-store.js';
 import { isPostEvent, getNowMs } from '../../utils/session-state.js';
 import { RfAccessError, RfAuthRequiredError } from './rainfocus.js';
@@ -65,16 +65,20 @@ export async function toggleScheduleAction(session, { showConflictModal = false 
 async function favoriteWithNewRfAttendee(session, wantFavorited) {
   // Held across provisioning so a second click can't send a second toggle.
   setPending(session.id, true);
+  let rfFavoritedIds;
   try {
-    await provisionRfAttendee();
+    rfFavoritedIds = await provisionRfAttendee();
   } catch (err) {
     setPending(session.id, false);
     // 403: VEAL hasn't enabled creation for this event (or it's still live).
     if (err.status === 403) throw new SessionActionError('rf-auth-required');
     throw new SessionActionError('network', { cause: err });
   }
-  // An existing RF record may already match what the user asked for; toggling would undo it.
-  if (favorited.value.has(session.id) === wantFavorited) {
+  // Checked against RainFocus, not the local Set: the session may be missing from the local catalog.
+  // Syncing the Set first also lets toggleFavorite flip from the real state.
+  const rfHasFavorite = rfFavoritedIds.has(session.rfSessionId);
+  setFavorited(session.id, rfHasFavorite);
+  if (rfHasFavorite === wantFavorited) {
     setPending(session.id, false);
     return;
   }
@@ -88,6 +92,15 @@ async function favoriteWithNewRfAttendee(session, wantFavorited) {
 export async function toggleFavoriteAction(session) {
   assertAuthorized();
   if (pendingActions.value.has(session.id)) return;
+
+  // While another favorite is creating the RF record, wait for its favorites reload: that reload
+  // replaces the local Set, so a toggle sent before it lands would be lost from the UI.
+  const provisioning = waitForRfAttendee();
+  if (provisioning) {
+    setPending(session.id, true);
+    await provisioning;
+    setPending(session.id, false);
+  }
 
   const wantFavorited = !favorited.value.has(session.id);
   try {

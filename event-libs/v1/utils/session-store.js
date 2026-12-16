@@ -58,8 +58,25 @@ let realRegistrationKnown = false;
 let useEventsApiForAuth = false;
 // Shared by concurrent favorites so one click creates at most one RF attendee.
 let rfAttendeeRequest = null;
+// Set only while provisioning runs, so other favorites can wait for its favorites reload.
+let rfAttendeeInFlight = null;
+// The page-load myData request, so provisioning's own reload always lands after it.
+let pageLoadMyData = null;
 // Held back until myData loads with it, so a retry can't toggle against unknown favorites.
 let pendingRfAuthToken = null;
+// Resolves once the page-load RF token lookup has a final answer, token or not.
+let resolveRfAuthSettled;
+const rfAuthSettled = new Promise((resolve) => { resolveRfAuthSettled = resolve; });
+// Bounds the wait for that lookup; da-events' registration call has no timeout of its own.
+export const RF_AUTH_SETTLE_WAIT_MS = 10000;
+// Aborts a stalled myData: provisioning waits on the page-load request, and a late one could
+// otherwise land after a retried favorite and overwrite it.
+export const MY_DATA_TIMEOUT_MS = 10000;
+
+function settleRfAuth() {
+  rfAuthTokenSettled = true;
+  resolveRfAuthSettled();
+}
 
 // The media-relay backend only has dev/stage/prod, so the finer-grained envs collapse.
 export function deriveMrEnv() {
@@ -79,10 +96,13 @@ function defaultRfApiUrlForEnv() {
 async function exchangeRfAuthToken(clientId) {
   if (rfAuthTokenStarted) return;
   rfAuthTokenStarted = true;
-  rfAuthStatus.value = 'loading';
+  // A token provisioning installed meanwhile stays 'ready'; this late lookup can't improve on it.
+  if (!rfAuthToken) rfAuthStatus.value = 'loading';
   try {
     const data = await fetchAuthToken(clientId, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
-    rfAuthToken = data?.rfAuthToken ?? data?.token ?? data?.jwt ?? data?.authToken ?? null;
+    const token = data?.rfAuthToken ?? data?.token ?? data?.jwt ?? data?.authToken ?? null;
+    // A late answer (e.g. 104 sent before the record existed) must not clear a newer token.
+    if (token) rfAuthToken = token;
     if (rfAuthToken) {
       rfAuthStatus.value = 'ready';
     } else {
@@ -92,10 +112,10 @@ async function exchangeRfAuthToken(clientId) {
       logWarning('session-store,rf-auth-token', 'jwt exchange returned no recognizable token field');
     }
   } catch (err) {
-    rfAuthStatus.value = 'error';
+    rfAuthStatus.value = rfAuthToken ? 'ready' : 'error';
     logError('session-store,rf-auth-token', 'jwt exchange failed', err);
   }
-  rfAuthTokenSettled = true;
+  settleRfAuth();
   maybeLoadMyData();
 }
 
@@ -122,7 +142,7 @@ function syncAuth() {
     exchangeRfAuthToken(profile.userId);
   } else {
     // Not logged in (or no userId) is itself a final answer, not "still don't know."
-    rfAuthTokenSettled = true;
+    settleRfAuth();
     if (!rfAuthToken && !rfAuthTokenStarted) rfAuthStatus.value = 'missing';
     maybeLoadMyData();
   }
@@ -137,7 +157,7 @@ async function resolveRegistrationAndAuth() {
     auth.value = { ...auth.value, isRegistered };
     if (authToken) {
       rfAuthToken = authToken;
-      rfAuthTokenSettled = true;
+      settleRfAuth();
       rfAuthStatus.value = 'ready';
       maybeLoadMyData();
       return;
@@ -156,10 +176,15 @@ function mapToSessionIds(entries, idField, matchField) {
 }
 
 // isRegistered here is a weaker fallback than resolveRegistrationAndAuth()'s — see realRegistrationKnown.
-// Resolves to whether the attendee data loaded.
-async function loadMyData(token = rfAuthToken) {
+// Resolves to the RF session IDs favorited on RainFocus itself (some may be missing from the local
+// catalog), or null on failure. requireFavorites rejects a response that omitted sessionInterests.
+async function loadMyData(token = rfAuthToken, { timeoutMs, requireFavorites = false } = {}) {
   try {
-    const data = await fetchMyData(token, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
+    const data = await fetchMyData(token, eventApiConfig.rfProfileId, eventApiConfig.apiUrl, { timeoutMs });
+    if (requireFavorites && !data.favoritesKnown) {
+      logWarning('session-store,my-data', 'myData response has no sessionInterests; favorite state unknown');
+      return null;
+    }
     batch(() => {
       scheduled.value = new Set(mapToSessionIds(data.scheduled, 'sessionTimeID', 'rfCode'));
       favorited.value = new Set(mapToSessionIds(data.favorited, 'sessionID', 'rfSessionId'));
@@ -172,12 +197,12 @@ async function loadMyData(token = rfAuthToken) {
     reconcileSwanNotifications(
       () => sessions.value, () => scheduled.value, () => scheduleKnown, { refreshSchedule: true },
     );
-    return true;
+    return new Set(data.favorited.map((entry) => entry.sessionID));
   } catch (err) {
     logError('session-store,my-data', 'myData fetch failed', err);
     // A failed fetch is still a final answer — isRegistered must not stay undefined.
     if (!realRegistrationKnown) auth.value = { ...auth.value, isRegistered: null };
-    return false;
+    return null;
   }
 }
 
@@ -194,7 +219,7 @@ function maybeLoadMyData() {
     if (!realRegistrationKnown) auth.value = { ...auth.value, isRegistered: null };
     return;
   }
-  loadMyData();
+  pageLoadMyData = loadMyData(rfAuthToken, { timeoutMs: MY_DATA_TIMEOUT_MS });
 }
 
 // Status stays 'loading' until a retry succeeds or they run out (worst case ~37s with the 10s timeout).
@@ -328,22 +353,55 @@ export function setPending(id, isPending) {
   else removeFromSet(pendingActions, id);
 }
 
+export function setFavorited(id, isFavorited) {
+  if (isFavorited) addToSet(favorited, id);
+  else removeFromSet(favorited, id);
+}
+
 // Post event: gives a signed-in user without an RF record a new or existing RF token, then reloads
-// myData. The reload matters for an existing record: favorites toggle, so callers must know the
-// current state before retrying. Any failure clears the shared request so a later click can retry.
+// myData. Resolves to the RF session IDs RainFocus has favorited: favorites toggle, so callers must
+// check the real state before retrying. Any failure clears the shared request so a later click can retry.
 export function provisionRfAttendee() {
   if (!rfAttendeeRequest) {
+    // Blocks a new page-load myData: two loads in flight would each replace `favorited` when they
+    // land, and a late page-load one could undo the retried favorite.
+    const myDataWasAttempted = myDataAttempted;
+    myDataAttempted = true;
     rfAttendeeRequest = (async () => {
-      pendingRfAuthToken ??= await createRfAttendee(BlockMediator.get('imsProfile')?.userId);
-      if (!await loadMyData(pendingRfAuthToken)) throw new Error('myData reload after RF attendee creation failed');
-      rfAuthToken = pendingRfAuthToken;
-      rfAuthTokenSettled = true;
+      // A click before the page-load lookup finished; that lookup may still return a token.
+      let waitTimer;
+      await Promise.race([
+        rfAuthSettled,
+        new Promise((resolve) => { waitTimer = setTimeout(resolve, RF_AUTH_SETTLE_WAIT_MS); }),
+      ]);
+      clearTimeout(waitTimer);
+      const token = rfAuthToken
+        || (pendingRfAuthToken ??= await createRfAttendee(BlockMediator.get('imsProfile')?.userId));
+      await pageLoadMyData;
+      const rfFavoritedIds = await loadMyData(token, { timeoutMs: MY_DATA_TIMEOUT_MS, requireFavorites: true });
+      if (!rfFavoritedIds) throw new Error('myData reload after RF attendee creation failed');
+      rfAuthToken = token;
+      settleRfAuth();
       rfAuthStatus.value = 'ready';
-      myDataAttempted = true;
+      return rfFavoritedIds;
     })();
-    rfAttendeeRequest.catch(() => { rfAttendeeRequest = null; });
+    rfAttendeeInFlight = rfAttendeeRequest;
+    rfAttendeeRequest.then(() => { rfAttendeeInFlight = null; }, () => {
+      rfAttendeeInFlight = null;
+      rfAttendeeRequest = null;
+      // Let the page-load myData run after all if provisioning blocked it.
+      if (!myDataWasAttempted) {
+        myDataAttempted = false;
+        maybeLoadMyData();
+      }
+    });
   }
   return rfAttendeeRequest;
+}
+
+// Settles once any in-flight provisioning has reloaded favorites; undefined when none is running.
+export function waitForRfAttendee() {
+  return rfAttendeeInFlight?.then(() => {}, () => {});
 }
 
 export async function toggleSchedule(session) {

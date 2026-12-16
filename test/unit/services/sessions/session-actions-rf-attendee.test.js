@@ -22,13 +22,11 @@ async function favoriteError(session) {
   return null;
 }
 
-// session-store keeps RF token state at module level, so these cases run in order: failures leave
-// no token, the reload-failure case keeps VEAL's token pending, and the last case installs it.
+// Each case starts with no RF token: failed cases leave none, and only the last case installs one.
 describe('services/sessions/session-actions: post-event RF attendee creation', () => {
   let sandbox;
   let vealResponse;
   let myDataResponse;
-  let myDataFails = false;
   let requests;
 
   before(async () => {
@@ -41,9 +39,7 @@ describe('services/sessions/session-actions: post-event RF attendee creation', (
         return { ok: true, json: async () => ({ sessions: [], sessionTimes: [], speakers: [], locations: [] }) };
       }
       if (href.includes('rf-create-attendee-seq-generic')) return vealResponse();
-      if (href.includes('myData')) {
-        return myDataFails ? { ok: false, status: 503, json: async () => ({}) } : { ok: true, json: async () => myDataResponse };
-      }
+      if (href.includes('myData')) return myDataResponse();
       if (href.includes('toggleSessionInterest')) {
         const hasToken = new URL(href).searchParams.has('rfAuthToken');
         return { ok: true, json: async () => (hasToken ? { responseCode: '0' } : { responseCode: '103', responseMessage: 'authentication required' }) };
@@ -120,50 +116,56 @@ describe('services/sessions/session-actions: post-event RF attendee creation', (
     .filter(({ href }) => href.includes('toggleSessionInterest') && href.includes('rfAuthToken=veal-token'))
     .map(({ href }) => new URL(href).searchParams.get('sessionId'));
 
-  it('creates the attendee once for concurrent favorites, and does not toggle when the favorites reload fails', async () => {
+  it('creates the attendee once, retries only once RF favorites load, and trusts RF over the local catalog', async () => {
     let releaseVeal;
     const vealReleased = new Promise((resolve) => { releaseVeal = resolve; });
     vealResponse = async () => {
       await vealReleased;
       return { ok: true, status: 200, json: async () => ({ authToken: 'veal-token', isRegistered: true }) };
     };
-    myDataFails = true;
-    const first = { id: 's-1', rfSessionId: 'rf-1', ...POST_EVENT };
-    const second = { id: 's-2', rfSessionId: 'rf-2', ...POST_EVENT };
-    sessions.value = [first, second];
+    myDataResponse = () => ({ ok: false, status: 503, json: async () => ({}) });
+    const inCatalog = { id: 's-1', rfSessionId: 'rf-1', ...POST_EVENT };
+    // e.g. an Event Session Details favorite: the session isn't in the local catalog.
+    const outsideCatalog = { id: 'page-session', rfSessionId: 'rf-2', ...POST_EVENT };
+    sessions.value = [inCatalog];
 
-    const pending = [favoriteError(first), favoriteError(second)];
+    const pending = [favoriteError(inCatalog), favoriteError(outsideCatalog)];
     await new Promise((resolve) => { setTimeout(resolve); });
     // A repeat click while the attendee is being created must not send another toggle.
-    await toggleFavoriteAction(first);
+    await toggleFavoriteAction(inCatalog);
     releaseVeal();
     const errors = await Promise.all(pending);
 
     const [vealCall] = vealCalls();
     expect(vealCalls()).to.have.length(1);
     expect(vealCall.href).to.equal(VEAL_URL);
-    expect(vealCall.options).to.deep.equal({ method: 'POST', headers: { Authorization: 'Bearer fake-token' } });
-    // Without the reloaded favorites, a toggle could remove one the existing RF record already has.
+    expect(vealCall.options.method).to.equal('POST');
+    expect(vealCall.options.headers).to.deep.equal({ Authorization: 'Bearer fake-token' });
+    expect(vealCall.options.signal).to.be.an.instanceOf(AbortSignal);
+    // Without RF's favorites, a toggle could remove one the RF record already has.
     expect(errors.map((err) => err.reason)).to.deep.equal(['network', 'network']);
     expect(tokenToggles()).to.deep.equal([]);
     expect(pendingActions.value.size).to.equal(0);
     expect(rfAuthStatus.value).to.equal('missing');
-  });
 
-  it('reloads favorites on a later click and retries only what still needs toggling', async () => {
-    myDataFails = false;
-    // The existing RF record already has s-2 favorited, so toggling it again would remove it.
-    myDataResponse = { mySchedule: [], sessionInterests: [{ sessionID: 'rf-2' }], loggedInUser: {} };
-    const first = { id: 's-1', rfSessionId: 'rf-1', ...POST_EVENT };
-    const second = { id: 's-2', rfSessionId: 'rf-2', ...POST_EVENT };
-    sessions.value = [first, second];
+    // A 200 that omits sessionInterests doesn't prove the user has no favorites.
+    myDataResponse = () => ({ ok: true, json: async () => ({ mySchedule: [], loggedInUser: {} }) });
+    requests.length = 0;
+    expect((await favoriteError(inCatalog)).reason).to.equal('network');
+    expect(vealCalls()).to.have.length(0);
+    expect(tokenToggles()).to.deep.equal([]);
 
-    await Promise.all([toggleFavoriteAction(first), toggleFavoriteAction(second)]);
+    // RF already has rf-2 favorited, even though the local catalog doesn't know that session.
+    myDataResponse = () => ({
+      ok: true, json: async () => ({ mySchedule: [], sessionInterests: [{ sessionID: 'rf-2' }], loggedInUser: {} }),
+    });
+    requests.length = 0;
+    await Promise.all([toggleFavoriteAction(inCatalog), toggleFavoriteAction(outsideCatalog)]);
 
     expect(vealCalls()).to.have.length(0);
     expect(requests.filter(({ href }) => href.includes('myData'))).to.have.length(1);
     expect(tokenToggles()).to.deep.equal(['rf-1']);
-    expect([...favorited.value].sort()).to.deep.equal(['s-1', 's-2']);
+    expect([...favorited.value].sort()).to.deep.equal(['page-session', 's-1']);
     expect(pendingActions.value.size).to.equal(0);
     expect(rfAuthStatus.value).to.equal('ready');
   });

@@ -6,6 +6,8 @@ import { logError, logWarning } from '../../utils/lana-log.js';
 const PROD_EVENTS_API_ORIGIN = 'https://www.adobe.com';
 const STAGE_EVENTS_API_ORIGIN = 'https://www.stage.adobe.com';
 const CREATE_ATTENDEE_PATH = '/events/api/rf-create-attendee-seq-generic';
+// VEAL makes up to three RF calls (jwt, attendee/create, jwt); a stall must not leave buttons disabled.
+export const CREATE_ATTENDEE_TIMEOUT_MS = 15000;
 
 // `status` is the VEAL HTTP status, or undefined when the request never got a response.
 export class RfAttendeeError extends Error {
@@ -31,23 +33,32 @@ export async function createRfAttendee(userId) {
   }
 
   const url = `${eventsApiOrigin()}${CREATE_ATTENDEE_PATH}/${encodeURIComponent(eventCode)}?user_id=${encodeURIComponent(userId)}`;
-  let resp;
+  // Not AbortSignal.timeout(): it's Safari 16+ and throws on older browsers.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CREATE_ATTENDEE_TIMEOUT_MS);
   try {
-    resp = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${imsToken}` } });
-  } catch (err) {
-    logError('rf-attendee', 'network error creating RF attendee', err);
-    throw new RfAttendeeError('RF attendee request failed');
-  }
-  // Status only: the URL carries the IMS user id.
-  if (!resp.ok) {
-    logWarning('rf-attendee', `RF attendee request failed with status ${resp.status}`);
-    throw new RfAttendeeError(`RF attendee request failed with status ${resp.status}`, resp.status);
-  }
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: 'POST', headers: { Authorization: `Bearer ${imsToken}` }, signal: controller.signal,
+      });
+    } catch (err) {
+      logError('rf-attendee', 'network error or timeout creating RF attendee', err);
+      throw new RfAttendeeError('RF attendee request failed');
+    }
+    // Status only: the URL carries the IMS user id.
+    if (!resp.ok) {
+      logWarning('rf-attendee', `RF attendee request failed with status ${resp.status}`);
+      throw new RfAttendeeError(`RF attendee request failed with status ${resp.status}`, resp.status);
+    }
 
-  const data = await resp.json().catch(() => null);
-  if (!data?.authToken) {
-    logError('rf-attendee', 'RF attendee response has no auth token');
-    throw new RfAttendeeError('RF attendee response has no auth token', resp.status);
+    const data = await resp.json().catch(() => null);
+    if (!data?.authToken) {
+      logError('rf-attendee', 'RF attendee response has no auth token');
+      throw new RfAttendeeError('RF attendee response has no auth token', resp.status);
+    }
+    return data.authToken;
+  } finally {
+    clearTimeout(timer);
   }
-  return data.authToken;
 }
