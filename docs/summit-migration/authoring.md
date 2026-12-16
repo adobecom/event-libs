@@ -70,7 +70,8 @@ Apply these to every page and every new section.
 | White panels | After a photo opener, the next section is a white panel over the photo: `rounded-corners-top` and `background \| #fff` (the opener has no rounded corners). The section before a `photo-quote` band (and, on home, before the dark band) ends with `rounded-corners-bottom` and `background \| #fff`. The home sponsors band has `rounded-corners-top` |
 | Dark bands | A `dark` section without a photo has `background \| #000` |
 | Featured cards | `Base Card (featured, stacked)`: the copy sits under the photo. Promo banners on subpages add `media-natural`, so the banner keeps its shape |
-| Copy | Don't change copy, years or URLs beyond the review; flag them |
+| Copy | Don't change copy, years or URLs beyond the review; flag them. The review's proposed copy is applied as a draft for the content owners (listed as "Done (draft copy)" in [SUMMIT-FIX-STATUS.md](SUMMIT-FIX-STATUS.md)) |
+| Oversized logos | Edge Delivery rejects SVGs over 40KB. Render the logo to a 2x PNG and host it in DA under `/drafts/summit/media/sponsors/` (or `sponsors-online/`); the import swaps it in by file name |
 
 ## Buttons
 

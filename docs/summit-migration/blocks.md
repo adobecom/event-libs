@@ -43,7 +43,8 @@ Also on the branch:
 - 40px between wrapped card rows at every width (it was 8px from 1280px);
 - photo tiles without a link take keyboard focus, so their list can be revealed;
 - a garage-door band that ends the page doesn't shift (it pulled the footer up over its photo);
-- ids in inlined fragments that already exist on the page get a `-2` suffix (the speakers page listed 36 heading ids twice).
+- ids in inlined fragments that already exist on the page get a `-2` suffix (the speakers page listed 36 heading ids twice);
+- a link inside a base card's text ("View pricing.") stays clickable above the card-wide link.
 
 **Dropped:** these styles only tuned typography or spacing to match the published pages, so the pages now follow C2. They were `page-intro`, `w-800`…`w-1100`, `small-title`, `inline-list`, `list-columns`, `narrow-text`, `info-grid`, `card-pair` and `max-width-10`. The rounded overlaps use Milo's own `rounded-corners` styles.
 
@@ -51,7 +52,7 @@ Also on the branch:
 
 | Block | Variation | Why |
 |---|---|---|
-| `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. The logos slide in left to right on scroll (Milo C2 `parallax-stagger-ltr`, from 768px). Its `ticker` option is no longer used: the home ribbon is Milo `logo-ticker` |
+| `image-links` | New C2 version: `large` / `medium` / `small` | Only a C1 version existed; sponsor grids. The logos slide in left to right on scroll (Milo C2 `parallax-stagger-ltr`, from 768px); a short last row is centred under the tier heading. Its `ticker` option is no longer used: the home ribbon is Milo `logo-ticker` |
 | `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. The row leaves 4px for the `card-hover` outline, cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
 ### Net new blocks (5)
@@ -61,7 +62,7 @@ Also on the branch:
 | `faq-panel` | faq, faq/online, certifications, preconference | Milo `faq` always opens its first item and has no categories, nested rows or course rows |
 | `pricing-panel` | pricing | No Milo or event-libs block lays out offers with several price columns |
 | `quote-mosaic` | agenda, summit-online | No block animates photo columns on scroll; Milo `quote` / `social-proof` show one image |
-| `media-split-hero` | sponsors/online (faq/online and speakers/online now open with the light page intro) | Milo openers put text over the video; the source puts the video beside a solid panel |
+| `media-split-hero` | none of the 15 pages any more: the three online pages open with the light page intro (review D10). Kept in event-libs | Milo openers put text over the video; the source puts the video beside a solid panel |
 | `count-up` | attend | No Milo or event-libs block animates numbers |
 
 ## Page patterns
@@ -69,7 +70,7 @@ Also on the branch:
 | Pattern | Block or style | Pages |
 |---|---|---|
 | Photo or video opener with Register | `Rich Content (heading-1, center, narrow)` in a `dark, scrim` section with a `background`; eyebrow paragraph above the H1; Register is bold + `#_button-fill`; photo openers add `rounded-corners-bottom` | home (left-aligned, no `center`), attend, certifications, preconference |
-| Online opener: video beside a red panel | **`Media Split Hero`** | sponsors/online |
+| Online opener | `Rich Content (heading-1, center, narrow)` with an eyebrow, like the other page intros (was `Media Split Hero`, review D10) | faq/online, speakers/online, sponsors/online |
 | Page intro | `Rich Content (heading-1, center, narrow)` | agenda, pricing, sponsors, summit-online, hotels, faq, become-a-sponsor, thank-you |
 | Section intro | `Rich Content (center, narrow)` | most pages |
 | Card grid | `Base Card` in `two-up` / `three-up` sections. 2-up grids add `grid-width-6` (960px from 1280px screens) | home, agenda, summit-online, attend, certifications, preconference, pricing |

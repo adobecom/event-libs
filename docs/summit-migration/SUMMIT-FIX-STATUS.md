@@ -8,11 +8,11 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 
 | ID | Status | Notes |
 |---|---|---|
-| G1 | Done (14 pages) | Milo branch `nav-offset` on every first section. Not on sponsors/online (on hold) |
+| G1 | Done | Milo branch `nav-offset` on every first section (all 15 pages) |
 | G2 | Done / resolved | "Keep up with Adobe Summit" without the period. The rest (copyright year from the C2 footer, pattern background, #AdobeSummit caption, icons) follows the Milo C2 footer as on adobe.com (design team 2026-12-16) |
 | G3 | Done / resolved | "Summit on demand" label. Button states and the mobile menu follow the Milo C2 nav as on adobe.com |
 | G4 | Done | The page Metadata sits in the last section; no empty trailing section |
-| G5 | Partly done | Footer year: see G2. Sponsor headings: sponsors on hold |
+| G5 | Done / resolved | Footer year: see G2. Home sponsors heading 2027 (draft copy). sponsors/online 2026 framing: content owner (D12) |
 | G6 | Decided | No ribbon (see HOME-27) |
 | G7, G8 | Resolved | Design team 2026-12-16: follow what Milo C2 renders on adobe.com (h1 56px from 768px, body-md); no Summit type overrides |
 
@@ -20,17 +20,18 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 
 | Status | Rows |
 |---|---|
-| Done | 58 |
-| Partly done | 6 |
-| Decided | 3 |
-| Resolved: Milo C2 type, as on adobe.com | 22 |
-| Resolved: follow Milo C2, as on adobe.com | 32 |
+| Done | 69 |
+| Done (draft copy) | 7 |
+| Partly done | 7 |
+| Decided | 6 |
+| Resolved: Milo C2 type, as on adobe.com | 23 |
+| Resolved: follow Milo C2, as on adobe.com | 34 |
 | Resolved: matches adobe.com | 7 |
 | Not done yet | 0 |
 | Open: design team | 0 |
 | Open: REBUILD files | 31 |
-| Open: content owner | 14 |
-| Open: sponsors on hold | 17 |
+| Open: content owner | 6 |
+| Open: sponsors on hold | 0 |
 | Open: Milo C2 default | 0 |
 | Open: shared global nav | 0 |
 | Skipped (earlier decision) | 8 |
@@ -42,7 +43,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | HOME-01 | P1 | Testimonials (after attendance) | Open: content owner | testimonials: slides exist only in the prototype (FPO) |
 | HOME-02 | P1 | Sessions (Hover List) | Decided | the live home page no longer has the topic list; Level up stays a featured card |
 | HOME-03 | P2 | Experiences cards (S4–S6) | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
-| HOME-04 | P2 | Experience card actions | Open: content owner | copy changes beyond the source |
+| HOME-04 | P2 | Experience card actions | Done (draft copy) | "Learn more" (Why attend) on the AI and Community Pavilion cards; "Browse exams" kept (confirm with content) |
 | HOME-05 | P2 | Marquee divider and copy rhythm | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | HOME-06 | P2 | Marquee height and padding | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | HOME-07 | P2 | Light panel overlap (marquee → speakers, experiences → attendance) | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
@@ -50,10 +51,10 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | HOME-09 | P2 | Marquee overlay | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | HOME-10 | P2 | Marquee content inset | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | HOME-11 | P3 | Marquee play/pause control | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
-| HOME-12 | P3 | Marquee dates copy | Open: content owner | copy changes beyond the source |
+| HOME-12 | P3 | Marquee dates copy | Done (draft copy) | marquee dates with " - " separators |
 | HOME-13 | P2 | Section heading groups (speakers, experiences, attendance, sponsors) | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
-| HOME-14 | P2 | Speakers heading copy | Open: content owner | copy changes beyond the source |
-| HOME-15 | P2 | Speakers rail content | Open: content owner | copy changes beyond the source |
+| HOME-14 | P2 | Speakers heading copy | Decided | superseded: the live home page now has its 2027 heading and lineup |
+| HOME-15 | P2 | Speakers rail content | Decided | superseded: the live home page now has its 2027 heading and lineup |
 | HOME-16 | P2 | Speaker card geometry and media | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 base-card and modal as on adobe.com (no speaker-card or modal redesign) |
 | HOME-17 | P2 | Speaker card type | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | HOME-18 | P2 | Speaker modal | Decided | home featured speakers stay plain cards, as on the live site (no modal) |
@@ -61,8 +62,8 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | HOME-20 | P3 | Base-card heading-5 tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | HOME-21 | P2 | Attendance section shell | Partly done | #000 background done; 80px column gap / no grid-width-6 / 90-80 padding not done (grid widths and spacing spec) |
 | HOME-22 | P2 | Attendance card actions | Done | card actions are plain links (standalone link); the link follows the card text as Milo C2 base-card does on adobe.com (no bottom alignment) |
-| HOME-23 | P2 | Attendance card copy | Open: content owner | copy changes beyond the source |
-| HOME-24 | P2 | Sponsors heading content | Open: content owner | copy changes beyond the source |
+| HOME-23 | P2 | Attendance card copy | Done (draft copy) | attendance card copy with an inline "View pricing." link (Milo branch keeps text links clickable above the card link) |
+| HOME-24 | P2 | Sponsors heading content | Done (draft copy) | no "Sponsors" eyebrow; "Meet our 2027 Diamond sponsors."; heading colour stays Milo C2 |
 | HOME-25 | P2 | Sponsors section shell and spacing | Partly done | rounded top corners done; the 100/48 padding and 64px gap follow the spacing spec instead |
 | HOME-26 | P2 | Logo ticker | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: keep the Milo C2 motion as on adobe.com (card-grid stagger; logo-ticker scroll) |
 | HOME-27 | P2 | Notification ribbon | Decided | no ribbon: Milo C2 has no ribbon block and its nav no promo bar; .summit-ribbon is not migrated |
@@ -101,14 +102,14 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | ATTEND-18 | P3 | Source line "Source: 2026 attendee survey results" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
 | BAS-01 | P1 | Section 2 "Sponsorship interest form" | Open: content owner | sponsor form: needs the form id (no C2 Marketo block) |
 | BAS-02 | P2 | Section 2 h2 `heading-2` "Sponsorship interest form" | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
-| BAS-03 | P2 | Page metadata | Open: content owner | copy changes beyond the source |
+| BAS-03 | P2 | Page metadata | Done (draft copy) | sponsorship description (review copy) |
 | BAS-04 | P3 | Section 3 `aside-c2 media-first` foreground | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
 | BAS-05 | P3 | Section 3 `aside-c2 media-first` | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
-| BASTY-01 | P2 | Section 1 hero `rich-content center narrow` + section 2 | Open: content owner | copy changes beyond the source |
+| BASTY-01 | P2 | Section 1 hero `rich-content center narrow` + section 2 | Done (draft copy) | confirmation hero (eyebrow, h1, text, outline "Watch on demand"); the "Thank you." section removed |
 | BASTY-02 | P2 | "Watch on demand" button | Done | black filled button (#_button-fill) |
 | BASTY-03 | P2 | h2 "Thank you." `heading-2` (only if kept as a section heading) | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | BASTY-04 | P2 | Page metadata | Done | robots noindex, nofollow; own description (suggested copy, flag to content owner) |
-| BASTY-05 | P3 | Section 3 `aside-c2 media-first` ("Why sponsor Adobe Summit" + video) | Open: content owner | copy changes beyond the source |
+| BASTY-05 | P3 | Section 3 `aside-c2 media-first` ("Why sponsor Adobe Summit" + video) | Open: content owner | keep or remove the sales aside on the thank-you page |
 | CERT-01 | P1 | Exam accordion: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
 | CERT-02 | P2 | Hero (section 1): height and padding | Open: REBUILD files | hero / band art direction, crops and text columns |
 | CERT-03 | P2 | Hero → white panel join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
@@ -137,15 +138,15 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | FAQ-07 | P2 | S0 hero `rich-content` body "Your Adobe Summit questions, answered." | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | FAQ-09 | P1 | S0 hero under the gnav | Done | G1 nav-offset |
 | FAQ-10 | P2 | "In-person Adobe Summit" → "Additional conference details" answer "Is  | Done | link goes to certifications |
-| FAQ-11 | P3 | Copy | Open: content owner | copy changes beyond the source |
+| FAQ-11 | P3 | Copy | Done | hands-on labs, Contact information, +1.650.416.8162 |
 | FAQ-12 | P3 | Heading order in "Top questions" | Done | Top questions are closed rows with h3 triggers |
 | FAQ-13 | P3 | `details` items: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
 | FAQON-01 | P2 | S0 hero (legacy `media-split-hero`, red #EB1000 + video) | Done | D10: light page intro instead of Media Split Hero; video dropped |
 | FAQON-04 | P2 | S1 accordion: `faq-panel plain` | Done | default FAQ Panel (plain removed) |
-| FAQON-05 | P2 | Heading structure | Open: content owner | copy changes beyond the source |
+| FAQON-05 | P2 | Heading structure | Done (draft copy) | panel title "Summit Online questions" |
 | FAQON-06 | P2 | S1 section width | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com (content runs 1600px at 1920, no 1200px cap) |
 | FAQON-07 | P2 | Accordion open/close motion | Done | faq-panel 350ms open/close (::details-content; Chromium) |
-| FAQON-08 | P2 | Copy, current-year references (G5 page body) | Open: content owner | copy changes beyond the source |
+| FAQON-08 | P2 | Copy, current-year references (G5 page body) | Open: content owner | online-page framing (D12) |
 | FAQON-09 | P3 | Category label | Done | Summit overview |
 | FAQON-10 | P3 | Deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
 | HOTELS-01 | P1 | Cards / `two-up` base-card grid | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
@@ -209,23 +210,23 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | SPKON-13 | P2 | S1 "Featured speakers" / S3 "Session speakers" (`rich-content` h2 `.he | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
 | SPKON-14 | P3 | Duplicate element IDs | Done | Milo branch: inlined fragment ids that already exist get a -2 suffix (36 duplicates gone) |
 | SPKON-15 | P3 | Modal role line content | Done | role line: the stray space before the comma removed (30 speaker bios) |
-| SPON-01 | P2 | All `image-links` tiers (S1–S7) | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-02 | P2 | All `image-links` tiers | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-03 | P2 | Tier headings "Diamond" … "Engagement" (`.image-links-header h2`, no c | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-04 | P2 | `ul.image-links-container.parallax-stagger-ltr` (every tier) | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-05 | P3 | `a.image-links-tile img` hover | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-06 | P2 | Logo artwork inside tiles | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-07 | P2 | Platinum tile "Publicis Sapient" | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-08 | P2 | Diamond / Platinum image alt text | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPON-09 | P3 | Hero h1 | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-01 | P1 | S1 `media-split-hero` copy column | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-02 | P2 | S1 hero (legacy template) | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-03 | P2 | Hero CTA "Become a 2027 sponsor" | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-04 | P2 | Page metadata | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-05 | P2 | S2 `rich-content center narrow` h2 "2026 Sponsors" + first tier | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-06 | P2 | All 8 `image-links` tiers (Diamond 10, Experience 1, Platinum 9, Gold  | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-07 | P2 | Gold tile "OneTrust" | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
-| SPONON-08 | P2 | S9 trailing `rich-content center narrow` "For more information, contac | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-01 | P2 | All `image-links` tiers (S1–S7) | Done | image-links: a short last row is centred under the tier heading (wrapping row of equal tiles) |
+| SPON-02 | P2 | All `image-links` tiers | Resolved: follow Milo C2, as on adobe.com | content runs 1600px at 1920, as Milo C2 on adobe.com (design team 2026-12-16) |
+| SPON-03 | P2 | Tier headings "Diamond" … "Engagement" (`.image-links-header h2`, no c | Resolved: Milo C2 type, as on adobe.com | tier headings keep the block type (no C4 tiers) |
+| SPON-04 | P2 | `ul.image-links-container.parallax-stagger-ltr` (every tier) | Decided | the left-to-right logo stagger was added on request; kept |
+| SPON-05 | P3 | `a.image-links-tile img` hover | Resolved: follow Milo C2, as on adobe.com | logo hover zoom kept (the source zooms logos 110%; Milo C2 cards zoom too) |
+| SPON-06 | P2 | Logo artwork inside tiles | Open: content owner | consistent optical logo sizes need logos re-exported without baked-in padding |
+| SPON-07 | P2 | Platinum tile "Publicis Sapient" | Done | Publicis Sapient tile links to publicissapient.com |
+| SPON-08 | P2 | Diamond / Platinum image alt text | Done | alts Infosys Aster, TCS Interactive; Code and Theory is already fixed on the live site |
+| SPON-09 | P3 | Hero h1 | Done | typographic apostrophe |
+| SPONON-01 | P1 | S1 `media-split-hero` copy column | Done | light opener (Rich Content heading-1, center, narrow; nav-offset), body and outline CTA; eyebrow "Sponsors" is review copy (draft) |
+| SPONON-02 | P2 | S1 hero (legacy template) | Done | light opener (Rich Content heading-1, center, narrow; nav-offset), body and outline CTA; eyebrow "Sponsors" is review copy (draft) |
+| SPONON-03 | P2 | Hero CTA "Become a 2027 sponsor" | Done | the link is relative in the content |
+| SPONON-04 | P2 | Page metadata | Open: content owner | title year and conference name: online-page framing (D12) |
+| SPONON-05 | P2 | S2 `rich-content center narrow` h2 "2026 Sponsors" + first tier | Partly done | heading in its own section, first tier spacing-xs below it; the year (2026 Sponsors) is the content owner's (D12) |
+| SPONON-06 | P2 | All 8 `image-links` tiers (Diamond 10, Experience 1, Platinum 9, Gold  | Done | image-links: a short last row is centred under the tier heading (wrapping row of equal tiles) |
+| SPONON-07 | P2 | Gold tile "OneTrust" | Done | OneTrust tile links to onetrust.com (as on /sponsors) |
+| SPONON-08 | P2 | S9 trailing `rich-content center narrow` "For more information, contac | Done | contact line in its own section (spacing-md); it already renders at body size (16/20) |
 | ONLINE-01 | P2 | S2 "Adobe Summit Online at a glance." and S4 "Upgrade to the full Adob | Done | heading reveal done (Milo branch parallax-text-reveal); type stays Milo C2 (design team 2026-12-16); SPKON-13 intros centred |
 | ONLINE-03 | P2 | S0 hero body "Adobe Summit Online offers livestreamed content…" (`p.bo | Resolved: Milo C2 type, as on adobe.com | design team 2026-12-16: follow what Milo C2 renders on adobe.com; no Summit type overrides (h1 56 from 768, h2 32/48/56 at 768/1024/1440, measured equal on adobe.com C2 pages) |
 | ONLINE-04 | P2 | S1 `three-up base-card-section`: Keynotes and Sneaks / Strategy Keynot | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: Milo C2 component behaviour as on adobe.com (grid columns, 22/32px radius tiers, dark text colour, card photo zoom, tabs, aside, marquee scrim/inset/video control, footer wordmark) |
