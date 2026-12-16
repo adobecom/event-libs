@@ -1,0 +1,112 @@
+/*
+ * media-split-hero: values from the summit.adobe.com online openers. The red panel's padding
+ * and the media heights below 1024px are the component's own composition (documented
+ * exception); spacing around the block comes from section metadata.
+ */
+.media-split-hero {
+  display: flex;
+  flex-direction: column;
+  background: #eb1000;
+  color: #fff;
+}
+
+.media-split-hero-media {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.media-split-hero-media > *,
+.media-split-hero-media .video-container,
+.media-split-hero-media picture {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.media-split-hero-media :is(video, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-split-hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-height: 360px;
+  box-sizing: border-box;
+  padding: 24px 30px;
+}
+
+.media-split-hero-text :is(h1, h2) {
+  margin: 0;
+  color: #fff;
+  font-family: var(--heading-font-family);
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 42px;
+  letter-spacing: normal;
+}
+
+.media-split-hero-text p {
+  margin: 0;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.media-split-hero-text .con-button {
+  align-self: flex-start;
+}
+
+@media (min-width: 768px) {
+  .media-split-hero-media {
+    height: 300px;
+  }
+
+  .media-split-hero-text {
+    padding: 32px 64px;
+  }
+
+  .media-split-hero-text :is(h1, h2) {
+    font-size: 48px;
+    line-height: 52px;
+  }
+
+  .media-split-hero-text p {
+    max-width: 500px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .media-split-hero {
+    flex-direction: row;
+    min-height: 360px;
+  }
+
+  .media-split-hero-media,
+  .media-split-hero-text {
+    flex: 1 1 50%;
+    height: auto;
+  }
+
+  .media-split-hero.media-end .media-split-hero-media {
+    order: 2;
+  }
+
+  .media-split-hero-text {
+    padding: 56px 100px;
+  }
+
+  .media-split-hero.media-end .media-split-hero-text {
+    padding-inline: 30px 60px;
+  }
+
+  .media-split-hero-text :is(h1, h2) {
+    max-width: 500px;
+    font-size: 56px;
+  }
+}
