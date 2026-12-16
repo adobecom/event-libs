@@ -45,7 +45,7 @@ main .section.photo-quote .section-background img {
 /* stylelint-disable-next-line no-descending-specificity -- different elements (quote banner vs card-hover cards) */
 main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
   position: relative;
-  max-width: 500px;
+  max-width: 350px;
   font-size: 40px;
   line-height: 0.94;
   letter-spacing: -0.02em;
@@ -56,6 +56,13 @@ main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) .op
   transform: translateX(-100%);
 }
 
+/* the quote column starts where the source's does (review PRICING-14 / ATTEND-15, page rebuild
+   values): 27px on phones; from 768px 8.98% of the width up to 100px, centred beyond 1572px
+   (69 / 92 / 100 / 274px at 768 / 1024 / 1440 / 1920) */
+main .section.photo-quote.container {
+  padding-inline-start: 27px;
+}
+
 @media (min-width: 768px) {
   main .section.photo-quote {
     justify-content: center;
@@ -64,6 +71,10 @@ main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) .op
 
   main .section.photo-quote .section-background img {
     object-position: center;
+  }
+
+  main .section.photo-quote.container {
+    padding-inline-start: calc(min(8.98%, 100px) + max(0px, (100% - 1572px) / 2));
   }
 
   main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
