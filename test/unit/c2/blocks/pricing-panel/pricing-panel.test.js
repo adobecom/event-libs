@@ -3,6 +3,7 @@ import { readFile } from '@web/test-runner-commands';
 import init from '../../../../../event-libs/v1/c2/blocks/pricing-panel/pricing-panel.js';
 
 const body = await readFile({ path: './mocks/table.html' });
+const css = await readFile({ path: '../../../../../event-libs/v1/c2/blocks/pricing-panel/pricing-panel.css' });
 
 describe('C2 pricing-panel', () => {
   let el;
@@ -37,5 +38,21 @@ describe('C2 pricing-panel', () => {
     expect(gov.classList.contains('single')).to.equal(true);
     expect(gov.querySelectorAll('.pricing-panel-price')).to.have.lengthOf(1);
     expect(gov.querySelector('.pricing-panel-label')).to.equal(null);
+  });
+
+  it('paints above a section background (positioned, like Milo C2 rich-content)', () => {
+    const style = document.createElement('style');
+    style.textContent = `${css} .section-background { position: absolute; inset: 0; z-index: 0; background: #fff; }`;
+    document.head.append(style);
+    const section = document.createElement('div');
+    section.style.position = 'relative';
+    const bg = document.createElement('div');
+    bg.className = 'section-background';
+    section.append(bg, el);
+    document.body.replaceChildren(section);
+    expect(getComputedStyle(el).position).to.equal('relative');
+    const r = el.querySelector('.pricing-panel-heading').getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + 2, r.top + r.height / 2);
+    expect(el.contains(hit)).to.equal(true);
   });
 });
