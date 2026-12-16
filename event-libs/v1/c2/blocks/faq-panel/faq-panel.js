@@ -174,14 +174,11 @@ export default async function init(el) {
         else out.push(list);
       }
       list.append(buildCategory(filled[0], filled[1], nested));
-      return;
     }
-    const items = buildItems([...filled[0].childNodes]);
-    if (items.length) out.push(createTag('div', { class: 'faq-panel-card' }, items));
   });
   el.replaceChildren(...out);
   // parallax-move-up and parallax-opacity are animated by Milo libs/c2/styles/styles.css
-  el.querySelectorAll('.faq-panel-row, :scope > .faq-panel-card').forEach((row) => {
+  el.querySelectorAll('.faq-panel-row').forEach((row) => {
     row.classList.add('parallax-move-up', 'parallax-opacity');
   });
   addDeepLinks(el);

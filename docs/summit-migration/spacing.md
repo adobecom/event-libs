@@ -47,7 +47,7 @@ Classify each section, then set its top and bottom:
 | Section | Top | Bottom |
 |---|---|---|
 | First section of the page | Unchanged (an opener keeps its own padding) | As below |
-| Section with its own background (photo / video / colour `background`, `photo-quote`, `Quote Mosaic`, `Media Split Hero`) | Unchanged | Unchanged |
+| Section with its own background (photo / video / colour `background`, `photo-quote`, `Quote Mosaic`) | Unchanged | Unchanged |
 | **Page-title intro** (`Rich Content (heading-1)`, light) | `spacing-xl` | none |
 | **Section intro** (only `Rich Content`, with a heading), or **heading + blocks** in one section | `spacing-xl` | none |
 | Content right after its section intro | `spacing-xs` | none |

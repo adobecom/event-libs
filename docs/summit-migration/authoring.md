@@ -7,7 +7,7 @@
 3. **Extras:** nav and footer, 3 speaker-grid fragments, 537 speaker-bio fragments, 4 hero videos and 11 sponsor logos.
 4. **Milo C2:** all pages moved to C2 (`foundation: c2`). Each difference from the original was fixed in the import scripts or in event-libs, then re-imported and checked.
 5. **event-libs:**
-   - 5 new blocks: `faq-panel`, `pricing-panel`, `quote-mosaic`, `media-split-hero`, `count-up`.
+   - 4 new blocks: `faq-panel`, `pricing-panel`, `quote-mosaic`, `count-up`.
    - C2 support for `image-links`, plus a `base-cards` option on `event-carousel`.
    - Visual variants for Milo blocks: Milo branch `summit-na`.
 6. **Second round (`/drafts/summit-na/`):** after a front-end review, the pages follow the C2 typography and spacing tokens. The typography and spacing overrides were dropped, and the visual variants moved to a Milo branch.
@@ -71,7 +71,7 @@ Apply these to every page and every new section.
 | Footer | The shared `/drafts/summit/footer` fragment only: Community, Resources, Event support, Sponsorship; "Keep up with Adobe Summit." + Sign up; social links; contact support; legal row; wordmark |
 | First section | Style `nav-offset` on every page's first section, so its text starts below the nav. Photo openers use `spacing-md-top` (the home marquee text then starts 128px from the top at 1280px+), light openers `spacing-xl-top` |
 | Card actions | A card's link is a plain link (not bold or italic): Milo shows it as a standalone link with a chevron, and the whole card is clickable. Buttons stay for marquee and section CTAs outside cards |
-| Online openers | faq/online and speakers/online open with the light page intro (`Rich Content (heading-1, center, narrow)`, `container, spacing-xl-top`) like their sibling pages, not the red `Media Split Hero` |
+| Online openers | faq/online and speakers/online open with the light page intro (`Rich Content (heading-1, center, narrow)`, `container, spacing-xl-top`) like their sibling pages |
 | Milo C2 first | Where the prototype differs from a Milo C2 component (widths, grids, radius tiers, marquee, speaker card and modal, nav, footer, motion), follow what Milo C2 renders on adobe.com (design team, 2026-12-16) |
 | Type | Milo C2 tokens, as adobe.com renders them (design team, 2026-12-16): h1 56px from 768px, section h2 32 / 48 / 56px at 768 / 1024 / 1440px. No Summit-only type overrides, even where the prototype differs. event-libs' own token copy yields to Milo's (`:where(:root)`) |
 | Heading groups | A section that starts with a `Rich Content` heading (not the opener, not a photo band) gets `parallax-text-reveal`: eyebrow, heading, text and buttons fade in and rise one after another |
@@ -111,7 +111,7 @@ In `Section Metadata` → `style`:
   - `parallax-double-garage-door` on a dark band that is a single section (e.g. agenda's promo band): it slides up over the section before it. Not on bands split into several dark sections or followed by another dark section; the parts would slide over each other.
   - `parallax-garage-door-reveal` on a photo band with text (`background` image, no rounded corners, e.g. `photo-quote`, the hotels band).
   - `parallax-text-reveal` (Milo branch) on heading groups: the text half of the garage-door reveal, without moving the section.
-  - Automatic, nothing to author: base-card photos zoom out (`parallax-scale-down`; not on `featured-stacked` cards), featured card corners grow, FAQ Panel rows rise and fade in, `Image Links` logos slide in left to right (not the `ticker`).
+  - Automatic, nothing to author: base-card photos zoom out (`parallax-scale-down`; not on `featured-stacked` cards), featured card corners grow, FAQ Panel rows rise and fade in, `Image Links` logos slide in left to right.
 - **Speaker bio:** `speaker-bio` (event-libs `c2-global.css`), in speaker-bio fragments only.
 - **Show more:** rows `show-more | <count>`, `show-more-step | <n>` and `show-more-label | <text>` (Milo branch) show the first <count> blocks and a button that shows <n> more per click (all the rest without `show-more-step`). Use counts that fill whole rows, e.g. 12 and 24 in a `four-up` grid.
 - **One grid from several fragments:** add `#_inline` to the fragment links and put them in their own `container, four-up` section; the fragments' cards join that section's grid. Needed when a list has more than 200 images (the per-document limit).
@@ -127,10 +127,9 @@ In `Section Metadata` → `style`:
 | `Image Links` (`large` / `medium` / `small`) | Row 1: title. Then one linked logo per cell |
 | `Logo Ticker (pictures)` | Row 1: one cell with one logo per paragraph (a picture, or a `:icon:`; pictures need the `pictures` option). Row 2: `screen-reader label \|\| play label \|\| pause label`. Put the heading before the block |
 | `Tabs (center, fit)` | Row 1: a list of labels. Row 2: `id`, then the name. `fit` (Milo branch): below 768px the tabs share the column and labels wrap |
-| `FAQ Panel` (`plain` / `nested` / `courses`, `ids-<prefix>`) | Rows: h3 category, then h4 questions and answers. Every row has an id: `page#id` opens it, opening a row puts its id in the address bar. `ids-full-day` gives `#full-day-<title>` ids |
+| `FAQ Panel` (`nested` / `courses`, `ids-<prefix>`) | Rows: h3 category, then h4 questions and answers. Every row has an id: `page#id` opens it, opening a row puts its id in the address bar. `ids-full-day` gives `#full-day-<title>` ids |
 | `Pricing Panel` | Row 1: title. Then one row per offer: name, then up to 4 prices |
 | `Quote Mosaic` | Row 1: quote and attribution. Row 2: three cells of photos |
-| `Media Split Hero` (`media-end`) | One cell with the video or picture, one with the text |
 | `Count Up` | Empty block after the stat cards |
 | `Sponsor Form` | Row 1: heading and intro. Then `endpoint`, `event-host`, `subscription`, `redirect`, `consent` (and optional `error`) rows. Previews do a dry run; `?sponsor-form=live` sends for real |
 | `Promo Variants` | In the hero's section, after the hero Rich Content. One row per promo: `key` (the URL hash, without `#`) \| heading \| description (text and links). With `page#key` the hero shows that heading and description; the buttons stay. Never shows on its own |

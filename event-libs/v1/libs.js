@@ -47,7 +47,6 @@ const EVENT_BLOCKS_C2 = [
   'quote-mosaic',
   'pricing-panel',
   'faq-panel',
-  'media-split-hero',
   'sponsor-form',
   'promo-variants',
 ];

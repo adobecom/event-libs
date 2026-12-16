@@ -2,7 +2,7 @@ import { createTag, createOptimizedPicture, loadStyle } from '../../../utils/uti
 import { deriveSessionState, getNowMs, shouldAvoidStreamEnd } from '../../../utils/session-state.js';
 import { subscribe, registerStreamIds } from '../../../services/sessions/poller.js';
 
-const VARIANTS = ['media-square', 'media-standard', 'media-standard-rev', 'standard-m', 'media-wide', 'media-tall', 'media-auto'];
+const VARIANTS = ['media-square', 'media-standard', 'media-standard-rev', 'standard-m', 'media-wide', 'media-tall'];
 const DEFAULT_VARIANT = 'media-standard';
 const BLOCK_CSS_URL = new URL('./event-card.css', import.meta.url).href;
 
@@ -93,38 +93,8 @@ function buildTextNodes(contentWrapper) {
   return { nodes, ctaP, title };
 }
 
-function isLinkOnly(el) {
-  const link = el.querySelector(':scope > a, :scope > strong > a, :scope > em > a');
-  return el.tagName === 'P' && !!link && el.textContent.trim() === link.textContent.trim();
-}
-
-function buildRichTextNodes(contentWrapper) {
-  const textRoot = contentWrapper?.querySelector(':scope > div') || contentWrapper;
-  const children = [...(textRoot?.children || [])];
-  const ctaP = [...children].reverse().find(isLinkOnly);
-  const titleEl = children.find((child) => /^H[1-6]$/.test(child.tagName))
-    || children.find((child) => child.tagName === 'P' && child !== ctaP);
-  const nodes = [];
-  children.forEach((child) => {
-    if (child === ctaP || !child.textContent.trim()) return;
-    if (child === titleEl) {
-      child.classList.add('card-title');
-      nodes.push(child);
-    } else if (child.matches('ul, ol')) {
-      child.classList.add('card-list');
-      nodes.push(child);
-    } else if (child.tagName === 'P') {
-      child.classList.add('card-description');
-      nodes.push(child);
-    }
-  });
-  return { nodes, ctaP, title: titleEl?.textContent.trim() || '' };
-}
-
-function buildBody(contentWrapper, rich) {
-  const { nodes, ctaP, title } = rich
-    ? buildRichTextNodes(contentWrapper)
-    : buildTextNodes(contentWrapper);
+function buildBody(contentWrapper) {
+  const { nodes, ctaP, title } = buildTextNodes(contentWrapper);
   const body = createTag('div', { class: 'card-body' }, nodes);
   const cta = ctaP?.querySelector('a');
   if (cta) {
@@ -154,7 +124,7 @@ export default async function init(el) {
     return;
   }
 
-  const body = buildBody(contentWrapper, el.classList.contains('card-rich'));
+  const body = buildBody(contentWrapper);
   el.innerHTML = '';
   el.append(media, body);
   el.dataset.cardVariant = variant;

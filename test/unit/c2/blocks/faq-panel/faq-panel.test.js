@@ -11,8 +11,8 @@ describe('C2 faq-panel', () => {
     document.querySelectorAll('.faq-panel').forEach((el) => init(el));
   });
 
-  it('gives each visible row and card the Milo scroll entry (rise and fade in)', () => {
-    const rows = [...document.querySelectorAll('.faq-panel-row, .faq-panel > .faq-panel-card')];
+  it('gives each visible row the Milo scroll entry (rise and fade in)', () => {
+    const rows = [...document.querySelectorAll('.faq-panel-row')];
     expect(rows.length).to.be.above(0);
     rows.forEach((row) => {
       expect(row.classList.contains('parallax-move-up')).to.be.true;
@@ -34,14 +34,6 @@ describe('C2 faq-panel', () => {
     expect(items).to.have.lengthOf(2);
     expect(items[1].querySelector('.faq-panel-question').textContent).to.equal('Is space limited?');
     expect(items[1].querySelectorAll('.faq-panel-answer > p, .faq-panel-answer > ul')).to.have.lengthOf(2);
-  });
-
-  it('shows a single-cell row as an open card', () => {
-    const top = document.querySelector('#top');
-    expect(top.querySelector('details')).to.equal(null);
-    const items = top.querySelectorAll('.faq-panel-card .faq-panel-item');
-    expect(items).to.have.lengthOf(2);
-    expect(items[1].querySelector('.faq-panel-answer a').getAttribute('href')).to.equal('/sponsor');
   });
 
   it('keeps the text before the first question as the category intro', () => {
