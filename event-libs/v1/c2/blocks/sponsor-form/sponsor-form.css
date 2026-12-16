@@ -1,0 +1,137 @@
+/* C2 sponsor-form: fields on C2 tokens; two columns from 768px (source layout). */
+.sponsor-form {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.sponsor-form .sponsor-form-intro {
+  margin-block-end: var(--s2a-spacing-lg, 32px);
+  text-align: center;
+}
+
+.sponsor-form .sponsor-form-consent {
+  margin: 0;
+  color: rgb(0 0 0 / 64%);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sponsor-form :is(.sponsor-form-intro, .sponsor-form-consent) > :first-child {
+  margin-block-start: 0;
+}
+
+.sponsor-form :is(.sponsor-form-intro, .sponsor-form-consent) > :last-child {
+  margin-block-end: 0;
+}
+
+.sponsor-form .sponsor-form-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s2a-spacing-md, 24px) var(--s2a-spacing-sm, 16px);
+}
+
+.sponsor-form .sponsor-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2a-spacing-2xs, 8px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sponsor-form .sponsor-form-field[hidden] {
+  display: none;
+}
+
+.sponsor-form .sponsor-form-field :is(label, legend) {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.sponsor-form .sponsor-form-field legend {
+  margin-block-end: var(--s2a-spacing-2xs, 8px);
+  padding: 0;
+}
+
+.sponsor-form .sponsor-form-required {
+  margin-inline-start: 2px;
+}
+
+.sponsor-form :is(.sponsor-form-error, .sponsor-form-status) {
+  margin: 0;
+  color: #d31510;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.sponsor-form :is(.sponsor-form-error, .sponsor-form-status)[hidden] {
+  display: none;
+}
+
+.sponsor-form .sponsor-form-field :is(input:not([type='radio']), select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s2a-spacing-sm, 16px);
+  border: 1px solid #8f8f8f;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 16px;
+}
+
+.sponsor-form .sponsor-form-field :is(input:not([type='radio']), select)[aria-invalid='true'] {
+  border-color: #d31510;
+}
+
+.sponsor-form .sponsor-form-field :is(input:not([type='radio']), select):focus-visible {
+  outline: 2px solid #274dea;
+  outline-offset: 1px;
+}
+
+.sponsor-form .sponsor-form-radios {
+  display: flex;
+  gap: var(--s2a-spacing-md, 24px);
+}
+
+.sponsor-form .sponsor-form-radios label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2a-spacing-2xs, 8px);
+  font-weight: 400;
+}
+
+.sponsor-form .sponsor-form-radios input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+/* honeypot: off screen for people, still in the form for bots */
+.sponsor-form .sponsor-form-hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sponsor-form .sponsor-form-note {
+  margin: 0;
+  color: rgb(0 0 0 / 64%);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (min-width: 768px) {
+  .sponsor-form .sponsor-form-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sponsor-form :is(.sponsor-form-optin, .sponsor-form-consent, .sponsor-form-note, .sponsor-form-status, .sponsor-form-actions) {
+    grid-column: 1 / -1;
+  }
+}

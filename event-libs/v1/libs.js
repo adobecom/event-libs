@@ -48,6 +48,7 @@ const EVENT_BLOCKS_C2 = [
   'pricing-panel',
   'faq-panel',
   'media-split-hero',
+  'sponsor-form',
 ];
 
 // Only the utilities scripts.js actually needs directly
