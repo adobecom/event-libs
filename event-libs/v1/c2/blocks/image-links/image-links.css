@@ -30,9 +30,12 @@
 .image-links .image-links-header > :first-child { margin-block-start: 0; }
 .image-links .image-links-header > :last-child { margin-block-end: 0; }
 
+/* a wrapping row of equal tiles: full rows look like a grid, a short last row is centred under
+   the centred tier heading (design review SPON-01) */
 .image-links .image-links-container {
-  display: grid;
-  grid-template-columns: repeat(var(--il-columns), minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--il-gap);
   margin: 0;
   padding: 0;
@@ -71,6 +74,7 @@
 }
 
 .image-links .image-links-item {
+  flex: 0 0 calc((100% - (var(--il-columns) - 1) * var(--il-gap)) / var(--il-columns));
   margin: 0;
   min-width: 0;
 }
@@ -137,7 +141,10 @@
   gap: var(--il-gap);
 }
 
-.image-links.ticker .image-links-item { width: 180px; }
+.image-links.ticker .image-links-item {
+  flex: 0 0 auto;
+  width: 180px;
+}
 
 .image-links.ticker.is-paused .image-links-track,
 .image-links.ticker .image-links-viewport:hover .image-links-track,
@@ -188,7 +195,10 @@
   }
 
   /* no motion: show the logos as a normal grid */
-  .image-links.ticker .image-links-container { display: grid; }
+  .image-links.ticker .image-links-container {
+    display: grid;
+    grid-template-columns: repeat(var(--il-columns), minmax(0, 1fr));
+  }
 
   .image-links.ticker .image-links-container[aria-hidden='true'] { display: none; }
   .image-links.ticker .image-links-item { width: auto; }
