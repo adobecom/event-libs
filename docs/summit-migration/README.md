@@ -29,5 +29,6 @@ Proof of concept: migrate summit.adobe.com (AEM Sites) into Document Authoring (
 | [content.md](content.md) | Content conventions (links, images, metadata, videos, fragments) |
 | [design.md](design.md) | Where the styling comes from |
 | [source-site.md](source-site.md) | Source pages, destination paths, redirects, the bacom copy |
+| [SUMMIT-FIX-STATUS.md](SUMMIT-FIX-STATUS.md) | Status of every row of the prototype review fix list (done, decided, or who it waits on) |
 
 Block and style reference (generic): `event-libs/v1/c2/blocks/<name>/docs/README.md` and [`docs/c2-opt-in-styles.md`](../c2-opt-in-styles.md) (Milo variants).

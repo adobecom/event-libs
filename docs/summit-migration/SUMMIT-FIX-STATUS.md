@@ -1,0 +1,236 @@
+# Summit fix list: status
+
+Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 and 2. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
+
+Re-review only rows marked Done or Partly done; the others are waiting on the owner named in their status.
+
+## Global fixes
+
+| ID | Status | Notes |
+|---|---|---|
+| G1 | Done (14 pages) | Milo branch `nav-offset` on every first section. Not on sponsors/online (on hold) |
+| G2 | Partly done | "Keep up with Adobe Summit" without the period. Copyright year comes from the C2 footer (current year); pattern background, #AdobeSummit caption, icon style: Milo C2 footer |
+| G3 | Partly done | "Summit on demand" label. Button states and the mobile menu: Milo C2 nav |
+| G4 | Done | The page Metadata sits in the last section; no empty trailing section |
+| G5 | Partly done | Footer year: see G2. Sponsor headings: sponsors on hold |
+| G6 | Decided | No ribbon (see HOME-27) |
+| G7, G8 | Open: design team | Hero h1 and description tiers |
+
+## Summary
+
+| Status | Rows |
+|---|---|
+| Done | 47 |
+| Partly done | 15 |
+| Decided | 3 |
+| Not done yet | 2 |
+| Open: design team | 25 |
+| Open: REBUILD files | 31 |
+| Open: content owner | 14 |
+| Open: sponsors on hold | 17 |
+| Open: Milo C2 default | 29 |
+| Open: shared global nav | 7 |
+| Skipped (earlier decision) | 8 |
+
+## Rows
+
+| ID | Sev | Section / block | Status | Notes |
+|---|---|---|---|---|
+| HOME-01 | P1 | Testimonials (after attendance) | Open: content owner | testimonials: slides exist only in the prototype (FPO) |
+| HOME-02 | P1 | Sessions (Hover List) | Decided | the live home page no longer has the topic list; Level up stays a featured card |
+| HOME-03 | P2 | Experiences cards (S4–S6) | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
+| HOME-04 | P2 | Experience card actions | Open: content owner | copy changes beyond the source |
+| HOME-05 | P2 | Marquee divider and copy rhythm | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| HOME-06 | P2 | Marquee height and padding | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| HOME-07 | P2 | Light panel overlap (marquee → speakers, experiences → attendance) | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
+| HOME-08 | P2 | Marquee type tiers | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| HOME-09 | P2 | Marquee overlay | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| HOME-10 | P2 | Marquee content inset | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| HOME-11 | P3 | Marquee play/pause control | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| HOME-12 | P3 | Marquee dates copy | Open: content owner | copy changes beyond the source |
+| HOME-13 | P2 | Section heading groups (speakers, experiences, attendance, sponsors) | Partly done | heading reveal done (Milo branch parallax-text-reveal); heading type tiers wait for the design team; SPKON-13 centring not done |
+| HOME-14 | P2 | Speakers heading copy | Open: content owner | copy changes beyond the source |
+| HOME-15 | P2 | Speakers rail content | Open: content owner | copy changes beyond the source |
+| HOME-16 | P2 | Speaker card geometry and media | Open: Milo C2 default | speaker card and modal redesign |
+| HOME-17 | P2 | Speaker card type | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| HOME-18 | P2 | Speaker modal | Decided | home featured speakers stay plain cards, as on the live site (no modal) |
+| HOME-19 | P2 | Card row gaps (experiences S4/S6, attendance S8) | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
+| HOME-20 | P3 | Base-card heading-5 tracking | Open: shared global nav | R3: the event-libs token copy now switches at 1440px like Milo, but the shared federal global navigation (federal/libs/global-navigation/dist/main.js) adopts its own token sheet with a 1441px tier, which loads last; needs a fix there |
+| HOME-21 | P2 | Attendance section shell | Partly done | #000 background done; 80px column gap / no grid-width-6 / 90-80 padding not done (grid widths and spacing spec) |
+| HOME-22 | P2 | Attendance card actions | Done | card actions are plain links (standalone link); PRICING-03 bottom-aligned actions not done |
+| HOME-23 | P2 | Attendance card copy | Open: content owner | copy changes beyond the source |
+| HOME-24 | P2 | Sponsors heading content | Open: content owner | copy changes beyond the source |
+| HOME-25 | P2 | Sponsors section shell and spacing | Partly done | rounded top corners done; the 100/48 padding and 64px gap follow the spacing spec instead |
+| HOME-26 | P2 | Logo ticker | Open: design team | removing a stagger / ticker motion added on request waits for the design team (as SPON-04) |
+| HOME-27 | P2 | Notification ribbon | Decided | no ribbon: Milo C2 has no ribbon block and its nav no promo bar; .summit-ribbon is not migrated |
+| HOME-28 | P2 | Section rhythm inside the light panel | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| HOME-29 | P3 | Footer wordmark (G2 addendum) | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| AGENDA-01 | P1 | Agenda tabs / `tabs center pill` | Done | Milo branch Tabs (fit) |
+| AGENDA-02 | P2 | Agenda tabs / pill styling and spacing | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| AGENDA-03 | P2 | Day schedule, in-person and online panels | Skipped (earlier decision) | reverse block choices already made (faq-panel, one schedule) |
+| AGENDA-04 | P2 | Day grid (≥1200) / width | Open: REBUILD files | page widths and quote insets |
+| AGENDA-05 | P2 | Day cards / hover overlay accessibility | Done | photo tiles take focus (tabindex 0), reveal on focus, 0.85s fade |
+| AGENDA-06 | P2 | Awards h2 and agenda heading h2 | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| AGENDA-07 | P2 | Agenda heading / motion | Partly done | heading reveal done (Milo branch parallax-text-reveal); heading type tiers wait for the design team; SPKON-13 centring not done |
+| AGENDA-08 | P2 | Info grid panel → Awards band → agenda panel | Partly done | rounding moved to the neighbouring sections; Awards min-height, crops and body caps need REBUILD |
+| AGENDA-09 | P2 | Info grid / columns, width and row gap | Open: REBUILD files | page widths and quote insets |
+| AGENDA-10 | P2 | Hero / `rich-content center narrow` | Open: REBUILD files | hero / band art direction, crops and text columns |
+| AGENDA-11 | P2 | Hero → info grid rhythm | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| AGENDA-12 | P2 | Quote mosaic / quote slide-in | Done | quote slide-in from 1024px (source values) |
+| AGENDA-13 | P3 | Disclaimer "Agenda subject to change" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| AGENDA-14 | P3 | Info grid / heading-5 tracking | Open: shared global nav | R3: the event-libs token copy now switches at 1440px like Milo, but the shared federal global navigation (federal/libs/global-navigation/dist/main.js) adopts its own token sheet with a 1441px tier, which loads last; needs a fix there |
+| ATTEND-01 | P1 | Info grid (S1) base-card row gap | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
+| ATTEND-02 | P2 | Hero (S0) band height, crop and copy position | Open: REBUILD files | hero / band art direction, crops and text columns |
+| ATTEND-03 | P2 | Hero → info grid join (panel shape) | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
+| ATTEND-04 | P2 | Content width: info grid, featured card, stats, source | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
+| ATTEND-05 | P2 | Featured card "Make the case to attend." placement and spacing | Skipped (earlier decision) | a featured card in a fill-last-row grid breaks from 1280px (Milo applies fill-last-row only 768-1279) |
+| ATTEND-06 | P2 | Info grid section padding (panel rhythm) | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| ATTEND-07 | P2 | Stats (S4) columns and gaps | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| ATTEND-08 | P2 | Stats number and label type | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| ATTEND-09 | P2 | Stats stagger | Open: design team | removing a stagger / ticker motion added on request waits for the design team (as SPON-04) |
+| ATTEND-10 | P2 | Stat count-up accessibility | Done | counting number aria-hidden, final value visually hidden |
+| ATTEND-11 | P2 | Stats heading "2026 attendees left ready to innovate." tier | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| ATTEND-12 | P2 | Stats heading motion | Partly done | heading reveal done (Milo branch parallax-text-reveal); heading type tiers wait for the design team; SPKON-13 centring not done |
+| ATTEND-14 | P2 | Quote band (S6) join with the panel above and the footer below | Partly done | rounded bottom above the quote and no footer overlap (last garage-door band no longer shifts); -132px mobile overlap not done |
+| ATTEND-15 | P2 | Quote text position | Open: REBUILD files | page widths and quote insets |
+| ATTEND-16 | P3 | Info-grid card title tracking | Open: shared global nav | R3: the event-libs token copy now switches at 1440px like Milo, but the shared federal global navigation (federal/libs/global-navigation/dist/main.js) adopts its own token sheet with a 1441px tier, which loads last; needs a fix there |
+| ATTEND-17 | P3 | Stats heading tracking below 1024 | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| ATTEND-18 | P3 | Source line "Source: 2026 attendee survey results" | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| BAS-01 | P1 | Section 2 "Sponsorship interest form" | Open: content owner | sponsor form: needs the form id (no C2 Marketo block) |
+| BAS-02 | P2 | Section 2 h2 `heading-2` "Sponsorship interest form" | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| BAS-03 | P2 | Page metadata | Open: content owner | copy changes beyond the source |
+| BAS-04 | P3 | Section 3 `aside-c2 media-first` foreground | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| BAS-05 | P3 | Section 3 `aside-c2 media-first` | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| BASTY-01 | P2 | Section 1 hero `rich-content center narrow` + section 2 | Open: content owner | copy changes beyond the source |
+| BASTY-02 | P2 | "Watch on demand" button | Done | black filled button (#_button-fill) |
+| BASTY-03 | P2 | h2 "Thank you." `heading-2` (only if kept as a section heading) | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| BASTY-04 | P2 | Page metadata | Done | robots noindex, nofollow; own description (suggested copy, flag to content owner) |
+| BASTY-05 | P3 | Section 3 `aside-c2 media-first` ("Why sponsor Adobe Summit" + video) | Open: content owner | copy changes beyond the source |
+| CERT-01 | P1 | Exam accordion: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
+| CERT-02 | P2 | Hero (section 1): height and padding | Open: REBUILD files | hero / band art direction, crops and text columns |
+| CERT-03 | P2 | Hero → white panel join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
+| CERT-04 | P2 | Hero background image | Open: REBUILD files | hero / band art direction, crops and text columns |
+| CERT-05 | P2 | Hero text column | Open: REBUILD files | hero / band art direction, crops and text columns |
+| CERT-06 | P2 | Intro h2 "Adobe Customer Experience Certification exams" (C4) | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| CERT-07 | P2 | Intro supporting copy (date line) (C4) | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| CERT-08 | P2 | Intro heading motion (C4) | Partly done | heading reveal done (Milo branch parallax-text-reveal); heading type tiers wait for the design team; SPKON-13 centring not done |
+| CERT-09 | P2 | Intro text column | Open: REBUILD files | hero / band art direction, crops and text columns |
+| CERT-10 | P2 | Vertical rhythm (hero → intro → accordion → promo → footer) | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| CERT-11 | P2 | Accordion panel and promo width | Open: Milo C2 default | 1200px cap at 1920 (Milo C2 runs 1600) |
+| CERT-12 | P2 | Category triggers on mobile | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| CERT-13 | P2 | Preconference promo (`base-card featured`) layout and media | Partly done | Base Card (featured, stacked, media-natural): copy under the photo, no zoom; REBUILD crops not done |
+| CERT-14 | P3 | Accordion states and motion | Partly done | hover, focus ring, open-trigger corners and 350ms animation done; removing the rise-and-fade waits for the design team |
+| CERT-15 | P3 | Exam links | Done | #_blank on certification.adobe.com and share.articulate.com links |
+| CERT-16 | P3 | Promo title tracking (C1) | Open: shared global nav | R3: the event-libs token copy now switches at 1440px like Milo, but the shared federal global navigation (federal/libs/global-navigation/dist/main.js) adopts its own token sheet with a 1441px tier, which loads last; needs a fix there |
+| CERT-17 | P3 | Intro "Certification FAQs" pill gap | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| CERT-18 | P3 | Page end / footer join (G4) | Done | G4: no empty last section |
+| CERT-19 | P3 | Block choice for the exam list | Skipped (earlier decision) | reverse block choices already made (faq-panel, one schedule) |
+| FAQ-01 | P2 | General / In-person / Summit Online `faq-panel` category triggers (`su | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| FAQ-02 | P2 | `faq-panel` open/close motion | Done | faq-panel 350ms open/close (::details-content; Chromium) |
+| FAQ-03 | P2 | S1 "Top questions" `faq-panel` → `.faq-panel-card` | Done | Top questions are closed rows with h3 triggers |
+| FAQ-04 | P3 | `.faq-panel-card` motion | Open: design team | removing the FAQ rise-and-fade (added on request) waits for the design team |
+| FAQ-05 | P2 | All four `faq-panel` blocks | Open: Milo C2 default | 1200px cap at 1920 (Milo C2 runs 1600) |
+| FAQ-06 | P2 | Panel titles `h2.faq-panel-title` ("Top questions", "General questions | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| FAQ-07 | P2 | S0 hero `rich-content` body "Your Adobe Summit questions, answered." | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| FAQ-09 | P1 | S0 hero under the gnav | Done | G1 nav-offset |
+| FAQ-10 | P2 | "In-person Adobe Summit" → "Additional conference details" answer "Is  | Done | link goes to certifications |
+| FAQ-11 | P3 | Copy | Open: content owner | copy changes beyond the source |
+| FAQ-12 | P3 | Heading order in "Top questions" | Done | Top questions are closed rows with h3 triggers |
+| FAQ-13 | P3 | `details` items: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
+| FAQON-01 | P2 | S0 hero (legacy `media-split-hero`, red #EB1000 + video) | Done | D10: light page intro instead of Media Split Hero; video dropped |
+| FAQON-04 | P2 | S1 accordion: `faq-panel plain` | Done | default FAQ Panel (plain removed) |
+| FAQON-05 | P2 | Heading structure | Open: content owner | copy changes beyond the source |
+| FAQON-06 | P2 | S1 section width | Open: Milo C2 default | 1200px cap at 1920 (Milo C2 runs 1600) |
+| FAQON-07 | P2 | Accordion open/close motion | Done | faq-panel 350ms open/close (::details-content; Chromium) |
+| FAQON-08 | P2 | Copy, current-year references (G5 page body) | Open: content owner | copy changes beyond the source |
+| FAQON-09 | P3 | Category label | Done | Summit overview |
+| FAQON-10 | P3 | Deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
+| HOTELS-01 | P1 | Cards / `two-up` base-card grid | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
+| HOTELS-02 | P2 | Cards / grid width and gaps | Open: REBUILD files | page widths and quote insets |
+| HOTELS-03 | P2 | Hero / `rich-content center narrow` | Open: REBUILD files | hero / band art direction, crops and text columns |
+| HOTELS-04 | P2 | Hero → cards rhythm | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| HOTELS-05 | P2 | Safety band / h2 | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| HOTELS-06 | P2 | Safety band / height and background | Open: REBUILD files | hero / band art direction, crops and text columns |
+| HOTELS-07 | P2 | Safety band / content width | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| HOTELS-08 | P2 | Safety band → footer join (G4) | Done | G4: no empty last section |
+| HOTELS-09 | P3 | Cards / heading-5 tracking | Open: shared global nav | R3: the event-libs token copy now switches at 1440px like Milo, but the shared federal global navigation (federal/libs/global-navigation/dist/main.js) adopts its own token sheet with a 1441px tier, which loads last; needs a fix there |
+| PRECON-01 | P1 | Session accordions: deep links | Done | faq-panel ids, page#id opens and scrolls, open row updates the address (preconference ids-full-day / ids-half-day) |
+| PRECON-02 | P2 | Session accordions: scroll on open | Done | courses: opened course scrolls to the top |
+| PRECON-03 | P2 | Hero (section 1): height and padding | Open: REBUILD files | hero / band art direction, crops and text columns |
+| PRECON-04 | P2 | Hero → white panel join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
+| PRECON-05 | P2 | Hero background image | Open: REBUILD files | hero / band art direction, crops and text columns |
+| PRECON-06 | P2 | Hero text column | Open: REBUILD files | hero / band art direction, crops and text columns |
+| PRECON-07 | P2 | Two image cards: grid width | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
+| PRECON-08 | P2 | Two image cards: stacked gap | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
+| PRECON-09 | P3 | Card image scale-down | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| PRECON-10 | P2 | Intro h2 tiers ×2: "Full-day…" / "Half-day preconference training" (C4 | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| PRECON-11 | P2 | Intro supporting copy ×2 (C4) | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| PRECON-12 | P2 | Intro heading motion ×2 (C4) | Partly done | heading reveal done (Milo branch parallax-text-reveal); heading type tiers wait for the design team; SPKON-13 centring not done |
+| PRECON-13 | P2 | Intro text columns ×2 | Open: REBUILD files | hero / band art direction, crops and text columns |
+| PRECON-14 | P2 | Vertical rhythm | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| PRECON-15 | P2 | Session panels and promo width | Open: Milo C2 default | 1200px cap at 1920 (Milo C2 runs 1600) |
+| PRECON-16 | P2 | Session triggers on mobile | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| PRECON-17 | P3 | Accordion states and motion | Partly done | hover, focus ring, open-trigger corners and 350ms animation done; removing the rise-and-fade waits for the design team |
+| PRECON-18 | P3 | Session body copy and Register spacing | Done | course description grey, 16px spacing, Register 16px 0 |
+| PRECON-19 | P3 | Morning/Afternoon group titles | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| PRECON-20 | P2 | Certifications promo (`base-card featured`) layout and media | Partly done | Base Card (featured, stacked, media-natural): copy under the photo, no zoom; REBUILD crops not done |
+| PRECON-21 | P3 | Card title tracking (C1), two cards and promo | Open: shared global nav | R3: the event-libs token copy now switches at 1440px like Milo, but the shared federal global navigation (federal/libs/global-navigation/dist/main.js) adopts its own token sheet with a 1441px tier, which loads last; needs a fix there |
+| PRECON-22 | P3 | Full-day "Preconference FAQs" pill gap | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| PRECON-23 | P3 | Page end / footer join (G4) | Done | G4: no empty last section |
+| PRICING-01 | P1 | Group passes row: "Terms" link and Group Terms panel | Open: REBUILD files | Terms dialog and promo variants need the REBUILD copy |
+| PRICING-02 | P1 | Hero promo variants `#tapa` / `#mailing` | Open: REBUILD files | Terms dialog and promo variants need the REBUILD copy |
+| PRICING-03 | P2 | Option cards: "Register now" / "Register for free" actions | Done | card actions are plain links (standalone link); PRICING-03 bottom-aligned actions not done |
+| PRICING-04 | P2 | Option cards row gap | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
+| PRICING-05 | P2 | Option cards width and gaps | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
+| PRICING-06 | P2 | Pricing modules container width | Open: Milo C2 default | 1200px cap at 1920 (Milo C2 runs 1600) |
+| PRICING-07 | P2 | Section rhythm: hero → cards → modules | Open: REBUILD files | per-page pixel spacing; conflicts with the spacing spec (tokens only) - needs a decision with the REBUILD values |
+| PRICING-08 | P2 | White panel end over the quote photo, and the footer join | Done | white panels with rounded corners (rounded-corners-top/bottom + background #fff); radius is the Milo token (22px below 1440) |
+| PRICING-09 | P2 | Group / single price columns wrap "per pass" | Done | pricing-panel price layout (REBUILD values from the row) |
+| PRICING-10 | P2 | Hero h1 column and description | Open: REBUILD files | hero / band art direction, crops and text columns |
+| PRICING-11 | P3 | Price date labels: tier name placement | Done | pricing-panel price layout (REBUILD values from the row) |
+| PRICING-12 | P3 | Preconference prices and Guest Bash row layout | Done | pricing-panel price layout (REBUILD values from the row) |
+| PRICING-13 | P3 | Pricing type details | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| PRICING-14 | P2 | Quote text position | Open: REBUILD files | page widths and quote insets |
+| SPKON-01 | P2 | S0 hero `media-split-hero media-end` (legacy template) | Done | D10: light page intro instead of Media Split Hero; video dropped |
+| SPKON-02 | P2 | S2 Featured speakers and S4 Session speakers card media (`base-card ca | Open: Milo C2 default | speaker card and modal redesign |
+| SPKON-03 | P2 | Speaker card name and role | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| SPKON-04 | P2 | S2 and S4 card grids, row spacing | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
+| SPKON-05 | P2 | S2 and S4 `four-up` grid columns and width | Open: Milo C2 default | 1200px cap at 1920 (Milo C2 runs 1600) |
+| SPKON-06 | P2 | S2 and S4 grid at phone width | Open: Milo C2 default | speaker card and modal redesign |
+| SPKON-07 | P2 | List length: S2 Featured speakers (no show-more) and S4 Session speake | Done | 12 first, 24 more per click, on both lists; status announced, aria-controls, focus moves to the first new card |
+| SPKON-08 | P2 | S4 `.show-more` > `<button class="con-button outline button-l">View mo | Done | con-button outline button-md in the page font |
+| SPKON-09 | P2 | `card-hover` variant hover state | Open: Milo C2 default | speaker card and modal redesign |
+| SPKON-10 | P2 | Speaker modal layout (`div.dialog-modal` with fragment `/drafts/summit | Open: Milo C2 default | speaker card and modal redesign |
+| SPKON-11 | P2 | Speaker modal close control `button.dialog-close` | Open: Milo C2 default | speaker card and modal redesign |
+| SPKON-12 | P3 | Speaker modal accessibility details | Not done yet | accessibility details / duplicate ids: no blocker, next batch |
+| SPKON-13 | P2 | S1 "Featured speakers" / S3 "Session speakers" (`rich-content` h2 `.he | Partly done | heading reveal done (Milo branch parallax-text-reveal); heading type tiers wait for the design team; SPKON-13 centring not done |
+| SPKON-14 | P3 | Duplicate element IDs | Not done yet | accessibility details / duplicate ids: no blocker, next batch |
+| SPKON-15 | P3 | Modal role line content | Open: Milo C2 default | speaker card and modal redesign |
+| SPON-01 | P2 | All `image-links` tiers (S1–S7) | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-02 | P2 | All `image-links` tiers | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-03 | P2 | Tier headings "Diamond" … "Engagement" (`.image-links-header h2`, no c | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-04 | P2 | `ul.image-links-container.parallax-stagger-ltr` (every tier) | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-05 | P3 | `a.image-links-tile img` hover | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-06 | P2 | Logo artwork inside tiles | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-07 | P2 | Platinum tile "Publicis Sapient" | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-08 | P2 | Diamond / Platinum image alt text | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPON-09 | P3 | Hero h1 | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-01 | P1 | S1 `media-split-hero` copy column | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-02 | P2 | S1 hero (legacy template) | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-03 | P2 | Hero CTA "Become a 2027 sponsor" | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-04 | P2 | Page metadata | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-05 | P2 | S2 `rich-content center narrow` h2 "2026 Sponsors" + first tier | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-06 | P2 | All 8 `image-links` tiers (Diamond 10, Experience 1, Platinum 9, Gold  | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-07 | P2 | Gold tile "OneTrust" | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| SPONON-08 | P2 | S9 trailing `rich-content center narrow` "For more information, contac | Open: sponsors on hold | sponsors pages may be descoped; also the OMI logo SVG (77.9KB) blocks the EDS preview of sponsors |
+| ONLINE-01 | P2 | S2 "Adobe Summit Online at a glance." and S4 "Upgrade to the full Adob | Partly done | heading reveal done (Milo branch parallax-text-reveal); heading type tiers wait for the design team; SPKON-13 centring not done |
+| ONLINE-03 | P2 | S0 hero body "Adobe Summit Online offers livestreamed content…" (`p.bo | Open: design team | type tiers (G7, G8, C1, C4) wait for the design team |
+| ONLINE-04 | P2 | S1 `three-up base-card-section`: Keynotes and Sneaks / Strategy Keynot | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| ONLINE-05 | P2 | S1 three-up and S3 two-up card regions | Open: Milo C2 default | 1200px cap at 1920 (Milo C2 runs 1600) |
+| ONLINE-06 | P2 | S3 `two-up grid-width-6` day cards (Tuesday, March 23 / Wednesday, Mar | Skipped (earlier decision) | removing grid-width-6 (2-up cards at 960px, design review round 1) |
+| ONLINE-07 | P2 | S3 day cards stacked in one column | Done | Milo branch: stacked card grids keep their gap; 40px between rows at every width |
+| ONLINE-08 | P3 | S1 and S3 base-card titles (`h3/h2.heading-5`) | Open: shared global nav | R3: the event-libs token copy now switches at 1440px like Milo, but the shared federal global navigation (federal/libs/global-navigation/dist/main.js) adopts its own token sheet with a 1441px tier, which loads last; needs a fix there |
+| ONLINE-09 | P3 | S4 dark promo section (`section dark rounded-corners has-background`) | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| ONLINE-10 | P3 | S5 quote section (`section dark`) under the S4 rounded corners | Done | #000 background |
+| ONLINE-11 | P3 | S4 dark section body and list ("Everything you get when you attend in  | Open: Milo C2 default | Milo C2 default behaviour (grids, radius tier, colours, tabs, aside, marquee, footer) |
+| ONLINE-12 | P3 | S3 day-card titles | Done | day titles are h3 |
