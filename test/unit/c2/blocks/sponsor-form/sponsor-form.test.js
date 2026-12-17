@@ -1,5 +1,6 @@
 import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
+import { readFile, setViewport } from '@web/test-runner-commands';
 import init, { env, FIELDS } from '../../../../../event-libs/v1/c2/blocks/sponsor-form/sponsor-form.js';
 
 const block = () => `
@@ -144,5 +145,39 @@ describe('C2 sponsor-form', () => {
     await submit(el);
     expect(fetchStub.called).to.be.false;
     expect(navigate.called).to.be.false;
+  });
+
+  describe('layout options', () => {
+    let style;
+    before(async () => {
+      style = document.createElement('style');
+      style.textContent = await readFile({ path: '../../../../../event-libs/v1/c2/blocks/sponsor-form/sponsor-form.css' });
+      document.head.append(style);
+    });
+    after(async () => {
+      style.remove();
+      await setViewport({ width: 800, height: 600 });
+    });
+
+    it('panel: a light grey panel with rounded corners and the live padding', async () => {
+      await setViewport({ width: 1440, height: 900 });
+      el.classList.add('panel');
+      const cs = getComputedStyle(el);
+      expect(cs.backgroundColor).to.equal('rgb(248, 248, 248)');
+      expect(cs.borderTopLeftRadius).to.equal('24px');
+      expect(cs.paddingTop).to.equal('58px');
+      await setViewport({ width: 375, height: 800 });
+      expect(getComputedStyle(el).paddingTop).to.equal('40px');
+    });
+
+    it('in a two-up section: one field per row and a left-aligned intro', async () => {
+      await setViewport({ width: 1440, height: 900 });
+      const section = document.createElement('div');
+      section.className = 'two-up';
+      el.before(section);
+      section.append(el);
+      expect(getComputedStyle(el.querySelector('.sponsor-form-form')).gridTemplateColumns.split(' ')).to.have.length(1);
+      expect(getComputedStyle(el.querySelector('.sponsor-form-intro')).textAlign).to.equal('start');
+    });
   });
 });

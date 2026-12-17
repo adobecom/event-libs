@@ -14,6 +14,11 @@ The sponsorship interest form, posting to the same systems as the summit.adobe.c
 | `consent` | The consent text under the opt-in question (links allowed) |
 | `error` | Optional. The message when the submission fails |
 
+## Options
+
+- `panel`: the form sits in a light grey panel with rounded corners, as on the summit.adobe.com become-a-sponsor page (`Sponsor Form (panel)`).
+- In a `two-up` section (the form beside other content) the form shows one field per row, a left-aligned intro and 32px of room beside the next column.
+
 ## Fields
 
 First name, last name, title, email, phone, company name, company type, area of expertise (only for Agency, Hardware, Independent Software, Lifestyles and Technology Software & Services, with options per type), how you learned about Adobe Summit, referral name, and the email opt-in (yes / no). Required fields and messages match the source form. A hidden honeypot field blocks bot submissions.
