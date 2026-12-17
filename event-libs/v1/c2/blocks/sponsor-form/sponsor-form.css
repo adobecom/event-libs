@@ -12,6 +12,12 @@
   text-align: start;
 }
 
+.sponsor-form.panel {
+  padding: var(--s2a-spacing-40, 40px) var(--s2a-spacing-24, 24px);
+  border-radius: 24px;
+  background: #f8f8f8;
+}
+
 .sponsor-form .sponsor-form-consent {
   margin: 0;
   color: rgb(0 0 0 / 64%);
@@ -137,11 +143,21 @@
     padding-inline-end: var(--s2a-spacing-lg, 32px);
   }
 
+  .two-up > .sponsor-form.panel {
+    margin-inline-end: var(--s2a-spacing-lg, 32px);
+  }
+
   .two-up > .sponsor-form .sponsor-form-form {
     grid-template-columns: 1fr;
   }
 
   .sponsor-form :is(.sponsor-form-optin, .sponsor-form-consent, .sponsor-form-note, .sponsor-form-status, .sponsor-form-actions) {
     grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sponsor-form.panel {
+    padding: 58px 77px;
   }
 }
