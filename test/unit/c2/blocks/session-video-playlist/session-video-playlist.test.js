@@ -20,6 +20,7 @@ import {
   sessions, sessionsStatus, favorited, pendingActions, liveStreamActiveIds,
 } from '../../../../../event-libs/v1/utils/session-store.js';
 import { PLAYBACK_PHASE } from '../../../../../event-libs/v1/c2/utils/video-session.js';
+import { normalizeSessions } from '../../../../../event-libs/v1/services/sessions/sessions-api.js';
 import BlockMediator from '../../../../../event-libs/v1/deps/block-mediator.min.js';
 
 const PROGRESS_STORAGE_KEY = 'session-video-playlist:progress';
@@ -928,6 +929,62 @@ describe('session-video-playlist', () => {
 
       expect(playlist.classList.contains('is-expanded')).to.equal(!before);
       expect(toggle.getAttribute('aria-expanded')).to.equal(String(!before));
+    });
+  });
+
+  describe('thumbnail sources', () => {
+    async function renderThumbnails(catalog) {
+      setMeta('session-id', 'cur');
+      setMeta('session-times', sessionTimesMeta());
+      setMeta('custom-attributes', playlistAttribute());
+      setMeta('og:image', 'https://example.com/page.png');
+      const { playlist } = buildPage();
+      addConfigRow(playlist, 'minimum-sessions', '2');
+      addConfigRow(playlist, 'default-thumbnail', 'https://example.com/default.png');
+      sessions.value = normalizeSessions(catalog);
+      await initAndPlay(playlist);
+      return playlist;
+    }
+
+    function thumbnailSrc(playlist, id) {
+      return playlist.querySelector(`[data-item-id="${id}"] .session-video-playlist-row-thumb`)
+        ?.getAttribute('src');
+    }
+
+    it('prefers the video poster over the session thumbnail and authored default, including the current row', async () => {
+      const poster = 'https://images-tv.adobe.com/mpcv3/poster-960x540.jpg';
+      const playlist = await renderThumbnails([
+        catalogSession({ id: 'cur', videoPosterUrl: poster }),
+        catalogSession({ id: 'a', videoPosterUrl: ` ${poster} ` }),
+        catalogSession({ id: 'b' }),
+      ]);
+
+      expect(thumbnailSrc(playlist, 'cur')).to.equal(poster);
+      expect(thumbnailSrc(playlist, 'a')).to.equal(poster);
+      expect(thumbnailSrc(playlist, 'b')).to.equal('https://example.com/thumb.png');
+    });
+
+    it('keeps session thumbnails when the video poster is missing or blank and keeps the page-image fallback', async () => {
+      const playlist = await renderThumbnails(
+        [undefined, null, '', ' \t '].map((videoPosterUrl, index) => catalogSession({
+          id: `session-${index}`, videoPosterUrl,
+        })),
+      );
+
+      [0, 1, 2, 3].forEach((index) => {
+        expect(thumbnailSrc(playlist, `session-${index}`)).to.equal('https://example.com/thumb.png');
+      });
+      expect(thumbnailSrc(playlist, 'cur')).to.equal('https://example.com/page.png');
+    });
+
+    it('uses the authored default when neither a video poster nor a session thumbnail is provided', async () => {
+      const playlist = await renderThumbnails([
+        catalogSession({ id: 'a', thumbnailUrl: null }),
+        catalogSession({ id: 'b', videoPosterUrl: ' ', thumbnailUrl: '' }),
+      ]);
+
+      expect(thumbnailSrc(playlist, 'a')).to.equal('https://example.com/default.png');
+      expect(thumbnailSrc(playlist, 'b')).to.equal('https://example.com/default.png');
     });
   });
 

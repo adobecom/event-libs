@@ -296,6 +296,18 @@ export default function ConfigEditor() {
             value=${activeConfig.config.rfProfileId || ''}
             onInput=${(e) => updateConfigField('rfProfileId', e.target.value)}
           />
+          <label class="tec-editor__checkbox">
+            <input
+              type="checkbox"
+              checked=${!!activeConfig.config.autoCreateRfAttendee}
+              onChange=${(e) => updateConfigField('autoCreateRfAttendee', e.target.checked)}
+            />
+            Create RainFocus records for post-event favorites
+          </label>
+          <p class="tec-editor__section-hint">
+            After the event, lets signed-in users who never registered favorite sessions.
+            VEAL must also have attendee creation enabled for this event.
+          </p>
         </section>
 
         <section class="tec-editor__section">
