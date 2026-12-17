@@ -25,4 +25,4 @@ First name, last name, title, email, phone, company name, company type, area of 
 
 ## Previews
 
-On aem.page, aem.live, hlx.page, hlx.live and localhost the form doesn't send anything: it validates, logs what it would send to the console and goes to `redirect`. Add `?sponsor-form=live` to a preview URL to send for real.
+On aem.page, aem.live, hlx.page, hlx.live and localhost the form validates and goes to `redirect` without sending or logging personal information. Add `?sponsor-form=live` only when intentionally testing live submission. Live submission requires `endpoint`, `event-host`, and `redirect`; without them it sends nothing and displays the submission error.

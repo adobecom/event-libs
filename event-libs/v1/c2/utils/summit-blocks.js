@@ -1,4 +1,5 @@
 const PHOTO_TILE_VARIANTS = ['photo-tile', 'media-natural', 'media-portrait', 'featured-stacked'];
+const SUMMIT_PATH = /^\/(?:drafts\/)?summit(?:\/|\.html$|$)/;
 
 function replaceVariant(area, name, variant, replacement) {
   area.querySelectorAll(`div.${name}.${variant}`).forEach((block) => {
@@ -9,7 +10,8 @@ function replaceVariant(area, name, variant, replacement) {
 }
 
 export default function routeSummitBlocks(area, pathname = window.location.pathname) {
-  if (!/^\/(?:drafts\/)?summit(?:\/|\.html$|$)/.test(pathname)) return;
+  if (!SUMMIT_PATH.test(pathname)) return;
+  if (area === document) area.documentElement.classList.add('summit-migration');
 
   area.querySelectorAll('div.base-card').forEach((block) => {
     const [name, ...options] = block.classList;

@@ -138,6 +138,15 @@ describe('C2 faq-panel', () => {
       expect(el.querySelector('details').open).to.be.true;
     });
 
+    it('ignores a malformed fragment and still responds after the hash is corrected', async () => {
+      window.history.replaceState(null, '', '#%not-a-valid-escape');
+      const el = await setup(panel());
+      expect(el.querySelector('details').open).to.be.false;
+      window.history.replaceState(null, '', '#authored-id');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      expect(el.querySelector('details').open).to.be.true;
+    });
+
     it('puts the id of an opened category in the address', async () => {
       const el = await setup(panel());
       const details = el.querySelectorAll('details')[1];

@@ -1,4 +1,5 @@
 import { createTag } from '../../../utils/utils.js';
+import { logError } from '../../../utils/lana-log.js';
 
 export const FIELDS = [
   { name: 'first_name', label: 'First name', type: 'text', required: true, maxlength: 40, autocomplete: 'given-name', error: 'Please enter a first name.' },
@@ -120,7 +121,8 @@ function showErrors(form) {
   form.querySelectorAll('.sponsor-form-field').forEach((field) => {
     if (field.hidden) return;
     const controls = [...field.querySelectorAll('input, select')];
-    const invalid = controls.length && !controls.some((c) => c.type === 'radio' && c.checked) && controls.some((c) => !c.checkValidity());
+    const invalid = controls.some((control) => !control.checkValidity()
+      || (control.required && control.type !== 'radio' && !control.value.trim()));
     const message = field.querySelector('.sponsor-form-error');
     controls.forEach((c) => c.setAttribute('aria-invalid', String(invalid)));
     if (message) message.hidden = !invalid;
@@ -151,19 +153,20 @@ export function payloadOf(form, eventHost) {
 async function subscribe(email, config, consent) {
   if (!config.subscription) return;
   try {
-    await fetch(SUBSCRIBE_URL, {
+    const response = await fetch(SUBSCRIBE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
       body: JSON.stringify({ email, sname: config.subscription, consent_notice: consent?.innerHTML || '', current_url: window.location.href }),
     });
+    if (!response.ok) logError('sponsor-form', 'Subscription request failed', response);
   } catch (e) {
-    window.lana?.log(`sponsor-form: subscription failed: ${e.message}`, { tags: 'sponsor-form' });
+    logError('sponsor-form', 'Subscription request failed', e);
   }
 }
 
 async function sendLead(payload, config) {
   const res = await fetch(config.endpoint, { method: 'POST', body: new URLSearchParams(payload) });
-  const data = await res.json().catch(() => ({}));
+  const data = await res.json();
   return res.ok && data.eventhost === config['event-host'];
 }
 
@@ -195,17 +198,23 @@ export default function init(el) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
     status.hidden = true;
+    form.dataset.tried = 'true';
     if (form.querySelector(`[name="${HONEYPOT}"]`).value) return;
     const invalid = showErrors(form);
     if (invalid) { invalid.focus(); return; }
-    const payload = payloadOf(form, config['event-host']);
-    if (!env.isLive()) {
-      env.navigate(config.redirect);
-      return;
-    }
     submit.disabled = true;
     try {
+      const live = env.isLive();
+      if (!config.redirect || (live && (!config.endpoint || !config['event-host']))) {
+        throw new Error('Missing sponsor form configuration');
+      }
+      if (!live) {
+        env.navigate(config.redirect);
+        return;
+      }
+      const payload = payloadOf(form, config['event-host']);
       if (payload.promo_email === 'Yes') await subscribe(payload.email, config, config.consent ? form.querySelector('.sponsor-form-consent') : null);
       if (await sendLead(payload, config)) {
         env.navigate(config.redirect);
@@ -215,7 +224,7 @@ export default function init(el) {
     } catch (e) {
       status.textContent = config.error || DEFAULT_ERROR;
       status.hidden = false;
-      window.lana?.log(`sponsor-form: submit failed: ${e.message}`, { tags: 'sponsor-form' });
+      logError('sponsor-form', 'Lead submission failed', e);
     } finally {
       submit.disabled = false;
     }
@@ -223,7 +232,5 @@ export default function init(el) {
   ['input', 'change'].forEach((type) => form.addEventListener(type, () => {
     if (form.dataset.tried) showErrors(form);
   }));
-  submit.addEventListener('click', () => { form.dataset.tried = 'true'; });
-
   el.replaceChildren(...(intro ? [createTag('div', { class: 'sponsor-form-intro' }, [...intro.childNodes])] : []), form);
 }

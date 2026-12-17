@@ -26,6 +26,14 @@ describe('C2 promo-variants', () => {
     expect(document.querySelector('.promo-variants')).to.equal(null);
   });
 
+  it('keeps the default hero when a URL contains a malformed hash', () => {
+    setHash('#%not-a-valid-escape');
+    document.body.innerHTML = page();
+    init(document.querySelector('.promo-variants'));
+    expect(document.querySelector('h1').textContent).to.equal('Early Bird pricing available until December 31.');
+    expect(document.querySelector('.promo-variants')).to.equal(null);
+  });
+
   it('#tapa swaps the heading and description, keeping links, the eyebrow and the button', () => {
     setHash('#tapa');
     document.body.innerHTML = page();
