@@ -133,6 +133,10 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  .two-up > .sponsor-form {
+    padding-inline-end: var(--s2a-spacing-lg, 32px);
+  }
+
   .two-up > .sponsor-form .sponsor-form-form {
     grid-template-columns: 1fr;
   }
