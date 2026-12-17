@@ -45,7 +45,7 @@ Registration, sign-in, personalised schedules and live session data. These keep 
 
 - **What:** the second round (`/drafts/summit-na/`) was copied to `adobecom/da-bacom-events` under `/drafts/summit/` on 2026-12-10 and previewed there: 557 documents and 15 media files.
 - **Paths:** `/na` → `/drafts/summit/`, `/na/<page>` → `/drafts/summit/<page>`. Links, videos and logos point to this site.
-- **Preview:** `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. The site loads event-libs C2 blocks like da-events; no extra metadata is needed.
+- **Lean preview:** `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na-lean&milolibs=summit-na`. The site loads Event-libs C2 blocks like da-events; no extra metadata is needed.
 
 ## Move to /summit/
 
@@ -53,4 +53,4 @@ Registration, sign-in, personalised schedules and live session data. These keep 
 - **Paths:** `/na` → `/summit/` (the landing page), `/na/<page>` → `/summit/<page>`; nav `/summit/gnav`, footer `/summit/footer`, Terms `/summit/fragments/pricing/terms-<key>`. Internal links point to `/summit/…`.
 - **Not moved:** Speakers (online), Sponsors and Sponsors (online) are out of scope (they need a dynamic data fetch). They and their fragments stay in `/drafts/summit/`, and links to them point there. Videos and logos also stay in `/drafts/summit/media/`.
 - **Drafts copy:** `/drafts/summit/` is kept for comparison and rollback; it isn't updated any more.
-- **Preview:** `https://main--da-bacom-events--adobecom.aem.page/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Until Milo PR #7308 and event-libs PR #645 merge, the pages need both branches.
+- **Lean preview:** `https://main--da-bacom-events--adobecom.aem.page/summit/<page>?eventlibs=summit-na-lean&milolibs=summit-na`. Use both branches for the [opt-in styles and variants](../c2-opt-in-styles.md).

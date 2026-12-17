@@ -17,7 +17,7 @@ Spacing is set only with the Milo C2 `Section Metadata` → `style` tokens. No b
 
 ## Tokens
 
-The values on the Summit branches (`?eventlibs=summit-na&milolibs=summit-na`):
+The values on the lean Summit preview (`?eventlibs=summit-na-lean&milolibs=summit-na`):
 
 | Token | 375 | 768–1279 | 1280+ | Used for |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ The values on the Summit branches (`?eventlibs=summit-na&milolibs=summit-na`):
 | `spacing-lg` | 32 | 32 | 64 | Page-title intro → its content; FAQ groups |
 | `spacing-xl` | 40 | 80 | 128 | New topic; band edges; end of the page |
 
-On adobe.com, `spacing-3xl` and `spacing-4xl` are also 128px from 1280px, so they're treated as `xl` here. Until event-libs `summit-na`, event-libs' token copy made `spacing-xl` 124px on event pages. It is now 128px, as in Milo.
+On adobe.com, `spacing-3xl` and `spacing-4xl` are also 128px from 1280px, so they're treated as `xl` here. `spacing-xl` on the lean preview uses Milo's 128px value.
 
 ## What adobe.com does
 

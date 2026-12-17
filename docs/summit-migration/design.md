@@ -4,7 +4,7 @@
 
 - **Base:** Milo C2 (`foundation: c2`) provides fonts (Adobe Clean), type scale, spacing tokens and buttons.
 - **Typography and spacing:** Milo C2 tokens as they are. Small differences from the published pages are accepted.
-- **New visual behaviours:** Milo block variants on Milo branch `summit-na` ([c2-opt-in-styles.md](../c2-opt-in-styles.md)), plus the new event-libs blocks. There is no da-events CSS and no event-libs page CSS.
+- **Opt-in styles:** Event-libs supplies the Photo Tile variants and Summit section styles. Milo branch `summit-na` supplies the fit tabs and picture logo ticker. See [C2 page styles](../c2-opt-in-styles.md).
 - **Spacing:** comes from section metadata (`spacing-*`).
 - **Buttons:**
   - **bold** link = filled

@@ -37,7 +37,7 @@
 17. **Agenda REBUILD files:** copy, links and the Awards photo crops already matched the live page; the Awards "Learn more" now opens in a new window (`#_blank`), as on live. The rebuild's page CSS (1200 / 1360px containers, per-card stagger offsets, raw px spacing) was not used: Milo C2 as on adobe.com.
 18. **Move to /summit/** (2026-12-17, approved by AG): the 12 in-scope pages, nav, footer and pricing Terms fragments moved from `/drafts/summit/` to `/summit/` in `adobecom/da-bacom-events`, with links to match; previewed, not published. Speakers (online), Sponsors and Sponsors (online) are out of scope (dynamic data) and stay in `/drafts/summit/`.
 
-**Status:** the 12 in-scope pages are in `adobecom/da-bacom-events` under `/summit/`, previewed and not published. Akamai will send business.adobe.com/summit there once the Milo and event-libs PRs merge (until then the pages need the Summit branches). Earlier copies, kept for reference and no longer updated:
+**Status:** the 12 in-scope pages are in `adobecom/da-bacom-events` under `/summit/`, previewed and not published. Akamai will send business.adobe.com/summit there. Earlier copies, kept for reference and no longer updated:
 
 - `adobecom/da-bacom-events` under `/drafts/summit/` (also the 3 out-of-scope pages and the media).
 - `adobecom/da-events` under `/drafts/summit-na/`, which doesn't have the step 7 and later changes.
@@ -47,9 +47,9 @@
 ## Before you edit
 
 - Edit in [DA](https://da.live/#/adobecom/da-bacom-events/summit), then **Preview**. Don't publish without approval.
-- Check the preview with the Summit branches: `https://main--da-bacom-events--adobecom.aem.page/summit/<page>?eventlibs=summit-na&milolibs=summit-na`, and hard refresh (Cmd+Shift+R).
+- Check the lean preview with `https://main--da-bacom-events--adobecom.aem.page/summit/<page>?eventlibs=summit-na-lean&milolibs=summit-na`, and hard refresh (Cmd+Shift+R).
   - The preview needs an `@adobe.com` sign-in (AEM Sidekick).
-  - Without `?eventlibs=summit-na&milolibs=summit-na` the Summit blocks and Milo variants don't load.
+  - Use both parameters: Event-libs supplies Photo Tile and the opted-in section styles; Milo supplies `Tabs (fit)` and `Logo Ticker (pictures)`.
 - Every page's `Metadata` needs `foundation | c2`, or none of the styles apply. Every page also has `universal-nav | profile, appswitcher`.
 - Re-importing a page replaces DA edits to it. Agree who owns a page first.
 - Milo branch `summit-na` also receives merges from Milo `stage`. After a merge, check the pages again: one merge changed `fill-last-row`, and the featured cards moved into their own sections.
@@ -66,7 +66,7 @@ Apply these to every page and every new section.
 | 2-up cards | `Base Card` in `container, two-up, grid-width-6`. `grid-width-8` is a fixed 1280px, wider than the content at 1440, so it doesn't narrow anything below about 1540px |
 | Full-row card | `Base Card (featured)` in its own `container, grid-width-6` section, not a lone card in a `two-up` grid: Milo applies `fill-last-row` only between 768 and 1279px |
 | Spacing | Follow [spacing.md](spacing.md): a new topic `spacing-xl` (40 / 80 / 128px), a section intro to its own content `spacing-xs` (24 / 24 / 32px), a page-title intro to its content `spacing-lg`, more of the same group `spacing-md`, the last section `spacing-xl` bottom. Only one side carries the space between same-background sections; bands keep their own padding |
-| Sponsors band | Light band (`background \| #f8f8f8`) directly above the footer: centred heading, "View all sponsors" (filled) and "Become a sponsor" (outline), then `Logo Ticker` |
+| Sponsors band | Light band (`background \| #f8f8f8`) directly above the footer: centred heading, "View all sponsors" (filled) and "Become a sponsor" (outline), then `Logo Ticker (pictures)` |
 | Speaker bios | One section with style `container, spacing-md`: photo, then a `Rich Content` with the name (H2), the title and the bio paragraphs, then the Sessions list. No empty paragraphs or line-break spacers |
 | Nav | No hand-authored "Sign in"; the Adobe sign-in and app switcher come from `universal-nav` |
 | Footer | The shared `/summit/footer` fragment only: Community, Resources, Event support, Sponsorship; "Keep up with Adobe Summit." + Sign up; social links; contact support; legal row; wordmark |
@@ -96,22 +96,22 @@ Two buttons in one paragraph sit side by side, e.g. `**[View all sponsors](/draf
 
 ## Sections
 
-In `Section Metadata` → `style`:
+In Milo's existing `Section Metadata` block, use the comma-separated `style` row. Event-libs handles the listed opt-in styles; no separate section block is needed.
 
 - **Layout:** `container`, `two-up` / `three-up` / `four-up`, `fill-last-row` (768–1279px only).
 - **Narrower grid:** `grid-width-6` / `-8` / `-10` limit the content to a fixed 960 / 1280 / 1600px (6, 8 or 10 of 12 columns of Milo's 1920px grid). They need `container`. A `grid-width` section without `-up` is a single-column grid; use it for a featured card.
 - **Spacing:** `spacing-xs` … `spacing-5xl`, optionally `-top` / `-bottom`. Which token goes where: [spacing.md](spacing.md).
 - **Look:** `dark`, `scrim`, plus a `background` row: an image, a video link ending `#_autoplay`, or a colour such as `#f8f8f8`.
-- **First section:** `nav-offset` (Milo branch) starts the section's content below the overlay nav; the background still runs under the nav.
+- **First section:** `nav-offset` (Event-libs) starts the section's content below the overlay nav; the background still runs under the nav.
 - **Rounded edges:** `rounded-corners`, `rounded-corners-top`, `rounded-corners-bottom` (Milo).
 - **Quote banner:** `photo-quote` (event-libs `c2-global.css`).
-- **Card rows:** `row-gap-xl` (Milo branch): 40px between card rows at every width, also when stacked on phones. The import adds it to every card section.
+- **Card rows:** `row-gap-xl` (Event-libs): 40px between card rows at every width, also when stacked on phones. The import adds it to every card section.
 - **Last photo band:** `garage-door-no-shift` (event-libs) on a `parallax-garage-door-reveal` band that ends the page, so it doesn't slide over the footer.
 - **Scroll effects** (Milo C2, as on the adobe.com C2 pages; skipped for reduced motion):
   - `parallax-stagger-ltr` on card grids (`two-up` / `three-up` / `four-up`) and asides: the blocks slide in one after another (768px+).
   - `parallax-double-garage-door` on a dark band that is a single section (e.g. agenda's promo band): it slides up over the section before it. Not on bands split into several dark sections or followed by another dark section; the parts would slide over each other.
   - `parallax-garage-door-reveal` on a photo band with text (`background` image, no rounded corners, e.g. `photo-quote`, the hotels band).
-  - `parallax-text-reveal` (Milo branch) on heading groups: the text half of the garage-door reveal, without moving the section.
+  - `parallax-text-reveal` (Event-libs) on heading groups: the text half of the garage-door reveal, without moving the section. It needs browser scroll-timeline support.
   - Automatic, nothing to author: base-card photos zoom out (`parallax-scale-down`; not on `featured-stacked` cards), featured card corners grow, FAQ Panel rows rise and fade in.
 - **One grid from several fragments:** add `#_inline` to the fragment links and put them in their own `container, four-up` section; the fragments' cards join that section's grid. Needed when a list has more than 200 images (the per-document limit).
 - **Tabs:** a `tab | <id>, <n>` row makes the section panel *n* of `Tabs` with that `id`.
@@ -121,7 +121,7 @@ In `Section Metadata` → `style`:
 | Block | Structure |
 |---|---|
 | `Rich Content (options)` | One cell: eyebrow, heading, text, buttons. Options include `heading-1`, `center`, `narrow`, `narrow-xs` |
-| `Base Card (options)` | Cell 1: text and link. Cell 2: image. Options: `featured` (full row, 2.2:1 image), `featured-stacked` with `featured` (Milo branch: copy under the photo, no zoom on scroll). Variants (Milo branch): `photo-tile`, `media-natural`, `media-portrait` |
+| `Base Card (options)` | Cell 1: text and link. Cell 2: image. Keep the `Base Card` name: Event-libs routes `photo-tile`, `media-natural`, `media-portrait` and `featured-stacked` to Photo Tile on Summit paths. Use `featured-stacked` with `featured` for copy under the photo without scroll zoom. Standard cards, including `featured` alone, stay in Milo. |
 | `Event Carousel (base-cards)` | Empty block before the cards; the base cards become one swipeable row. When every card fits, they are centred and the arrows hidden |
 | `Logo Ticker (pictures)` | Row 1: one cell with one logo per paragraph (a picture, or a `:icon:`; pictures need the `pictures` option). Row 2: `screen-reader label \|\| play label \|\| pause label`. Put the heading before the block |
 | `Tabs (center, fit)` | Row 1: a list of labels. Row 2: `id`, then the name. `fit` (Milo branch): below 768px the tabs share the column and labels wrap |
