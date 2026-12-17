@@ -1,4 +1,5 @@
 import { createTag, loadStyle } from '../../../utils/utils.js';
+import { onElementDetached } from '../../utils/video-session.js';
 
 const ICON_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -179,6 +180,10 @@ function buildArrows(track) {
   refresh();
 
   const arrowsContainer = createTag('div', { class: 'carousel-arrows' }, [prevBtn, nextBtn]);
+  onElementDetached(arrowsContainer, () => {
+    resizeObserver.disconnect();
+    track.removeEventListener('scroll', refresh);
+  });
   return arrowsContainer;
 }
 

@@ -75,6 +75,30 @@ describe('C2 sponsor-form', () => {
     expect(navigate.calledWith('/drafts/summit/become-a-sponsor/thank-you')).to.be.true;
   });
 
+  it('rejects whitespace-only required fields before making a live request', async () => {
+    live.returns(true);
+    const fetchStub = sinon.stub(window, 'fetch');
+    fill(el, { ...valid, first_name: '   ' });
+    el.querySelector('[name="promo_email"][value="No"]').checked = true;
+    await submit(el);
+    expect(fetchStub.called).to.be.false;
+    expect(el.querySelector('[name="first_name"]').getAttribute('aria-invalid')).to.equal('true');
+  });
+
+  it('shows an error and does not send anything when the live endpoint is missing', async () => {
+    live.returns(true);
+    const fetchStub = sinon.stub(window, 'fetch');
+    document.body.innerHTML = block().replace('https://lead.example/sponsorsummit', '');
+    el = document.querySelector('.sponsor-form');
+    init(el);
+    fill(el, valid);
+    el.querySelector('[name="promo_email"][value="Yes"]').checked = true;
+    await submit(el);
+    expect(fetchStub.called).to.be.false;
+    expect(navigate.called).to.be.false;
+    expect(el.querySelector('.sponsor-form-status').hidden).to.be.false;
+  });
+
   it('live: subscribes on opt-in, then posts the lead as the source does and redirects', async () => {
     live.returns(true);
     const fetchStub = sinon.stub(window, 'fetch');

@@ -1,3 +1,5 @@
+import { onElementDetached } from '../../utils/video-session.js';
+
 export const DURATION = 1500;
 const NUMBER_RE = /^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/;
 const H = ':is(h1, h2, h3, h4, h5, h6)';
@@ -56,7 +58,7 @@ export function countUp(el, stat, duration = DURATION) {
     const number = countingSpan(el, finalText);
     const start = performance.now();
     const step = (now) => {
-      if (latestRunByHeading.get(el) !== run) {
+      if (latestRunByHeading.get(el) !== run || !el.isConnected) {
         resolve();
         return;
       }
@@ -92,10 +94,12 @@ export default function init(el) {
     });
   };
   scan();
+  onElementDetached(el, () => observer.disconnect());
   if (stats.size || !('MutationObserver' in window)) return;
   const mutations = new MutationObserver(() => {
     scan();
     if (stats.size) mutations.disconnect();
   });
   mutations.observe(section, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  onElementDetached(el, () => mutations.disconnect());
 }

@@ -1,3 +1,5 @@
+import fragmentId from '../../utils/fragment-id.js';
+
 const DESCRIPTION = ':is(p, div):not(.eyebrow, .action-area):not(:has(> a:only-child.con-button))';
 const BLOCK_STATUS_TIMEOUT_MS = 5000;
 
@@ -30,26 +32,25 @@ function whenHeroReady(section, apply) {
     const rc = section.querySelector('.rich-content');
     return section.querySelector('h1') && (!rc || rc.dataset.blockStatus === 'loaded');
   };
-  let done = false;
-  const run = () => {
-    if (done) return;
-    done = true;
-    apply();
-  };
-  if (ready()) { run(); return; }
+  if (ready()) { apply(); return; }
+  let timeout;
   const observer = new MutationObserver(() => {
     if (!ready()) return;
     observer.disconnect();
-    run();
+    clearTimeout(timeout);
+    if (section.isConnected) apply();
   });
   observer.observe(section, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-block-status'] });
-  setTimeout(() => { observer.disconnect(); if (section.querySelector('h1')) run(); }, BLOCK_STATUS_TIMEOUT_MS);
+  timeout = setTimeout(() => {
+    observer.disconnect();
+    if (section.isConnected && section.querySelector('h1')) apply();
+  }, BLOCK_STATUS_TIMEOUT_MS);
 }
 
 export default function init(el) {
   el.hidden = true;
   const section = el.closest('.section') || el.parentElement;
-  const key = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
+  const key = fragmentId().toLowerCase();
   const variant = key && readVariants(el).find((v) => v.key === key);
   el.remove();
   if (variant && section) whenHeroReady(section, () => applyVariant(section, variant));

@@ -1,4 +1,5 @@
 import { createTag } from '../../../utils/utils.js';
+import { onElementDetached } from '../../utils/video-session.js';
 
 export const TRAVEL = 364;
 export const COLUMN_MOTION = [[0, -1], [-TRAVEL, 1], [0.3 * TRAVEL, -1]];
@@ -90,7 +91,7 @@ function animate(el, columns) {
 }
 
 export function slideIn(el) {
-  if (!('IntersectionObserver' in window)) return;
+  if (!('IntersectionObserver' in window)) return undefined;
   el.classList.add('has-slide-in');
   const observer = new IntersectionObserver((entries, obs) => {
     if (!entries.some((e) => e.isIntersecting)) return;
@@ -98,6 +99,7 @@ export function slideIn(el) {
     obs.disconnect();
   }, { threshold: 0.1 });
   observer.observe(el);
+  return () => observer.disconnect();
 }
 
 export default function init(el) {
@@ -108,6 +110,10 @@ export default function init(el) {
   const tiles = buildColumns(photoCells);
   el.replaceChildren(quote, tiles);
   const columns = [...tiles.children];
-  if (columns.length) animate(el, columns);
-  slideIn(el);
+  const stopMotion = columns.length ? animate(el, columns) : null;
+  const stopSlide = slideIn(el);
+  onElementDetached(el, () => {
+    stopMotion?.();
+    stopSlide?.();
+  });
 }

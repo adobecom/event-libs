@@ -1,4 +1,6 @@
 import { createTag, getEventConfig, LIBS } from '../../../utils/utils.js';
+import fragmentId from '../../utils/fragment-id.js';
+import { onElementDetached } from '../../utils/video-session.js';
 
 const QUESTION = 'h4, h5, h6';
 
@@ -100,20 +102,20 @@ function settleOnRow(target) {
     observer.observe(document.body);
   }
   timer = setTimeout(() => { settle(); stop(); }, SETTLE_MS);
+  return stop;
 }
 
 function openFromHash(el) {
-  const id = decodeURIComponent(window.location.hash.slice(1));
-  if (!id) return false;
+  const id = fragmentId();
+  if (!id) return null;
   const target = el.querySelector(`[id="${CSS.escape(id)}"]`);
-  if (!target) return false;
+  if (!target) return null;
   for (let d = target.closest('details'); d && el.contains(d); d = d.parentElement.closest('details')) {
     d.dataset.fromHash = 'true';
     d.open = true;
   }
   scrollToRow(target, 'instant');
-  settleOnRow(target);
-  return true;
+  return settleOnRow(target);
 }
 
 function addDeepLinks(el) {
@@ -127,6 +129,9 @@ function addDeepLinks(el) {
     heading.id = uniqueId(`${prefix}${slug}`);
   });
   const courses = el.classList.contains('courses');
+  const listeners = new AbortController();
+  const timers = new Set();
+  const { signal } = listeners;
   el.querySelectorAll('details').forEach((details) => {
     details.addEventListener('toggle', () => {
       const fromHash = details.dataset.fromHash === 'true';
@@ -136,11 +141,27 @@ function addDeepLinks(el) {
       if (heading?.id && window.location.hash !== `#${heading.id}`) {
         window.history.pushState(null, '', `#${heading.id}`);
       }
-      if (courses) setTimeout(() => scrollToRow(details, 'smooth'), ROW_OPEN_TRANSITION_MS);
-    });
+      if (courses) {
+        const timer = setTimeout(() => {
+          timers.delete(timer);
+          scrollToRow(details, 'smooth');
+        }, ROW_OPEN_TRANSITION_MS);
+        timers.add(timer);
+      }
+    }, { signal });
   });
-  openFromHash(el);
-  window.addEventListener('hashchange', () => openFromHash(el));
+  let stop = null;
+  const onHashChange = () => {
+    stop?.();
+    stop = openFromHash(el);
+  };
+  onHashChange();
+  window.addEventListener('hashchange', onHashChange, { signal });
+  onElementDetached(el, () => {
+    listeners.abort();
+    timers.forEach((timer) => clearTimeout(timer));
+    stop?.();
+  });
 }
 
 export default async function init(el) {

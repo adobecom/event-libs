@@ -1,5 +1,6 @@
 import { expect } from '@esm-bundle/chai';
 import { readFile, setViewport } from '@web/test-runner-commands';
+import sinon from 'sinon';
 import init from '../../../../event-libs/v1/c2/blocks/event-carousel/event-carousel.js';
 
 describe('event-carousel', () => {
@@ -110,6 +111,18 @@ describe('event-carousel', () => {
         expect(style.marginBottom).to.equal('32px');
       });
 
+      it('lays out Photo Tiles before Milo base-card decoration finishes', async () => {
+        const el = document.querySelector('.event-carousel');
+        const card = el.nextElementSibling;
+        card.classList.replace('base-card', 'photo-tile');
+
+        await init(el);
+
+        expect(card.parentElement.classList.contains('carousel-track')).to.be.true;
+        expect(getComputedStyle(card).flexShrink).to.equal('0');
+        expect(parseFloat(getComputedStyle(card).marginInlineStart)).to.be.above(0);
+      });
+
       [[390, '16px'], [800, '24px'], [1440, '12px']].forEach(([width, gutter]) => {
         it(`runs the track edge to edge and starts the first card after the ${gutter} gutter at ${width}px`, async () => {
           await init(document.querySelector('.event-carousel'));
@@ -126,24 +139,30 @@ describe('event-carousel', () => {
       });
 
       it('centers the cards and hides the arrows only when every card fits (no paging needed)', async () => {
+        let refresh;
+        const observer = sinon.stub(window, 'ResizeObserver').callsFake((callback) => {
+          refresh = callback;
+          return { observe() {}, disconnect() {} };
+        });
         const el = document.querySelector('.event-carousel');
-        await init(el);
+        try {
+          await init(el);
+        } finally {
+          observer.restore();
+        }
         const track = document.querySelector('.carousel-track');
         const arrows = el.querySelector('.carousel-arrows');
-        const settle = async (expected, tries = 20) => {
-          if (!tries || track.classList.contains('is-static') === expected) return;
-          await new Promise((resolve) => { setTimeout(resolve, 25); });
-          await settle(expected, tries - 1);
+        const resize = async (width) => {
+          await setViewport({ width, height: 800 });
+          refresh();
         };
 
-        await setViewport({ width: 800, height: 800 });
-        await settle(false);
+        await resize(800);
         expect(track.classList.contains('is-static')).to.be.false;
         expect(getComputedStyle(arrows).display).to.not.equal('none');
         expect(getComputedStyle(track).justifyContent).to.equal('normal');
 
-        await setViewport({ width: 1440, height: 800 });
-        await settle(true);
+        await resize(1440);
         expect(track.classList.contains('is-static')).to.be.true;
         expect(getComputedStyle(arrows).display).to.equal('none');
         expect(getComputedStyle(track).justifyContent).to.equal('center');
@@ -153,8 +172,7 @@ describe('event-carousel', () => {
         const box = track.getBoundingClientRect();
         expect(Math.abs((first.left - box.left) - (box.right - last.right))).to.be.below(6);
 
-        await setViewport({ width: 800, height: 800 });
-        await settle(false);
+        await resize(800);
         expect(track.classList.contains('is-static')).to.be.false;
       });
 

@@ -13,6 +13,8 @@ describe('Summit C2 block routing', () => {
       <div class="section-metadata"><div><div>Style</div><div>row-gap-xl, nav-offset</div></div></div>`;
   });
 
+  afterEach(() => document.documentElement.classList.remove('summit-migration'));
+
   it('sends only opted-in cards through the Event-libs loader before Milo scans', () => {
     routeSummitBlocks(document, '/summit/agenda');
     routeSummitBlocks(document, '/summit/agenda');
@@ -28,6 +30,7 @@ describe('Summit C2 block routing', () => {
       'section-metadata',
     ]);
     expect(document.querySelector('.photo-tile > div').textContent).to.equal('Agenda');
+    expect(document.documentElement.classList.contains('summit-migration')).to.be.true;
     expect(document.querySelector('.section-metadata div div + div').textContent).to.equal('row-gap-xl, nav-offset');
   });
 
