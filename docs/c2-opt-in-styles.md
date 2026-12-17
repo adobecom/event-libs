@@ -1,27 +1,27 @@
 # C2 page styles
 
-Pages follow the Milo C2 typography and spacing tokens. Generic, tokenized visual variants are Milo block options on Milo branch `summit-na`, to be contributed back to Milo. Summit-only styles are opt-in classes in `event-libs/v1/c2/styles/c2-global.css` (moved there after the Milo PR #7308 review). Nothing changes unless the class or option is authored.
+Pages follow the stock Milo C2 typography and spacing tokens. The Summit QE build adds opt-in Event-libs blocks and styles without a Milo branch override.
 
-Test with `?eventlibs=summit-na&milolibs=summit-na`.
+Test with `?eventlibs=summit-na`.
 
-## Milo branch `summit-na` (generic)
+## Event-libs blocks
 
-| Option | Milo file | How to author |
-|---|---|---|
-| `photo-tile` | `libs/c2/blocks/base-card/base-card.css` (neutral badge) | `Base Card (photo-tile)` |
-| `media-natural`, `media-portrait` | same | `Base Card (media-natural)` |
-| `featured-stacked` | same + `base-card.js` | `Base Card (featured, featured-stacked)` |
-| `row-gap-xl` | `base-card.css`, `section-metadata.css` | `Section Metadata` → `style \| …, row-gap-xl` |
-| `nav-offset`, `parallax-text-reveal` | `libs/c2/blocks/section-metadata/section-metadata.css` | `style \| …, nav-offset` |
-| `fit` | `libs/c2/blocks/tabs/tabs.css` | `Tabs (center, fit)` |
-| `pictures` | `libs/c2/blocks/logo-ticker/logo-ticker.js` | `Logo Ticker (pictures)` |
+| Block | How to author |
+|---|---|
+| `photo-tile` | `Photo Tile` for the overlay; add `badge-light` for a light badge. Use `media-natural`, `media-portrait`, or `featured, featured-stacked` for the other layouts. |
+| `fit-tab` | `Fit Tab (center)` for mobile tabs with equal widths and wrapping labels. |
+| `picture-ticker` | `Picture Ticker` for a row of pictures or icons. |
 
-## event-libs `c2-global.css` (Summit only)
+Existing Summit content using `Base Card` with one of these layouts, `Tabs (fit)`, or `Logo Ticker (pictures)` routes to the Event-libs blocks before Milo loads the blocks.
+
+## Section Metadata styles
 
 | Class | What it does | How to author |
 |---|---|---|
+| `row-gap-xl` | 40px between Base Card and Photo Tile rows, including stacked rows on mobile | `style \| …, row-gap-xl` |
+| `nav-offset` | Offsets the first content section below the overlay navigation, with the background extending behind it | `style \| …, nav-offset` |
+| `parallax-text-reveal` | Reveals rich-content items on scroll without shifting the section; off for reduced motion | `style \| …, parallax-text-reveal` |
 | `photo-quote` | Quote banner over a background photo, Summit sizes | `style \| …, photo-quote` |
-| `photo-tile` badge colours | Blue badge, white with `badge-light`; two tiles in a four-up row centred | `Base Card (photo-tile, badge-light)` |
 | `garage-door-no-shift` | A garage-door photo band that ends the page doesn't shift (no footer overlap) | `style \| …, parallax-garage-door-reveal, garage-door-no-shift` |
 
-For rounded overlaps, use Milo's own section styles: `rounded-corners`, `rounded-corners-top` and `rounded-corners-bottom`.
+Stock Milo's Section Metadata adds the `style` tokens to the section as usual. The opt-in rules live in `event-libs/v1/c2/styles/c2-global.css`. For rounded overlaps, use Milo's `rounded-corners`, `rounded-corners-top` and `rounded-corners-bottom`.

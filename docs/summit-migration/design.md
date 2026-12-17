@@ -4,7 +4,7 @@
 
 - **Base:** Milo C2 (`foundation: c2`) provides fonts (Adobe Clean), type scale, spacing tokens and buttons.
 - **Typography and spacing:** Milo C2 tokens as they are. Small differences from the published pages are accepted.
-- **New visual behaviours:** Milo block variants on Milo branch `summit-na` ([c2-opt-in-styles.md](../c2-opt-in-styles.md)), plus the new event-libs blocks. There is no da-events CSS and no event-libs page CSS.
+- **New visual behaviours:** Event-libs blocks and opt-in section styles ([C2 opt-in styles](../c2-opt-in-styles.md)). The QE build uses stock Milo, with no da-bacom-events page CSS.
 - **Spacing:** comes from section metadata (`spacing-*`).
 - **Buttons:**
   - **bold** link = filled

@@ -17,7 +17,7 @@ Spacing is set only with the Milo C2 `Section Metadata` → `style` tokens. No b
 
 ## Tokens
 
-The values on the Summit branches (`?eventlibs=summit-na&milolibs=summit-na`):
+The values on the Summit QE build (`?eventlibs=summit-na`):
 
 | Token | 375 | 768–1279 | 1280+ | Used for |
 |---|---|---|---|---|

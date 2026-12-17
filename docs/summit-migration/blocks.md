@@ -1,10 +1,9 @@
 # Blocks
 
-What each Summit page pattern uses. Everything is Milo C2 unless marked **event-libs** or **Milo branch**.
+What each Summit page pattern uses. Everything is stock Milo C2 unless marked **event-libs**.
 
 - **event-libs blocks:** `event-libs/v1/c2/blocks/<name>/docs/README.md`.
-- **Milo branch variants:** Milo branch `summit-na`, in `libs/c2/blocks/base-card`, `section-metadata`, `tabs` and `logo-ticker`. All opt-in (Milo PR #7308 review): nothing changes unless the option is authored.
-- **Summit-only styles:** event-libs `event-libs/v1/c2/styles/c2-global.css` (`photo-quote`, photo-tile badge colours, `garage-door-no-shift`), see [`docs/c2-opt-in-styles.md`](../c2-opt-in-styles.md).
+- **QE blocks and section styles:** `photo-tile`, `fit-tab`, and `picture-ticker` are Event-libs blocks; `row-gap-xl`, `nav-offset`, and `parallax-text-reveal` use stock Section Metadata. See [C2 opt-in styles](../c2-opt-in-styles.md).
 - **Typography and spacing:** follow the Milo C2 tokens, as adobe.com renders them (design team, 2026-12-16); no overrides.
 - **Design review round 1:** the rules from the Summit 27 pre-event review are in [authoring.md](authoring.md#design-review-rules). This page lists what each pattern uses after that review.
 
@@ -18,23 +17,23 @@ The Speakers (online), Sponsors and Sponsors (online) pages are out of scope (th
 |---|---|---|---|
 | 1 | Milo blocks used as is | 11 | `rich-content` (incl. `narrow`), `base-card` (incl. `featured`), `tabs`, `aside-c2`, `modal`, `fragment`, `section-metadata` (incl. `rounded-corners`, `rounded-corners-bottom`, `grid-width-6`, colour `background`), `metadata`, `global-navigation` (incl. `universal-nav`), `global-footer`, `logo-ticker` |
 | 2 | event-libs blocks used as is | 0 | Every event-libs block used needed C2 support or new options (see 4) |
-| 3 | Variations on Milo blocks | 9 | Variants on Milo branch `summit-na` (below), for contribution back to Milo |
+| 3 | Event-libs layouts and section options | 9 | Event-libs adaptations used with stock Milo (below) |
 | 4 | Variations on event-libs blocks | 1 | `event-carousel` (below) |
 | 5 | Net new blocks | 6 | `faq-panel`, `pricing-panel`, `quote-mosaic`, `count-up`, `sponsor-form`, `promo-variants` (below) |
 
-### Variations on Milo blocks (9, Milo branch `summit-na`)
+### Event-libs layouts and section options
 
-| Milo block | Variant | Why |
+| Block or section | Option | Why |
 |---|---|---|
-| `base-card` | `photo-tile` (+ `badge-light`) | Tall photo tile with a badge; the schedule appears on hover |
-| `base-card` | `media-natural` | The photo keeps its own shape (wide banner cards) |
-| `base-card` | `media-portrait` | Portrait speaker photos |
+| `photo-tile` | Default (+ `badge-light`) | Tall photo tile with a badge; the schedule appears on hover or focus |
+| `photo-tile` | `media-natural` | The photo keeps its own shape (wide banner cards) |
+| `photo-tile` | `media-portrait` | Portrait speaker photos |
 | Section | `row-gap-xl` | 40px between wrapped card rows at every width (Milo: 8px from 1280px), and a `grid-width-*` card grid stays a grid below 768px so stacked cards keep their gap (they touched) |
 | Section | `parallax-text-reveal` | The prototype's heading-group reveal (items fade in and rise 10px one after another). Milo's `parallax-garage-door-reveal` does this only together with moving the whole section, which suits photo bands, not plain heading sections |
-| `base-card` | `featured` + `featured-stacked` | The prototype and the page rebuilds put a featured card's copy under the photo; Milo's featured card splits title and link into a row. The photo doesn't zoom on scroll |
+| `photo-tile` | `featured` + `featured-stacked` | Featured copy sits under the photo. The photo doesn't zoom on scroll |
 | Section | `nav-offset` | C2 pulls the page up under the overlay nav, and only Milo's hero blocks add the nav height. A first section of `Rich Content` had its text under the nav (375–1024px). The option adds the nav height above the section's own spacing |
-| `tabs` | `fit` | Below 768px the two pills share the column and labels wrap; Milo's sideways-scrolling row was clipped by the block, so the last pill was cut off |
-| `logo-ticker` | `pictures` | The block only reads icons from the federal icon set, which has no sponsor logos. `Logo Ticker (pictures)` also takes pictures |
+| `fit-tab` | Default (+ `center`) | Below 768px the two pills share the column and labels wrap |
+| `picture-ticker` | Default | The logo row accepts both pictures and icons |
 
 Also on the branch:
 - photo tiles without a link take keyboard focus, so their list can be revealed;
@@ -47,7 +46,7 @@ Also on the branch:
 
 | Block | Variation | Why |
 |---|---|---|
-| `event-carousel` | `base-cards`: works with Milo `base-card` | Featured speakers row with arrows. Cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
+| `event-carousel` | `base-cards`: works with Milo `base-card` and Event-libs `photo-tile` | Featured speakers row with arrows. Cards run off the left edge once scrolled, and when every card fits (e.g. 1920px and up) the cards are centred and the arrows hidden |
 
 ### Net new blocks (6)
 
@@ -69,13 +68,13 @@ Also on the branch:
 | Page intro | `Rich Content (heading-1, center, narrow)` | agenda, pricing, sponsors, summit-online, hotels, faq, become-a-sponsor, thank-you |
 | Section intro | `Rich Content (center, narrow)` | most pages |
 | Card grid | `Base Card` in `two-up` / `three-up` sections. 2-up grids add `grid-width-6` (960px from 1280px screens) | home, agenda, summit-online, attend, certifications, preconference, pricing |
-| Full-row card | **`Base Card (featured, featured-stacked)`**, copy under the photo (home: 2.2:1 image from 1024px, 4:3 below; subpage promo banners add `media-natural`) in its own `container, grid-width-6` section | home, attend, certifications, preconference |
+| Full-row card | **`Photo Tile (featured, featured-stacked)`**, copy under the photo (home: 2.2:1 image from 1024px, 4:3 below; subpage promo banners add `media-natural`) in its own `container, grid-width-6` section | home, attend, certifications, preconference |
 | Hotel cards | `Base Card` in a `two-up, grid-width-6` section | hotels |
-| Agenda day tiles, in-person / online toggle | **`Base Card (photo-tile)`** + `Tabs (center, fit)` | agenda |
-| Featured speakers row | **`Event Carousel (base-cards)`** + **`Base Card (media-portrait)`**: plain cards without a bio modal, as on the live home page since its December 2026 update (decided 2026-12-16; the prototype opens a modal) | home |
+| Agenda day tiles, in-person / online toggle | **`Photo Tile`** + **`Fit Tab (center)`** | agenda |
+| Featured speakers row | **`Event Carousel (base-cards)`** + **`Photo Tile (media-portrait)`**: speaker cards without a bio modal | home |
 | Experience tiles | `Base Card` in `two-up, grid-width-6` sections; "Level up your skills" is **`Base Card (featured)`** with its topics list | home |
 | Cards on a dark band | `Base Card` CTAs are italic (white outline) | home |
-| Sponsors band | Light band (`background` `#f8f8f8`): `Rich Content (center, narrow)` heading, "View all sponsors" (bold + `#_button-fill`) and "Become a sponsor" (italic), then **`Logo Ticker`** with picture logos | home |
+| Sponsors band | Light band (`background` `#f8f8f8`): `Rich Content (center, narrow)` heading, "View all sponsors" (bold + `#_button-fill`) and "Become a sponsor" (italic), then **`Picture Ticker`** | home |
 | Stats that count up | `Base Card (heading-super)` + **`Count Up`** | attend |
 | Quote over a photo | **`photo-quote`** section (event-libs) | attend, pricing |
 | Quote beside a photo mosaic | **`Quote Mosaic`** | agenda, summit-online |

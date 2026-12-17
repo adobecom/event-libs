@@ -92,6 +92,11 @@ main .section.base-card-section.row-gap-xl {
   row-gap: var(--s2a-spacing-2xl);
 }
 
+.base-card.card-inline-links:has(.standalone-link) .foreground p a:not(.standalone-link, .con-button) {
+  position: relative;
+  z-index: 2;
+}
+
 main .section.nav-offset {
   border-block-start: var(--global-height-nav, 80px) solid transparent;
 

@@ -49,6 +49,8 @@ const EVENT_BLOCKS_C2 = [
   'sponsor-form',
   'promo-variants',
   'photo-tile',
+  'fit-tab',
+  'picture-ticker',
 ];
 
 // Only the utilities scripts.js actually needs directly

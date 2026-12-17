@@ -9,7 +9,12 @@ describe('Summit C2 block routing', () => {
       <div class="base-card media-portrait"><div>Speaker</div></div>
       <div class="base-card media-natural"><div>Banner</div></div>
       <div class="base-card featured"><div>Regular card</div></div>
+      <div class="base-card"><div><div><p>Text <a href="/pricing">pricing</a></p><p><a href="/agenda">Agenda</a></p></div></div></div>
       <div class="base-card media-natural" data-block-status="loaded">Already loaded</div>
+      <div class="tabs center fit"><div>Agenda tabs</div></div>
+      <div class="logo-ticker pictures dark"><div>Sponsors</div></div>
+      <div class="tabs center"><div>Regular tabs</div></div>
+      <div class="logo-ticker"><div>Regular ticker</div></div>
       <div class="section-metadata"><div><div>Style</div><div>row-gap-xl, nav-offset</div></div></div>`;
   });
 
@@ -24,7 +29,12 @@ describe('Summit C2 block routing', () => {
       'photo-tile media-portrait',
       'photo-tile media-natural',
       'base-card featured',
+      'base-card card-inline-links',
       'base-card media-natural',
+      'fit-tab center',
+      'picture-ticker dark',
+      'tabs center',
+      'logo-ticker',
       'section-metadata',
     ]);
     expect(document.querySelector('.photo-tile > div').textContent).to.equal('Agenda');

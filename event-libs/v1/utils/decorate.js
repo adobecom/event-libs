@@ -657,7 +657,11 @@ export function processAutoBlockLinks(parent) {
   // c2: true — this block has a C2 copy under v1/c2/blocks/, so on a
   // `foundation: c2` page load it from there instead of the classic v1/blocks/.
   const isC2 = getMetadata('foundation') === 'c2';
-  if (isC2) routeSummitBlocks(parent);
+  if (isC2) {
+    routeSummitBlocks(parent);
+    // Include Fit Tabs when Milo computes IDs from the order of tabs on the page.
+    parent.querySelectorAll('div.fit-tab').forEach((block) => block.classList.add('tabs'));
+  }
   // Session Guide and Homepage links share the consolidated Event Configurator path, so only
   // their payload key tells them apart. Matching the key also catches older `?sgConfig=`
   // links that pointed at the standalone app.
