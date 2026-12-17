@@ -10,7 +10,7 @@ What each Summit page pattern uses. Everything is Milo C2 unless marked **event-
 
 ## Report
 
-Counted from the working copy in `adobecom/da-bacom-events` under `/drafts/summit/`: 15 pages, nav, footer and fragments.
+Counted from the pages in `adobecom/da-bacom-events`: the 12 in-scope pages under `/summit/` (and, before the scope change, the 15 pages under `/drafts/summit/`), nav, footer and fragments.
 
 The Speakers (online), Sponsors and Sponsors (online) pages are out of scope (they need a dynamic data fetch), so their blocks were removed from this PR.
 

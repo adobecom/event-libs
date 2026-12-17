@@ -96,12 +96,12 @@ Documentation-only changes need link/content checks, not the browser suite.
 
 ## Summit migration POC (branches `summit-na` and `ema-poc` only)
 
-An agentic AI app migrates Adobe Summit pages into `adobecom/da-events` (DA content under `/drafts/summit-na/`; first round `/drafts/ema-poc/`). When no Milo or event-libs block fits a Summit pattern, the new block is built here.
+An agentic AI app migrates Adobe Summit pages into Document Authoring: the pages are in `adobecom/da-bacom-events` under `/summit/` (earlier copies: `/drafts/summit/` there, and `adobecom/da-events` `/drafts/summit-na/` and `/drafts/ema-poc/`). When no Milo or event-libs block fits a Summit pattern, the new block is built here.
 
 - Migrated Summit pages are C2 (`foundation: c2`), and C2 pages load only `EVENT_BLOCKS_C2` from `event-libs/v1/c2/blocks/`. Put POC block code for those pages there and register it in `EVENT_BLOCKS_C2`; use `event-libs/v1/blocks/` + `EVENT_BLOCKS` only for C1 pages.
 - Prefer reusing or extending an existing block with **opt-in** options (no change unless authored) over a new block; changing an existing block needs approval first.
 - If a new block is unavoidable, give it a generic, event-agnostic name that describes what it does (for example `faq-panel`, `quote-mosaic`, `count-up`), never an event or brand prefix such as `summit-`: event-libs serves every event. Check the name doesn't collide with a Milo block (Milo loads its own blocks first). Don't change shared code without asking.
-- Test on a migrated page: `https://main--da-events--adobecom.aem.page/drafts/summit-na/<page>?eventlibs=summit-na&milolibs=summit-na`.
+- Test on a migrated page: `https://main--da-bacom-events--adobecom.aem.page/summit/<page>?eventlibs=summit-na&milolibs=summit-na`.
 - Don't add page CSS to `c2/styles/c2-global.css` to match a published page: follow the Milo C2 typography and spacing tokens. A new visual behaviour on a Milo block is a Milo block variant (Milo branch `summit-na`, contributed back to Milo).
 - Record each new block (purpose, authoring structure, pages) in `docs/summit-migration/blocks.md` (this repo); migration notes and rules are in `docs/summit-migration/`.
 - Push only to `summit-na` or `ema-poc`. Never push to `dev`, `stage`, or `main`.

@@ -1,6 +1,6 @@
 # Summit fix list: status
 
-Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend, preconference, hotels, certifications and agenda REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`. Use a private window or Empty Cache and Hard Reload.
+Status of every row in SUMMIT-FIX-LIST.md (review of 2026-12-15), after batches 1 to 4 and the pricing, why-attend, preconference, hotels, certifications and agenda REBUILD files. Pages: `https://main--da-bacom-events--adobecom.aem.page/summit/<page>?eventlibs=summit-na&milolibs=summit-na` (moved from `/drafts/summit/` on 2026-12-17; Speakers (online), Sponsors and Sponsors (online) are out of scope and stay in `/drafts/summit/`). Use a private window or Empty Cache and Hard Reload.
 
 Re-review only rows marked Done or Partly done; the others are waiting on the owner named in their status.
 

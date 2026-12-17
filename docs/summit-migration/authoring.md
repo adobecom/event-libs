@@ -35,18 +35,19 @@
 15. **Hotels REBUILD files:** the health and safety band uses the live photo crops per width, and the Venetian map and LVCVA links open in a new window (`#_blank`), as on live. The rebuild's page CSS (792px card grid, 1100px hero, raw px spacing) was not used: Milo C2 as on adobe.com.
 16. **Certifications REBUILD files:** copy, links and all 27 exam ids already matched the live page; nested exam deep links open their category and land below the navigation. The rebuild's page CSS (columns, spacing) was not used: Milo C2 as on adobe.com.
 17. **Agenda REBUILD files:** copy, links and the Awards photo crops already matched the live page; the Awards "Learn more" now opens in a new window (`#_blank`), as on live. The rebuild's page CSS (1200 / 1360px containers, per-card stagger offsets, raw px spacing) was not used: Milo C2 as on adobe.com.
+18. **Move to /summit/** (2026-12-17, approved by AG): the 12 in-scope pages, nav, footer and pricing Terms fragments moved from `/drafts/summit/` to `/summit/` in `adobecom/da-bacom-events`, with links to match; previewed, not published. Speakers (online), Sponsors and Sponsors (online) are out of scope (dynamic data) and stay in `/drafts/summit/`.
 
-**Status:** 15 pages are in DA, previewed and not published, in two places:
+**Status:** the 12 in-scope pages are in `adobecom/da-bacom-events` under `/summit/`, previewed and not published. Akamai will send business.adobe.com/summit there once the Milo and event-libs PRs merge (until then the pages need the Summit branches). Earlier copies, kept for reference and no longer updated:
 
-- `adobecom/da-bacom-events` under `/drafts/summit/`, the working copy.
-- `adobecom/da-events` under `/drafts/summit-na/`, which doesn't have the step 7 and 8 changes.
+- `adobecom/da-bacom-events` under `/drafts/summit/` (also the 3 out-of-scope pages and the media).
+- `adobecom/da-events` under `/drafts/summit-na/`, which doesn't have the step 7 and later changes.
 
 **Gaps:** registration and sign-in (out of scope), sponsor detail panels, per-viewport hero videos. Open review items are in [blocks.md](blocks.md#still-missing).
 
 ## Before you edit
 
-- Edit in [DA](https://da.live/#/adobecom/da-bacom-events/drafts/summit), then **Preview**.
-- Check the preview with the Summit branches: `https://main--da-bacom-events--adobecom.aem.page/drafts/summit/<page>?eventlibs=summit-na&milolibs=summit-na`, and hard refresh (Cmd+Shift+R).
+- Edit in [DA](https://da.live/#/adobecom/da-bacom-events/summit), then **Preview**. Don't publish without approval.
+- Check the preview with the Summit branches: `https://main--da-bacom-events--adobecom.aem.page/summit/<page>?eventlibs=summit-na&milolibs=summit-na`, and hard refresh (Cmd+Shift+R).
   - The preview needs an `@adobe.com` sign-in (AEM Sidekick).
   - Without `?eventlibs=summit-na&milolibs=summit-na` the Summit blocks and Milo variants don't load.
 - Every page's `Metadata` needs `foundation | c2`, or none of the styles apply. Every page also has `universal-nav | profile, appswitcher`.
@@ -68,7 +69,7 @@ Apply these to every page and every new section.
 | Sponsors band | Light band (`background \| #f8f8f8`) directly above the footer: centred heading, "View all sponsors" (filled) and "Become a sponsor" (outline), then `Logo Ticker` |
 | Speaker bios | One section with style `container, spacing-md`: photo, then a `Rich Content` with the name (H2), the title and the bio paragraphs, then the Sessions list. No empty paragraphs or line-break spacers |
 | Nav | No hand-authored "Sign in"; the Adobe sign-in and app switcher come from `universal-nav` |
-| Footer | The shared `/drafts/summit/footer` fragment only: Community, Resources, Event support, Sponsorship; "Keep up with Adobe Summit." + Sign up; social links; contact support; legal row; wordmark |
+| Footer | The shared `/summit/footer` fragment only: Community, Resources, Event support, Sponsorship; "Keep up with Adobe Summit." + Sign up; social links; contact support; legal row; wordmark |
 | First section | Style `nav-offset` on every page's first section, so its text starts below the nav. Photo openers use `spacing-md-top` (the home marquee text then starts 128px from the top at 1280px+), light openers `spacing-xl-top` |
 | Card actions | A card's link is a plain link (not bold or italic): Milo shows it as a standalone link with a chevron, and the whole card is clickable. Buttons stay for marquee and section CTAs outside cards |
 | Online openers | faq/online and speakers/online open with the light page intro (`Rich Content (heading-1, center, narrow)`, `container, spacing-xl-top`) like their sibling pages |
@@ -91,7 +92,7 @@ Apply these to every page and every new section.
 | **Bold** link with `#_button-fill` at the end of the URL | Black pill on light sections, white pill on dark sections |
 | Plain link | Text link |
 
-Two buttons in one paragraph sit side by side, e.g. `**[View all sponsors](/drafts/summit/sponsors#_button-fill)** *[Become a sponsor](/drafts/summit/become-a-sponsor)*`.
+Two buttons in one paragraph sit side by side, e.g. `**[View all sponsors](/drafts/summit/sponsors#_button-fill)** *[Become a sponsor](/summit/become-a-sponsor)*` (the Sponsors page stays in drafts).
 
 ## Sections
 
@@ -135,7 +136,7 @@ Details: event-libs blocks in `event-libs/v1/c2/blocks/<name>/docs/README.md`; M
 
 ## Media and fragments
 
-- **Video:** upload the mp4 to `/drafts/summit/media/` and preview it. Then link the `…/media_<hash>.mp4` address it redirects to. `content.da.live` links don't play.
+- **Video:** upload the mp4 to `/drafts/summit/media/` (the Summit media stay there) and preview it. Then link the `…/media_<hash>.mp4` address it redirects to. `content.da.live` links don't play.
 - **Images:** paste them in and keep meaningful alt text. Featured cards crop to 2.2:1, so use photos that work at that shape.
-- **Fragments:** in `/drafts/summit/fragments/`; speaker bios are in `fragments/speakers/<name>`, pricing Terms in `fragments/pricing/terms-<key>`. A link to a fragment with a `#hash` (`…/terms-group#terms-group`) opens it in the Milo modal.
-- **Nav and footer:** `/drafts/summit/gnav` and `/drafts/summit/footer` (the `#event` footer layout).
+- **Fragments:** in `/summit/fragments/`; pricing Terms are in `fragments/pricing/terms-<key>`. Speaker bios (out of scope) stay in `/drafts/summit/fragments/speakers/<name>`. A link to a fragment with a `#hash` (`…/terms-group#terms-group`) opens it in the Milo modal.
+- **Nav and footer:** `/summit/gnav` and `/summit/footer` (the `#event` footer layout).
