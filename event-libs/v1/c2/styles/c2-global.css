@@ -88,23 +88,26 @@ main .section.photo-quote.container {
   }
 }
 
-/* one class more than Milo base-card.css `.base-card.photo-tile .foreground .eyebrow`, which loads later */
-main .section .base-card.photo-tile .foreground .eyebrow {
-  border: 0.7px solid rgb(20 115 230 / 50%);
-  border-radius: 6.3px;
-  background: rgb(20 115 230 / 50%);
-  backdrop-filter: blur(20px);
-  color: #fff;
+main .section.base-card-section.row-gap-xl {
+  row-gap: var(--s2a-spacing-2xl);
 }
 
-main .section .base-card.photo-tile.badge-light .foreground .eyebrow {
-  border-color: rgb(255 255 255 / 50%);
-  background: rgb(255 255 255 / 50%);
-  color: #000;
+main .section.nav-offset {
+  border-block-start: var(--global-height-nav, 80px) solid transparent;
+
+  > .section-background {
+    top: calc(-1px - var(--global-height-nav, 80px));
+  }
+}
+
+@media (width < 768px) {
+  main .section.row-gap-xl[class*='grid-width-']:is(.two-up, .three-up, .four-up, .five-up, .six-up, .base-card-section) {
+    display: grid;
+  }
 }
 
 @media (min-width: 768px) {
-  main .section.four-up:has(> .base-card.photo-tile):not(:has(> :nth-child(3 of .base-card))) > :nth-child(1 of .base-card) {
+  main .section.four-up:has(> .photo-tile.is-overlay):not(:has(> :nth-child(3 of .base-card))) > :nth-child(1 of .base-card) {
     grid-column-start: 2;
   }
 }
@@ -113,5 +116,56 @@ main .section .base-card.photo-tile.badge-light .foreground .eyebrow {
   main > .section.parallax-garage-door-reveal.garage-door-no-shift {
     animation: none;
   }
+}
+
+@property --text-reveal-floor {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes finish-text-reveal {
+  from { --text-reveal-floor: 0; }
+  to { --text-reveal-floor: 1; }
+}
+
+@keyframes reveal-text-item {
+  from {
+    opacity: var(--text-reveal-floor);
+    translate: 0 calc((1 - var(--text-reveal-floor)) * var(--text-reveal-order) * 10px);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* stylelint-disable function-no-unknown, property-no-unknown -- Scroll timelines and sibling-index are not recognized by Stylelint 14. */
+  @supports (animation-timeline: view()) and (animation-timeline: scroll(root)) {
+    main .section.parallax-text-reveal .rich-content .foreground {
+      animation: finish-text-reveal linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - 40vh) 100%;
+      view-timeline-name: --text-reveal-vt;
+      view-timeline-axis: block;
+    }
+
+    main .section.parallax-text-reveal .rich-content .foreground .content > :not(:focus-within) {
+      --text-reveal-order: 0;
+
+      animation: reveal-text-item linear both;
+      animation-timeline: --text-reveal-vt;
+      animation-range: cover calc(7.35% + (var(--text-reveal-order) * 4.41%)) cover 49%;
+    }
+
+    @supports (order: sibling-index()) {
+      main .section.parallax-text-reveal .rich-content .foreground .content > :not(:focus-within) {
+        --text-reveal-order: calc(sibling-index() - 1);
+      }
+    }
+  }
+  /* stylelint-enable function-no-unknown, property-no-unknown */
 }
 
