@@ -5,7 +5,7 @@ const ICON_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="
 const BLOCK_CSS_URL = new URL('./event-carousel.css', import.meta.url).href;
 
 const EVENT_CARDS = '.event-card';
-const WITH_BASE_CARDS = '.event-card, .base-card';
+const WITH_BASE_CARDS = '.event-card, .base-card, .photo-tile';
 const TRACK_CARD = `:scope > :is(${WITH_BASE_CARDS})`;
 const cardSelector = (el) => (el.classList.contains('base-cards') ? WITH_BASE_CARDS : EVENT_CARDS);
 
