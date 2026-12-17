@@ -39,4 +39,22 @@ describe('Summit C2 block routing', () => {
     routeSummitBlocks(fragment, '/drafts/summit');
     expect(fragment.firstElementChild.className).to.equal('photo-tile badge-light');
   });
+
+  it('marks Summit cards with multiple links without changing the Base Card loader', () => {
+    document.body.innerHTML = `
+      <div class="base-card featured">
+        <p>See <a href="/summit/pricing">pricing</a>.</p>
+        <p><a href="/summit/pass">View pass</a></p>
+      </div>
+      <div class="base-card"><p><a href="/summit/pass">View pass</a> <a>Unlinked text</a></p></div>`;
+    const [linkedCard, singleLinkCard] = document.body.children;
+
+    routeSummitBlocks(document, '/summit-about');
+    expect(linkedCard.className).to.equal('base-card featured');
+
+    routeSummitBlocks(document, '/summit/');
+    routeSummitBlocks(document, '/summit/');
+    expect(linkedCard.className).to.equal('base-card featured card-inline-links');
+    expect(singleLinkCard.className).to.equal('base-card');
+  });
 });

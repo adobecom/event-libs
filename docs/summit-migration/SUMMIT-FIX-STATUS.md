@@ -62,7 +62,7 @@ Re-review only rows marked Done or Partly done; the others are waiting on the ow
 | HOME-20 | P3 | Base-card heading-5 tracking | Resolved: matches adobe.com | R3: the shared federal global navigation (federal/libs/global-navigation/dist/main.js) applies its own C2 token sheet (1441px tier) last, on adobe.com too, so Summit renders what adobe.com renders; per the design team decision no change (the event-libs token copy now also yields to Milo) |
 | HOME-21 | P2 | Attendance section shell | Partly done | #000 background done; 80px column gap / no grid-width-6 / 90-80 padding not done (grid widths and spacing spec) |
 | HOME-22 | P2 | Attendance card actions | Done | card actions are plain links (standalone link); the link follows the card text as Milo C2 base-card does on adobe.com (no bottom alignment) |
-| HOME-23 | P2 | Attendance card copy | Done (draft copy) | attendance card copy with an inline "View pricing." link (Milo branch keeps text links clickable above the card link) |
+| HOME-23 | P2 | Attendance card copy | Done (draft copy) | Inline "View pricing." link stays clickable above the card-wide link on Summit Base Cards. |
 | HOME-24 | P2 | Sponsors heading content | Done (draft copy) | no "Sponsors" eyebrow; "Meet our 2027 Diamond sponsors."; heading colour stays Milo C2 |
 | HOME-25 | P2 | Sponsors section shell and spacing | Partly done | rounded top corners done; the 100/48 padding and 64px gap follow the spacing spec instead |
 | HOME-26 | P2 | Logo ticker | Resolved: follow Milo C2, as on adobe.com | design team 2026-12-16: keep the Milo C2 motion as on adobe.com (card-grid stagger; logo-ticker scroll) |

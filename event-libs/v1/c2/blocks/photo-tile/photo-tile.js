@@ -1,7 +1,7 @@
 import loadMiloC2Block from '../../utils/milo-c2-block.js';
 import { onElementDetached } from '../../utils/video-session.js';
 
-const STACKED_VARIANTS = ['media-natural', 'media-portrait', 'featured-stacked'];
+const STACKED_VARIANTS = ['media-natural', 'media-portrait', 'featured', 'featured-stacked'];
 
 function syncTile(el) {
   const overlay = !STACKED_VARIANTS.some((variant) => el.classList.contains(variant));

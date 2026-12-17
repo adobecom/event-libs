@@ -100,6 +100,11 @@ main .section.nav-offset {
   }
 }
 
+.base-card.card-inline-links:has(.standalone-link) .foreground p a:not(.standalone-link, .con-button) {
+  position: relative;
+  z-index: 2;
+}
+
 @media (width < 768px) {
   main .section.row-gap-xl[class*='grid-width-']:is(.two-up, .three-up, .four-up, .five-up, .six-up, .base-card-section) {
     display: grid;
