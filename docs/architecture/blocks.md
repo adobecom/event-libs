@@ -46,7 +46,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | Block | Primary use/input |
 | --- | --- |
 | `event-card` | Media/text/CTA card with layout variants; optional session dataset drives time/status-dependent CTA behavior. |
-| `event-carousel` | Heading/controls around an adjacent `.carousel-track` or consecutive sibling `event-card` blocks. |
+| `event-carousel` | Heading/controls around an adjacent `.carousel-track` or consecutive sibling `event-card` blocks (also `base-card` and `photo-tile` with the `base-cards` option). |
 | `featured-sessions` | Curated entries from `data-featured-sessions-config`; composes `event-card` and `event-carousel`. |
 | `upcoming-sessions` | Entries from `data-upcoming-sessions-config`, removing past sessions and synchronizing favorite/schedule actions. |
 | `event-marquee` | Optional background row plus final foreground text/asset row; section metadata configures video title/countdown. `attach-upcoming` requires an immediately following `upcoming-sessions` block. Rotation belongs to the surrounding schedule, not the marquee. |
@@ -61,7 +61,18 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | `event-speakers` | Speaker metadata ordered for the session, with avatars and overflow expansion. |
 | `event-session-resources` | Published `material-list` and Dropbox/CC Library attributes; resource links with download authorization handling. |
 | `event-youtube` | C2 YouTube video/chat presentation with shared analytics and player-scroll guard. |
+| `count-up` | Behaviour-only block placed after Milo C2 `base-card` stat cards: counts each `heading-super` number up from 0 (~1.5s) every time it comes into view and keeps the final value while out of view; the authored value stays for no-JS and reduced motion. Hidden, takes no grid cell. Docs: `c2/blocks/count-up/docs/README.md`. |
+| `quote-mosaic` | Quote beside a mosaic of photo columns that drift past each other on scroll from 1024px (static below 1024px and with reduced motion). Row 1: quote (heading) and attribution; row 2: one cell of photos per column. Docs: `c2/blocks/quote-mosaic/docs/README.md`. |
+| `pricing-panel` | Grey pricing panel: row 1 title (heading + note), then one row per offer (name + note, up to 4 price cells of amount + label). Equal right-aligned price columns from 1024px, prices wrap under the name below; rows alternate white/grey. Docs: `c2/blocks/pricing-panel/docs/README.md`. |
+| `faq-panel` | FAQ panel: optional title row, then category rows (h3 category + h4 questions with answers) that open on click (native `details`, closed by default). Content before a category's first question is its intro; an h3-only row starts a group inside the panel. Options: `nested` (each question is its own closed row), `courses` (rows are courses with display-font titles and Milo buttons). Docs: `c2/blocks/faq-panel/docs/README.md`. |
+| `photo-tile` | Card with an overlay, or a `media-natural`, `media-portrait`, or `featured-stacked` layout. |
+| `fit-tab` | C2 tabs with equal-width buttons and wrapping labels below 768px. |
+| `picture-ticker` | C2 ticker accepting pictures as well as icons. |
+| `promo-variants` | Applies hash-selected heading and copy to the hero in its section. |
+| `sponsor-form` | Collects sponsor interest and optional email consent. |
 | `session-state-demo` | Developer reference for reading shared signals and invoking session actions; not a production event-page surface. |
+
+See [C2 page styles](../c2-opt-in-styles.md) for the opt-in Event-libs layouts and Section Metadata styles used with stock Milo.
 
 For behavior beyond the catalog, read [timing](timing-framework.md),
 [players](video-players.md), or [session state](session-state.md).
