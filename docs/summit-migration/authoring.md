@@ -36,6 +36,7 @@
 16. **Certifications REBUILD files:** copy, links and all 27 exam ids already matched the live page; nested exam deep links open their category and land below the navigation. The rebuild's page CSS (columns, spacing) was not used: Milo C2 as on adobe.com.
 17. **Agenda REBUILD files:** copy, links and the Awards photo crops already matched the live page; the Awards "Learn more" now opens in a new window (`#_blank`), as on live. The rebuild's page CSS (1200 / 1360px containers, per-card stagger offsets, raw px spacing) was not used: Milo C2 as on adobe.com.
 18. **Move to /summit/** (2026-12-17, approved by AG): the 12 in-scope pages, nav, footer and pricing Terms fragments moved from `/drafts/summit/` to `/summit/` in `adobecom/da-bacom-events`, with links to match; previewed, not published. Speakers (online), Sponsors and Sponsors (online) are out of scope (dynamic data) and stay in `/drafts/summit/`.
+19. **Become a sponsor layout** (2026-12-18): as on the live page, the form and the video + "Why sponsor" text sit side by side in one `two-up` section (stacked on phones). The form is `Sponsor Form (panel)`, a light grey panel; the video and text are a `Base Card` (video as its media, so it keeps its 16:9 shape).
 
 **Status:** the 12 in-scope pages are in `adobecom/da-bacom-events` under `/summit/`, previewed and not published. QE uses Event-libs `summit-na` and stock Milo. Earlier copies, kept for reference and no longer updated:
 
@@ -128,7 +129,7 @@ In `Section Metadata` → `style`:
 | `Pricing Panel` | Row 1: title. Then one row per offer: name, then up to 4 prices |
 | `Quote Mosaic` | Row 1: quote and attribution. Row 2: three cells of photos |
 | `Count Up` | Empty block after the stat cards |
-| `Sponsor Form` | Row 1: heading and intro. Then `endpoint`, `event-host`, `subscription`, `redirect`, `consent` (and optional `error`) rows. Previews do a dry run; `?sponsor-form=live` sends for real |
+| `Sponsor Form (panel)` | Row 1: heading and intro. Then `endpoint`, `event-host`, `subscription`, `redirect`, `consent` (and optional `error`) rows. Previews do a dry run; `?sponsor-form=live` sends for real. `panel` (optional): a light grey panel with rounded corners. In a `two-up` section the form shows one field per row and a left-aligned intro |
 | `Promo Variants` | In the hero's section, after the hero Rich Content. One row per promo: `key` (the URL hash, without `#`) \| heading \| description (text and links). With `page#key` the hero shows that heading and description; the buttons stay. Never shows on its own |
 
 Details: event-libs blocks in `event-libs/v1/c2/blocks/<name>/docs/README.md`; Milo blocks in `libs/c2/blocks/<name>/` on Milo.

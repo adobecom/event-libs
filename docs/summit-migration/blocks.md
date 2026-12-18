@@ -84,7 +84,8 @@ Also on the branch:
 | Certification exams | **`FAQ Panel (nested)`** | certifications |
 | Course lists | **`FAQ Panel (courses, ids-full-day)`** / `(courses, ids-half-day)`: source ids `#full-day-<title>` | preconference |
 | Text over a photo band | `Rich Content (heading-3)` | hotels |
-| Video beside text | `Aside (media-first)` with an Adobe TV video | become-a-sponsor, thank-you |
+| Video beside text | `Aside (media-first)` with an Adobe TV video | thank-you |
+| Form beside video | One `container, two-up` section: `Sponsor Form (panel)` and a `Base Card` with the Adobe TV video as its media and the text below | become-a-sponsor |
 | Nav | C2 `global-navigation`; `universal-nav \| profile, appswitcher` on every page; Register pill; no hand-authored Sign in | all |
 | Footer | C2 `global-footer` event layout: Community, Resources, Event support, Sponsorship; Sign up; social; legal row; Adobe Summit wordmark | all |
 
