@@ -1,0 +1,156 @@
+.photo-tile.base-card.media-natural .media picture:not(.icon) img {
+  aspect-ratio: auto 4 / 3;
+  height: auto;
+}
+
+.photo-tile.base-card.media-portrait .media picture:not(.icon) img {
+  aspect-ratio: 309 / 377;
+}
+
+.photo-tile.base-card.is-overlay {
+  --photo-tile-duration: 0.85s;
+
+  overflow: hidden;
+  border-radius: var(--s2a-border-radius-16);
+  color: var(--s2a-color-content-knockout);
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .media {
+    grid-area: 1 / 1;
+  }
+
+  .media picture:not(.icon) img {
+    aspect-ratio: 400 / 582;
+  }
+
+  .foreground {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--s2a-spacing-sm);
+    background: linear-gradient(to bottom, var(--s2a-color-transparent-black-48), var(--s2a-color-transparent-black-00) 55%);
+  }
+
+  .foreground::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--s2a-color-transparent-black-88);
+    opacity: 0;
+    transition: opacity var(--photo-tile-duration) ease;
+  }
+
+  .foreground .eyebrow {
+    padding: var(--s2a-spacing-2xs);
+    border: 0.7px solid rgb(20 115 230 / 50%);
+    border-radius: 6.3px;
+    background: rgb(20 115 230 / 50%);
+    backdrop-filter: blur(20px);
+    color: var(--s2a-color-content-knockout);
+    font-size: var(--s2a-font-size-12);
+    font-weight: var(--s2a-font-weight-eyebrow);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  &.badge-light .foreground .eyebrow {
+    border-color: rgb(255 255 255 / 50%);
+    background: rgb(255 255 255 / 50%);
+    color: #000;
+  }
+
+  .foreground :is(h1, h2, h3, h4, h5, h6) {
+    margin: var(--s2a-spacing-2xs) 0;
+    color: var(--s2a-color-content-knockout);
+    font-size: var(--s2a-font-size-32);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .foreground ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    opacity: 0;
+    transition: opacity var(--photo-tile-duration) ease;
+  }
+
+  .foreground li {
+    padding-bottom: 6px;
+    color: var(--s2a-color-content-knockout);
+    font-size: var(--s2a-font-size-14);
+    font-weight: var(--s2a-font-weight-adobe-clean-medium);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  &:is(:hover, :focus-within, :focus-visible) .foreground::before,
+  &:is(:hover, :focus-within, :focus-visible) .foreground ul {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--s2a-color-focus-ring-default);
+    outline-offset: 2px;
+  }
+
+  @media (hover: none) {
+    .foreground::before {
+      opacity: 0.6;
+    }
+
+    .foreground ul {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .foreground {
+      padding: var(--s2a-spacing-md);
+    }
+
+    .foreground :is(h1, h2, h3, h4, h5, h6) {
+      margin: var(--s2a-spacing-xs) 0;
+      font-size: var(--s2a-font-size-42, 2.625rem);
+    }
+
+    .foreground li {
+      padding-bottom: var(--s2a-spacing-2xs);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foreground::before,
+    .foreground ul {
+      transition: none;
+    }
+  }
+}
+
+.photo-tile.base-card.featured.featured-stacked .foreground {
+  display: block;
+  padding: var(--s2a-spacing-md) var(--s2a-spacing-md) 0;
+
+  p:has(> a) {
+    display: block;
+  }
+
+  p:has(> a) a {
+    margin-top: var(--s2a-spacing-sm);
+  }
+}
+
+.photo-tile.base-card:has(.standalone-link) .foreground p a:not(.standalone-link, .con-button) {
+  position: relative;
+  z-index: 2;
+}
