@@ -12,7 +12,7 @@ Proof of concept: migrate summit.adobe.com (AEM Sites) into Document Authoring (
 2. Reuse blocks in this order: Milo, then event-libs. Prefer default content (headings, text, images, links).
 3. Build a new block only when nothing fits: C2 code in `event-libs/v1/c2/blocks/`, registered in `EVENT_BLOCKS_C2`.
 4. Give blocks and styles generic names that say what they do (`faq-panel`, not `summit-faq`), and check they don't clash with a Milo block.
-5. Follow the Milo C2 typography and spacing tokens. Keep Summit's opt-in block and section behavior in Event-libs for QE.
+5. Use the same Event-libs C2 tokens as existing events. Keep Summit's opt-in block and section behavior in Event-libs for QE.
 6. No block code in `da-events`; nothing for the POC is committed there.
 7. Push only to the applicable POC branch (`summit-na`, `summit-na-lean`, `ema-poc`). Never push to `dev`, `stage` or `main`.
 8. Upload to DA or preview only when asked; never publish live.

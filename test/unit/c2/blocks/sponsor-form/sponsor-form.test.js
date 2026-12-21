@@ -27,6 +27,22 @@ const submit = async (el) => {
   await new Promise((r) => { setTimeout(r, 0); });
 };
 
+describe('Sponsor form submission mode', () => {
+  it('sends by default only on the production site', () => {
+    expect(env.isLive({ hostname: 'business.adobe.com' })).to.be.true;
+    ['business.stage.adobe.com', 'forge-replay-preprod.adobe.io', 'main--da-bacom-events--adobecom.aem.page',
+      'localhost', 'business.adobe.com.example.org'].forEach((hostname) => {
+      expect(env.isLive({ hostname }), hostname).to.be.false;
+    });
+  });
+
+  it('allows intentional live testing on previews', () => {
+    const hostname = 'main--da-bacom-events--adobecom.aem.page';
+    expect(env.isLive({ hostname, search: '?sponsor-form=live' })).to.be.true;
+    expect(env.isLive({ hostname, search: '?sponsor-form=preview' })).to.be.false;
+  });
+});
+
 describe('C2 sponsor-form', () => {
   let el;
   let navigate;

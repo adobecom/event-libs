@@ -24,9 +24,9 @@ The values on the Summit QE build (`?eventlibs=summit-na`):
 | `spacing-xs` | 24 | 24 | 32 | Section intro → its own content |
 | `spacing-md` | 24 | 24 | 48 | More rows of the same group |
 | `spacing-lg` | 32 | 32 | 64 | Page-title intro → its content; FAQ groups |
-| `spacing-xl` | 40 | 80 | 128 | New topic; band edges; end of the page |
+| `spacing-xl` | 40 | 80 | 124 | New topic; band edges; end of the page |
 
-On adobe.com, `spacing-3xl` and `spacing-4xl` are also 128px from 1280px, so they're treated as `xl` here. Until event-libs `summit-na`, event-libs' token copy made `spacing-xl` 124px on event pages. It is now 128px, as in Milo.
+On adobe.com, `spacing-3xl` and `spacing-4xl` are also 128px from 1280px, so they're treated as `xl` here. Summit and MAX share the 124px Event-libs value for these gaps.
 
 ## What adobe.com does
 
@@ -64,7 +64,7 @@ Two consequences:
 
 Examples:
 
-- Become a sponsor: page intro → "Sponsorship interest form" (new topic) 128px; → "Why sponsor Adobe Summit" (new topic) 128px; then the footer after 128px.
+- Become a sponsor uses 124px between topics and before the footer on desktop.
 - Home: "Experience everything…" intro → first card row 32px; → featured card 48px; → next card row 48px.
 - Pricing: page intro → pass cards 64px; → pricing panels 48px.
 
@@ -72,9 +72,9 @@ Examples:
 
 The import applies the rules to every page (`summit-review-r1.js`, `normalizeSpacing`), so a re-import keeps them. The import decides which content starts a new topic (an `xl` top) and which rows belong to the same group (`md` / `lg`). The rule pass then sets all spacing tokens from that. Fragments (speaker bios, speaker grids) keep their own spacing.
 
-## Measured result
+## Original Milo measurements
 
-All 15 pages, gaps between the content of neighbouring sections:
+These measurements cover the original 15 pages. Recheck the 12 migrated pages with the shared Event-libs tokens during QA.
 
 | Pattern | 375 | 768 | 1440 |
 |---|---|---|---|

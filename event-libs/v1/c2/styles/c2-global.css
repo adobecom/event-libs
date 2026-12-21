@@ -3,7 +3,7 @@
 @import './tokens.css';
 
 @media (min-width: 768px) {
-  .summit-migration .milo-video {
+  :root:has(meta[name="foundation"][content="c2"]) .milo-video {
     border-radius: var(--s2a-border-radius-24, 24px);
     overflow: hidden;
     max-width: var(--s2a-layout-rich-media-content-measure-wide, 1192px);
@@ -88,7 +88,7 @@ main .section.photo-quote.container {
   }
 }
 
-main .section.base-card-section.row-gap-xl {
+.summit-migration main .section.base-card-section.row-gap-xl {
   row-gap: var(--s2a-spacing-2xl);
 }
 
@@ -97,7 +97,7 @@ main .section.base-card-section.row-gap-xl {
   z-index: 2;
 }
 
-main .section.nav-offset {
+.summit-migration main .section.nav-offset {
   border-block-start: var(--global-height-nav, 80px) solid transparent;
 
   > .section-background {
@@ -106,7 +106,7 @@ main .section.nav-offset {
 }
 
 @media (width < 768px) {
-  main .section.row-gap-xl[class*='grid-width-']:is(.two-up, .three-up, .four-up, .five-up, .six-up, .base-card-section) {
+  .summit-migration main .section.row-gap-xl[class*='grid-width-']:is(.two-up, .three-up, .four-up, .five-up, .six-up, .base-card-section) {
     display: grid;
   }
 }

@@ -49,11 +49,8 @@ const DEFAULT_ERROR = 'There was a problem submitting your data. Please try agai
 
 export const env = {
   navigate: (url) => window.location.assign(url),
-  isLive: () => {
-    if (new URLSearchParams(window.location.search).get('sponsor-form') === 'live') return true;
-    const host = window.location.hostname;
-    return !(/\.(aem|hlx)\.(page|live)$/.test(host) || host === 'localhost' || host === '127.0.0.1');
-  },
+  isLive: ({ hostname, search } = window.location) => hostname === 'business.adobe.com'
+    || new URLSearchParams(search).get('sponsor-form') === 'live',
 };
 
 function readConfig(el) {

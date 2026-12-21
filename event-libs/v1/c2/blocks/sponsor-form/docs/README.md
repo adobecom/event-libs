@@ -30,4 +30,4 @@ First name, last name, title, email, phone, company name, company type, area of 
 
 ## Previews
 
-On aem.page, aem.live, hlx.page, hlx.live and localhost the form validates and goes to `redirect` without sending or logging personal information. Add `?sponsor-form=live` only when intentionally testing live submission. Live submission requires `endpoint`, `event-host`, and `redirect`; without them it sends nothing and displays the submission error.
+Only `business.adobe.com` submits live by default. All other hosts, including staging and previews, validate and redirect without sending the lead or email subscription. `?sponsor-form=live` explicitly enables both requests for intentional testing. Live submissions require `endpoint`, `event-host`, and `redirect`.

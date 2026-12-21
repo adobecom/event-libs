@@ -7,9 +7,6 @@
    sessions-guide imported its own standalone copy (sessions-guide-tokens.css) until it
    migrated to this shared file; that local copy is gone now, this is the only one.
 
-   Milo C2 pages: rules use :where(:root) so the tokens Milo defines (libs/c2/styles/styles.css)
-   win whatever the load order.
-
    Local extensions beyond the package:
      - Full font-family stacks (package ships single font name only)
      - --s2a-router-card-*, --s2a-app-card-*, --s2a-product-lockup-*,
@@ -21,7 +18,7 @@
    Primitive Tokens
    Source: tokens.primitives.css
    ========================================= */
-   :where(:root) {
+   :root {
     /* Color — Gray */
     --s2a-color-gray-25: #fff;
     --s2a-color-gray-50: #f8f8f8;
@@ -229,7 +226,6 @@
     --s2a-spacing-80: 80px;
     --s2a-spacing-96: 96px;
     --s2a-spacing-124: 124px;
-    --s2a-spacing-128: 128px;
     --s2a-spacing-160: 160px;
     --s2a-spacing-240: 240px;
 
@@ -337,7 +333,7 @@
     /* Layout */
     --s2a-layout-sm: var(--s2a-spacing-80);
     --s2a-layout-md: var(--s2a-spacing-96);
-    --s2a-layout-lg: var(--s2a-spacing-128);
+    --s2a-layout-lg: var(--s2a-spacing-124);
     --s2a-layout-xl: var(--s2a-spacing-160);
     --s2a-layout-2xl: var(--s2a-spacing-240);
 
@@ -421,7 +417,7 @@ html:root {
    Semantic Color Tokens — Light Mode
    Source: tokens.semantic.light.css
    ========================================= */
-:where(:root),
+:root,
 :root[data-theme="light"] {
     --s2a-color-background-default: var(--s2a-color-gray-25);
     --s2a-color-background-subtle: var(--s2a-color-gray-50);
@@ -708,7 +704,7 @@ html:root {
 
 /* Tablet — 1024px+ */
 @media (min-width: 1024px) {
-    :where(:root) {
+    :root {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);
         --s2a-viewport-vertical-padding-2xs: var(--s2a-spacing-xl);
         --s2a-viewport-vertical-padding-xs: var(--s2a-spacing-2xl);
@@ -786,7 +782,7 @@ html:root {
 
 /* Desktop — 1280px+ */
 @media (min-width: 1280px) {
-    :where(:root) {
+    :root {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);
         --s2a-viewport-vertical-padding-2xs: var(--s2a-spacing-xl);
         --s2a-viewport-vertical-padding-xs: var(--s2a-spacing-4xl);
@@ -862,9 +858,9 @@ html:root {
     }
 }
 
-/* HD — 1440px+ */
-@media (min-width: 1440px) {
-    :where(:root) {
+/* HD — 1441px+ */
+@media (min-width: 1441px) {
+    :root {
         --s2a-viewport-vertical-padding-none: var(--s2a-spacing-none);
         --s2a-viewport-vertical-padding-2xs: var(--s2a-spacing-xl);
         --s2a-viewport-vertical-padding-xs: var(--s2a-spacing-4xl);

@@ -125,10 +125,13 @@ describe('event-carousel', () => {
 
       [[390, '16px'], [800, '24px'], [1440, '12px']].forEach(([width, gutter]) => {
         it(`runs the track edge to edge and starts the first card after the ${gutter} gutter at ${width}px`, async () => {
+          const card = document.querySelector('.base-card');
+          card.after(card.cloneNode(true), card.cloneNode(true));
+          await setViewport({ width, height: 800 });
           await init(document.querySelector('.event-carousel'));
           const track = document.querySelector('.carousel-track');
           const [first, second] = track.querySelectorAll(':scope > .base-card');
-          await setViewport({ width, height: 800 });
+          expect(track.scrollWidth).to.be.greaterThan(track.clientWidth);
           const style = getComputedStyle(track);
           expect(style.marginLeft).to.equal('0px');
           expect(style.paddingLeft).to.equal('0px');

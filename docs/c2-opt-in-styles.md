@@ -1,6 +1,6 @@
 # C2 page styles
 
-Pages follow the stock Milo C2 typography and spacing tokens. The Summit QE build adds opt-in Event-libs blocks and styles without a Milo branch override.
+Summit uses stock Milo with the same Event-libs C2 tokens, breakpoints and video styles as MAX. QA should flag any Summit-specific differences for review.
 
 Test with `?eventlibs=summit-na`.
 
@@ -18,8 +18,8 @@ Existing Summit content using `Base Card` with one of these layouts, `Tabs (fit)
 
 | Class | What it does | How to author |
 |---|---|---|
-| `row-gap-xl` | 40px between Base Card and Photo Tile rows, including stacked rows on mobile | `style \| …, row-gap-xl` |
-| `nav-offset` | Offsets the first content section below the overlay navigation, with the background extending behind it | `style \| …, nav-offset` |
+| `row-gap-xl` | On Summit, 40px between Base Card and Photo Tile rows, including stacked rows on mobile | `style \| …, row-gap-xl` |
+| `nav-offset` | On Summit, offsets the first content section below the overlay navigation, with the background extending behind it | `style \| …, nav-offset` |
 | `parallax-text-reveal` | Reveals rich-content items on scroll without shifting the section; off for reduced motion | `style \| …, parallax-text-reveal` |
 | `photo-quote` | Quote banner over a background photo, Summit sizes | `style \| …, photo-quote` |
 | `garage-door-no-shift` | A garage-door photo band that ends the page doesn't shift (no footer overlap) | `style \| …, parallax-garage-door-reveal, garage-door-no-shift` |

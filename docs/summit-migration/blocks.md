@@ -4,7 +4,7 @@ What each Summit page pattern uses. Everything is stock Milo C2 unless marked **
 
 - **event-libs blocks:** `event-libs/v1/c2/blocks/<name>/docs/README.md`.
 - **QE blocks and section styles:** `photo-tile`, `fit-tab`, and `picture-ticker` are Event-libs blocks; `row-gap-xl`, `nav-offset`, and `parallax-text-reveal` use stock Section Metadata. See [C2 opt-in styles](../c2-opt-in-styles.md).
-- **Typography and spacing:** follow the Milo C2 tokens, as adobe.com renders them (design team, 2026-12-16); no overrides.
+- **Typography and spacing:** use the shared Event-libs C2 tokens. QA should flag differences from the original Milo design reference.
 - **Design review round 1:** the rules from the Summit 27 pre-event review are in [authoring.md](authoring.md#design-review-rules). This page lists what each pattern uses after that review.
 
 ## Report
