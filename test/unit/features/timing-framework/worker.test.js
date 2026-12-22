@@ -1183,6 +1183,57 @@ describe('TimingWorker', () => {
       expect(worker.nextScheduleItem.pathToFragment).to.equal('/post');
     });
 
+    // /live overruns into the slot of /next, whose stream isn't live; /later is hours away.
+    const overrunIntoDeadSlot = () => {
+      const now = Date.now();
+      return link([
+        { toggleTime: now - 3000, pathToFragment: '/pre' },
+        { toggleTime: now - 2000, pathToFragment: '/live', mobileRider: { sessionId: 'live1' } },
+        { toggleTime: now - 1000, pathToFragment: '/next', mobileRider: { sessionId: 'next1' } },
+        { toggleTime: now + 6 * 3600000, pathToFragment: '/later' },
+      ]);
+    };
+
+    it('should hold a live MR item when the next due MR item is not live, until its stream ends', async () => {
+      const [first] = overrunIntoDeadSlot();
+      const store = new Map([['live1', true], ['next1', false]]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', store);
+
+      await worker.runTimer();
+      await worker.runTimer();
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/live']);
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/next');
+
+      store.set('live1', false);
+      await worker.runTimer();
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/live', '/later']);
+    });
+
+    it('should hold the live MR item on page load when positioned on a due MR item that is not live', async () => {
+      const [first] = overrunIntoDeadSlot();
+      worker.plugins.set('mobileRider', new Map([['live1', true], ['next1', false]]));
+      worker.testingManager.init({ serverTime: String(Date.now()) });
+
+      await worker.initializeSchedule(first);
+      await clock.tickAsync(3000);
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/live']);
+    });
+
+    it('should ignore a live stream and follow toggleTime with avoidStreamEndFlag', async () => {
+      const [first] = overrunIntoDeadSlot();
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', new Map([['live1', true], ['next1', false]]));
+      worker.testingManager.init({ avoidStreamEndFlag: 'true' });
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/next']);
+    });
+
     it('should fall through a due MR item whose stream is not live', async () => {
       const now = Date.now();
       const [first] = link([

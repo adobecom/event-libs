@@ -345,7 +345,15 @@ class TimingWorker {
     return !avoidingStreamEnd && !isActive;
   }
 
+  // True while the current item's MR stream is still running (overrun), which holds the schedule.
+  isCurrentStreamLive() {
+    const sessionId = this.currentScheduleItem?.mobileRider?.sessionId;
+    if (!sessionId || this.testingManager.shouldAvoidStreamEnd()) return false;
+    return Boolean(this.plugins.get('mobileRider')?.get(sessionId));
+  }
+
   async advancePastInactiveMrSlots() {
+    if (this.isCurrentStreamLive()) return;
     while (this.nextScheduleItem && await this.shouldSkipInactiveMrSlot(this.nextScheduleItem)) {
       this.currentScheduleItem = { ...this.nextScheduleItem };
       this.nextScheduleItem = this.nextScheduleItem.next;

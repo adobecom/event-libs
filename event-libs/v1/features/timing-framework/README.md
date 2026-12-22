@@ -203,6 +203,7 @@ load, status only changes through the player's `streamend` event.
 
 - Worker **stays** on the current MR fragment until the stream ends.
 - Schedule clock alone does not force the transition.
+- This also holds when the next slot is an MR slot that is due but not live: it is not skipped while the current stream runs.
 
 #### Natural stream-end underrun (`liveStreamEnd`)
 

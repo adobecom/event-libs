@@ -85,7 +85,7 @@ Important transition semantics:
 - An active current MR stream holds its slot past the next scheduled time
   (overrun). An ended current MR stream can advance early (underrun).
 - Inactive MR slots whose time has passed are walked past before content is
-  posted. Future MR slots are not entered early solely because status is known;
+  posted, unless the current slot's stream is still live (overrun wins). Future MR slots are not entered early solely because status is known;
   current-stream underrun is the exception.
 - `metadata` is an **array** of `{ key, expectedValue }` conditions. The plugin
   resolves keys with `parseMetadataPath()`. With a metadata store present, all
@@ -122,5 +122,6 @@ iframes) always write the lowercase `servertime` that external players expect.
 Chrono-box passes the value to workers as `testingData.serverTime`, so deployed
 `worker-traditional.js` copies keep working. These switches are not
 production-environment gated. Never leave QA parameters on production links.
-See [testing](testing.md): unit tests import the module worker, not the deployed
-traditional entry, so parity and actual browser worker loading need attention.
+See [testing](testing.md): most unit tests import the module worker;
+`worker-traditional.test.js` runs the deployed traditional entry as a real Worker
+for catch-up and overrun only, so other parity still needs attention.
