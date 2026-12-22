@@ -1,6 +1,6 @@
 import { expect } from '@esm-bundle/chai';
 import {
-  fetchLiveStatus, MAX_UNKNOWN_ID_RETRIES, UNKNOWN_ID_RECHECK_MS,
+  fetchLiveStatus, MAX_UNKNOWN_ID_RETRIES, UNKNOWN_ID_RECHECK_MS, MediaStatusError, parseRetryAfter,
 } from '../../../../event-libs/v1/services/sessions/mobile-rider.js';
 
 describe('services/sessions/mobile-rider', () => {
@@ -28,6 +28,30 @@ describe('services/sessions/mobile-rider', () => {
     expect(result.active).to.be.instanceOf(Set).and.have.lengthOf(0);
     expect(result.inactive).to.be.instanceOf(Set).and.have.lengthOf(0);
     expect(lastRequest).to.be.null;
+  });
+
+  it('throws a MediaStatusError with the status and Retry-After so the poller can back off', async () => {
+    window.fetch = async () => ({
+      ok: false, status: 429, headers: new Headers({ 'Retry-After': '120' }), json: async () => ({}),
+    });
+    let caught;
+    try {
+      await fetchLiveStatus(['rl-1'], 'prod');
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).to.be.instanceOf(MediaStatusError);
+    expect(caught.message).to.equal('Mobile Rider media-status fetch failed: 429');
+    expect(caught.status).to.equal(429);
+    expect(caught.retryAfterMs).to.equal(120_000);
+  });
+
+  it('parses Retry-After seconds and HTTP dates', () => {
+    const now = Date.UTC(2026, 10, 30, 12, 0, 0);
+    expect(parseRetryAfter('90', now)).to.equal(90_000);
+    expect(parseRetryAfter(new Date(now + 45_000).toUTCString(), now)).to.equal(45_000);
+    expect(parseRetryAfter('soon', now)).to.be.null;
+    expect(parseRetryAfter(null, now)).to.be.null;
   });
 
   it('hits the production load-balanced host for env "prod" (MWPW-211385)', async () => {

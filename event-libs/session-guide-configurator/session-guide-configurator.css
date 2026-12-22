@@ -869,3 +869,94 @@
   font-size: 13px;
   list-style: none;
 }
+
+/* Scheduled recommendations (time windows) */
+.sgc-schedule-editor__list {
+  list-style: none;
+  margin: 0 0 var(--sgc-spacing-sm);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sgc-spacing-sm);
+}
+
+.sgc-schedule-editor__window {
+  border: 1px solid var(--sgc-color-border);
+  border-radius: var(--sgc-border-radius-sm);
+  background: var(--sgc-color-background);
+}
+
+.sgc-schedule-editor__summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sgc-spacing-sm);
+  padding: var(--sgc-spacing-sm);
+  cursor: pointer;
+}
+
+.sgc-schedule-editor__summary:focus-visible {
+  outline: 2px solid var(--sgc-color-primary);
+  outline-offset: 2px;
+}
+
+.sgc-schedule-editor__name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.sgc-schedule-editor__range {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--sgc-color-text-secondary);
+}
+
+.sgc-schedule-editor__status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--sgc-color-border);
+  color: var(--sgc-color-text-secondary);
+}
+
+.sgc-schedule-editor__status--active-now {
+  border-color: var(--sgc-color-success);
+  background: var(--sgc-color-success-bg);
+  color: var(--sgc-color-success);
+}
+
+.sgc-schedule-editor__status--incomplete {
+  border-color: var(--sgc-color-error);
+  color: var(--sgc-color-error);
+}
+
+.sgc-schedule-editor__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sgc-spacing-sm);
+  padding: 0 var(--sgc-spacing-sm) var(--sgc-spacing-sm);
+}
+
+.sgc-schedule-editor__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sgc-spacing-sm);
+}
+
+.sgc-schedule-editor__field {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 200px;
+}
+
+.sgc-schedule-editor__field .sgc-editor__field-label {
+  margin-bottom: 4px;
+}
+
+.sgc-schedule-editor__actions {
+  display: flex;
+  gap: var(--sgc-spacing-sm);
+  justify-content: flex-end;
+}

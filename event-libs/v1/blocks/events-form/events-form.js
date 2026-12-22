@@ -1,4 +1,4 @@
-import { deleteAttendeeFromEvent, registerForEvent, getRsvpErrorDetails, getAttendee, getEvent, getCampaign, registerForSessionTime } from '../../utils/esp-controller.js';
+import { deleteAttendeeFromEvent, registerForEvent, getRsvpErrorDetails, getAttendee, getEvent, getCampaign, registerForSessionTime, isEventAtCapacity, isWaitlistingEnabled } from '../../utils/esp-controller.js';
 import BlockMediator from '../../deps/block-mediator.min.js';
 import { signIn, decorateEvent } from '../../utils/decorate.js';
 import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage, getRsvpTokenAlreadyRegisteredMessage, getRsvpInvalidSubmissionMessage, getRsvpFieldErrorMessage, getRsvpDeclinedMessage, getMultiSelectMoreSuffixMessage } from '../../utils/dictionary-manager.js';
@@ -335,16 +335,16 @@ export async function getFullState(eventId) {
     return { full: false, waitlistEnabled: false, usedCampaign: false };
   }
 
-  const { isFull, allowWaitlisting, attendeeCount, attendeeLimit } = eventObj.data;
-  full = isFull || (!allowWaitlisting && +attendeeCount >= +attendeeLimit);
-  waitlistEnabled = allowWaitlisting;
+  full = isEventAtCapacity(eventObj.data);
+  waitlistEnabled = isWaitlistingEnabled(eventObj);
 
   const campaignId = new URLSearchParams(window.location.search).get('campaign');
   if (campaignId && CAMPAIGN_ID_PATTERN.test(campaignId)) {
     const campaignInfo = await getCampaign(eventId, campaignId);
     if (campaignInfo.ok && campaignInfo.data.attendeeLimit != null) {
       const { attendeeLimit: campLimit, attendeeCount: campCount, waitlistAttendeeCount } = campaignInfo.data;
-      full = campLimit === campCount
+      // a campaign with room can't make a full event registrable: ESP checks event capacity too
+      full = full || campLimit === campCount
         || (campLimit > campCount && waitlistAttendeeCount > 0);
       usedCampaign = true;
     }
@@ -353,10 +353,7 @@ export async function getFullState(eventId) {
   return { full, waitlistEnabled, usedCampaign };
 }
 
-export function isWaitlistingEnabled(eventObj) {
-  const { allowWaitlisting } = eventObj?.data || {};
-  return allowWaitlisting === true || allowWaitlisting === 'true';
-}
+export { isWaitlistingEnabled };
 
 async function getFullMessageKey(waitlistErrorKey, noWaitlistErrorKey) {
   const eventObj = await getEvent(getMetadata('event-id'));

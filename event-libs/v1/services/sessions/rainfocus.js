@@ -42,20 +42,29 @@ function buildUrl(rfApiUrl, endpoint, params) {
   return url.toString();
 }
 
-async function rawFetch(rfApiUrl, endpoint, params) {
+// timeoutMs aborts a stalled request, including its body download.
+async function rawFetch(rfApiUrl, endpoint, params, { timeoutMs } = {}) {
   const url = buildUrl(rfApiUrl, endpoint, params);
-  let resp;
+  // Not AbortSignal.timeout(): it's Safari 16+ and throws on older browsers.
+  const controller = timeoutMs ? new AbortController() : null;
+  const timer = controller && setTimeout(() => controller.abort(), timeoutMs);
   try {
-    resp = await fetch(url);
-  } catch (err) {
-    logError('rainfocus', `network error calling ${endpoint}`, err);
-    throw err;
+    let resp;
+    try {
+      resp = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    } catch (err) {
+      logError('rainfocus', `network error calling ${endpoint}`, err);
+      throw err;
+    }
+    // Status only: the request URL carries the RF auth token.
+    if (!resp.ok) {
+      logWarning('rainfocus', `${endpoint} request failed with status ${resp.status}`);
+      throw new Error(`RainFocus API request failed with status ${resp.status}`);
+    }
+    return await resp.json();
+  } finally {
+    clearTimeout(timer);
   }
-  if (!resp.ok) {
-    logWarning('rainfocus', `${endpoint} request failed`, resp);
-    throw new Error(`RainFocus API request failed with status ${resp.status}`);
-  }
-  return resp.json();
 }
 
 // Distinguishes RF's not-registered rejection from other write failures.
@@ -94,13 +103,15 @@ export async function fetchAuthToken(clientId, rfApiProfileId, rfApiUrl) {
 }
 
 // Schedule + favorites in one request. A populated loggedInUser is the registration signal.
-export async function fetchMyData(rfAuthToken, rfApiProfileId, rfApiUrl) {
+// favoritesKnown is false when RF omitted sessionInterests, so an empty list isn't proof of none.
+export async function fetchMyData(rfAuthToken, rfApiProfileId, rfApiUrl, { timeoutMs } = {}) {
   const data = await rawFetch(rfApiUrl, ENDPOINTS.MY_DATA, {
     rfApiProfileId, rfAuthToken, rfWidgetId: RF_WIDGET_ID,
-  });
+  }, { timeoutMs });
   return {
     scheduled: data?.mySchedule ?? [],
     favorited: data?.sessionInterests ?? [],
+    favoritesKnown: Array.isArray(data?.sessionInterests),
     loggedInUser: data?.loggedInUser ?? null,
   };
 }
