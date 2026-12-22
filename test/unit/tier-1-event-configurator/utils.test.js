@@ -1,6 +1,7 @@
 import { expect } from '@esm-bundle/chai';
 import {
   extractTrackIconSlug, extractProductIconSlug, syncIconConfigWithCatalog, buildSessionAuthorEntry,
+  zonedDateTimeToEpochMs, epochMsToZonedDateTimeLocal, zonedDateTimeExists,
 } from '../../../event-libs/tier-1-event-configurator/utils.js';
 
 describe('tier-1-event-configurator/utils extractTrackIconSlug', () => {
@@ -230,5 +231,39 @@ describe('tier-1-event-configurator/utils buildSessionAuthorEntry', () => {
   it('omits description when the session has none', () => {
     const entry = buildSessionAuthorEntry(baseSession(), [], {});
     expect(entry).to.not.have.property('description');
+  });
+});
+
+describe('tier-1 utils/zonedDateTimeToEpochMs on DST-change days', () => {
+  // America/Los_Angeles: 2026-03-08 springs forward at 02:00, 2026-11-01 falls back at 02:00.
+  const cases = [
+    ['2026-03-08T03:30', '2026-03-08T10:30:00.000Z'],
+    ['2026-03-08T09:00', '2026-03-08T16:00:00.000Z'],
+    ['2026-11-01T05:00', '2026-11-01T13:00:00.000Z'],
+    ['2026-06-15T09:00', '2026-06-15T16:00:00.000Z'],
+  ];
+
+  cases.forEach(([local, utc]) => {
+    it(`stores ${local} Pacific as ${utc} and shows it back unchanged`, () => {
+      const ms = zonedDateTimeToEpochMs(local);
+      expect(new Date(ms).toISOString()).to.equal(utc);
+      expect(epochMsToZonedDateTimeLocal(ms)).to.equal(local);
+    });
+  });
+});
+
+describe('tier-1 utils/zonedDateTimeExists', () => {
+  it('is false inside the spring-forward gap, which zonedDateTimeToEpochMs would move', () => {
+    expect(zonedDateTimeExists('2026-03-08T02:30')).to.be.false;
+    expect(zonedDateTimeExists('2026-03-08T02:00')).to.be.false;
+  });
+
+  it('is true for ordinary times, both sides of the gap, and the repeated fall-back hour', () => {
+    ['2026-03-08T01:59', '2026-03-08T03:00', '2026-11-01T01:30', '2026-06-15T09:00']
+      .forEach((t) => expect(zonedDateTimeExists(t), t).to.be.true);
+  });
+
+  it('is false for an empty value', () => {
+    expect(zonedDateTimeExists('')).to.be.false;
   });
 });

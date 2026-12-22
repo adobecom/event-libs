@@ -266,7 +266,10 @@ export function zonedDateTimeToEpochMs(localDateTimeStr, timeZone = EVENT_AUTHOR
   const [year, month, day] = datePart.split('-').map(Number);
   const [hour, minute] = (timePart || '00:00').split(':').map(Number);
   const guessUtcMs = Date.UTC(year, month - 1, day, hour, minute);
-  const offsetMinutes = getTimezoneOffsetMinutes(timeZone, new Date(guessUtcMs));
+  // The offset must be the one in effect at the target instant, not at the naive UTC guess:
+  // on DST-change mornings those differ, which used to save the time an hour off.
+  const firstPassMs = guessUtcMs - getTimezoneOffsetMinutes(timeZone, new Date(guessUtcMs)) * 60000;
+  const offsetMinutes = getTimezoneOffsetMinutes(timeZone, new Date(firstPassMs));
   return guessUtcMs - offsetMinutes * 60000;
 }
 
@@ -282,6 +285,14 @@ export function epochMsToZonedDateTimeLocal(epochMs, timeZone = EVENT_AUTHORING_
     minute: '2-digit',
   }).formatToParts(new Date(epochMs)).reduce((acc, p) => ({ ...acc, [p.type]: p.value }), {});
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+// False for wall times that never happen in timeZone (the spring-forward gap, e.g. 02:30 on a
+// DST start day), which zonedDateTimeToEpochMs would otherwise silently move to another time.
+export function zonedDateTimeExists(localDateTimeStr, timeZone = EVENT_AUTHORING_TIMEZONE) {
+  if (!localDateTimeStr) return false;
+  const ms = zonedDateTimeToEpochMs(localDateTimeStr, timeZone);
+  return epochMsToZonedDateTimeLocal(ms, timeZone) === localDateTimeStr.slice(0, 16);
 }
 
 export function formatUpdatedTime(isoString) {

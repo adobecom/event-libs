@@ -620,12 +620,39 @@ function parseRegularPath(path, extraData = {}) {
   return currentValue || extraData[path] || '';
 }
 
+const TAB_ID_KEY = 'chrono-box-tab-id';
+let pageTabId = null;
+
+function createTabId() {
+  if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+/**
+ * Per-tab ID shared by chrono-box (sent to the worker) and the timing plugin stores
+ * (stamped on BroadcastChannel messages). Never throws: if the sessionStorage key is
+ * missing it re-persists this page's ID (so it still matches the worker's), and if
+ * sessionStorage is unavailable the ID lives in memory for the life of the page.
+ * @returns {string}
+ */
 export function getCurrentTabId() {
-  const tabId = sessionStorage.getItem('chrono-box-tab-id');
-  if (!tabId) {
-    throw new Error('tabId not found in sessionStorage. Ensure chrono-box is initialized first.');
+  try {
+    const storedTabId = sessionStorage.getItem(TAB_ID_KEY);
+    if (storedTabId) {
+      pageTabId = storedTabId;
+      return storedTabId;
+    }
+  } catch {
+    // sessionStorage unavailable (privacy mode, SecurityError): fall back to memory.
   }
-  return tabId;
+
+  if (!pageTabId) pageTabId = createTabId();
+  try {
+    sessionStorage.setItem(TAB_ID_KEY, pageTabId);
+  } catch {
+    // Keep the in-memory ID only.
+  }
+  return pageTabId;
 }
 
 /**
