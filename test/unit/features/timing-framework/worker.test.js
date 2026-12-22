@@ -1223,6 +1223,41 @@ describe('TimingWorker', () => {
       expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/live']);
     });
 
+    it('should recover the position when a fast local clock ran the first tick to the end of the schedule', async () => {
+      const MIN = 60000;
+      const realTime = Date.parse('2026-11-10T12:00:00Z');
+      const [first] = link([
+        { toggleTime: realTime - 60 * MIN, pathToFragment: '/pre' },
+        { toggleTime: realTime + 15 * MIN, pathToFragment: '/s1', mobileRider: { sessionId: 's1' } },
+        { toggleTime: realTime + 45 * MIN, pathToFragment: '/s2', mobileRider: { sessionId: 's2' } },
+        { toggleTime: realTime + 75 * MIN, pathToFragment: '/s3', mobileRider: { sessionId: 's3' } },
+        { toggleTime: realTime + 105 * MIN, pathToFragment: '/post' },
+      ]);
+      worker.plugins.set('mobileRider', new Map([['s1', false], ['s2', false], ['s3', false]]));
+      // The first tick's time request returns before the one that validates the start position.
+      const timeResponse = { text: async () => String(realTime / 1000) };
+      mockFetch.onFirstCall().resolves(timeResponse);
+      mockFetch.callsFake(() => new Promise((resolve) => { setTimeout(() => resolve(timeResponse), 200); }));
+      clock.setSystemTime(realTime + 50 * MIN);
+
+      worker.initializeSchedule(first);
+      await clock.tickAsync(5000);
+
+      expect(mockPostMessage.lastCall.args[0].pathToFragment).to.equal('/pre');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/s1');
+    });
+
+    it('should stop polling on the last item once the start position is validated', async () => {
+      const [first] = link([{ toggleTime: 0, pathToFragment: '/only' }]);
+      worker.testingManager.init({ serverTime: String(Date.now()) });
+
+      worker.initializeSchedule(first);
+      await clock.tickAsync(5000);
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(clock.countTimers()).to.equal(0);
+    });
+
     it('should ignore a live stream and follow toggleTime with avoidStreamEndFlag', async () => {
       const [first] = overrunIntoDeadSlot();
       worker.nextScheduleItem = first;

@@ -85,8 +85,9 @@ Important transition semantics:
 - An active current MR stream holds its slot past the next scheduled time
   (overrun). An ended current MR stream can advance early (underrun).
 - Inactive MR slots whose time has passed are walked past before content is
-  posted, unless the current slot's stream is still live (overrun wins). Future MR slots are not entered early solely because status is known;
-  current-stream underrun is the exception.
+  posted, unless the current slot's stream is still live (overrun wins). Future
+  MR slots are not entered early solely because status is known; current-stream
+  underrun is the exception.
 - `metadata` is an **array** of `{ key, expectedValue }` conditions. The plugin
   resolves keys with `parseMetadataPath()`. With a metadata store present, all
   conditions must match; no expected value means a non-empty value is enough.

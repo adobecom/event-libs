@@ -9,6 +9,7 @@ class TimingWorker {
     this.currentScheduleItem = null;
     this.nextScheduleItem = null;
     this.previouslySentItem = null;
+    this.isValidatingPosition = false;
     this.testingManager = new TestingManager();
 
     // Time management properties - optimized for scale
@@ -445,7 +446,9 @@ class TimingWorker {
       this.previouslySentItem = itemToSend;
     }
 
-    if (!this.nextScheduleItem) return;
+    // Keep polling past the last item until the start position is validated: a wrong local clock
+    // can run the first tick to the end, and the correction needs another tick to apply.
+    if (!this.nextScheduleItem && !this.isValidatingPosition) return;
 
     // Stop polling only if time is frozen (timing param) - serverTime and avoidStreamEndFlag should continue polling
     if (this.testingManager.isFrozen()) return;
@@ -509,12 +512,15 @@ class TimingWorker {
     if (!this.nextScheduleItem) return;
 
     // Start timer immediately - first tick will validate with authoritative time
+    this.isValidatingPosition = true;
     this.runTimer();
 
     // Background validation: Ensure we're on the correct schedule item
     // This will self-correct within 0.5-1.5 seconds if wall clock was inaccurate
     this.validateSchedulePosition(schedule).catch(() => {
       // Validation failed - timer will still run and self-correct on next tick
+    }).finally(() => {
+      this.isValidatingPosition = false;
     });
   }
 
