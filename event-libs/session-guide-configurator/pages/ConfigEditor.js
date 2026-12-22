@@ -12,6 +12,7 @@ import { getDisplayTitle, copyRowLinkWithToast } from '../utils.js';
 import SwimlaneOrderEditor from '../components/SwimlaneOrderEditor.js';
 import FiltersEditor from '../components/FiltersEditor.js';
 import RecommendedSessionsEditor from '../components/RecommendedSessionsEditor.js';
+import RecommendationScheduleEditor from '../components/RecommendationScheduleEditor.js';
 import LoadingInline from '../components/LoadingInline.js';
 
 export default function ConfigEditor() {
@@ -273,7 +274,7 @@ export default function ConfigEditor() {
 
       <section class="sgc-editor__section">
         <h2>Recommended Sessions</h2>
-        <p class="sgc-editor__section-hint">Fills the live carousel when nothing is currently live, and the on-demand view's featured row. Falls back to a randomized selection of the day's sessions when nothing is picked here.</p>
+        <p class="sgc-editor__section-hint">The default list. Fills the live carousel when nothing is currently live (each session only on its own day), and the on-demand view's featured row. Used whenever no scheduled time window below is active. Falls back to a randomized selection of the day's sessions when nothing is picked here.</p>
         ${isLoadingSessions && html`<${LoadingInline} label="Loading sessions…" />`}
         ${sessionsError && html`<p class="sgc-editor__error">${sessionsError}</p>`}
         ${!isLoadingSessions && !sessionsError && html`
@@ -283,6 +284,22 @@ export default function ConfigEditor() {
             tracks=${primaryTracks} \
             recommendedSessions=${activeConfig.config.recommendedSessions} \
             onChange=${(next) => updateConfigField('recommendedSessions', next)} \
+          />
+        `}
+      </section>
+
+      <section class="sgc-editor__section">
+        <h2>Scheduled recommendations</h2>
+        <p class="sgc-editor__section-hint">Optional. While a time window is active, its sessions replace the default list in Recommended, in the order shown here. If several windows overlap, their sessions are combined in list order without duplicates. A window's sessions show regardless of the day they air, on the day tab for today (or the first day before the event) and in On demand. The live carousel still shows Recommended only when nothing is live.</p>
+        ${isLoadingSessions && html`<${LoadingInline} label="Loading sessions…" />`}
+        ${sessionsError && html`<p class="sgc-editor__error">${sessionsError}</p>`}
+        ${!isLoadingSessions && !sessionsError && html`
+          <${RecommendationScheduleEditor} \
+            schedule=${activeConfig.config.recommendationSchedule} \
+            sessions=${sessions} \
+            sessionTimes=${sessionTimes} \
+            tracks=${primaryTracks} \
+            onChange=${(next) => updateConfigField('recommendationSchedule', next)} \
           />
         `}
       </section>

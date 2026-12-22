@@ -201,4 +201,38 @@ describe('LiveUpcomingView', () => {
     expect(html).to.include('No sessions scheduled for this day.');
     expect(html).to.not.include('No results match your current selection.');
   });
+
+  // MWPW-214345: a window's sessions show on the current day tab while it's active, even
+  // when they air on another day (nothing on this tab would otherwise fill Recommended).
+  describe('scheduled recommendations', () => {
+    const NEXT_WEEK = {
+      ...UPCOMING_SESSION, id: 'next-week', startTimeUtc: h(24 * 7), endTimeUtc: h(24 * 7 + 1),
+    };
+    const NOW_DAY = fmt(Date.now());
+    const NEXT_WEEK_DAY = fmt(Date.parse(NEXT_WEEK.startTimeUtc));
+    const windowFrom = (startHours, endHours) => [{
+      id: 'w', label: '', startMs: Date.now() + startHours * 3_600_000, endMs: Date.now() + endHours * 3_600_000, sessionIds: ['next-week'],
+    }];
+
+    function render(schedule, activeDay = NOW_DAY) {
+      const store = makeStore([NEXT_WEEK], activeDay, { eventDays: [NOW_DAY, NEXT_WEEK_DAY] });
+      store.SessionGuideContext._current.state.guideConfig = { ...BASE_CONFIG, recommendationSchedule: schedule };
+      return buildLiveUpcomingView(preact, store)({});
+    }
+
+    it('shows Recommended on the current day tab while a window is active', () => {
+      expect(render(windowFrom(-1, 1))).to.include('sg-carousel-section--recommended');
+    });
+
+    it('stops once the window has ended, or before it starts', () => {
+      expect(render(windowFrom(-2, -1))).to.not.include('sg-carousel-section--recommended');
+      expect(render(windowFrom(1, 2))).to.not.include('sg-carousel-section--recommended');
+    });
+
+    it('still hides Recommended while something is live', () => {
+      const store = makeStore([LIVE_SESSION, NEXT_WEEK], TODAY, { eventDays: [TODAY, NEXT_WEEK_DAY] });
+      store.SessionGuideContext._current.state.guideConfig = { ...BASE_CONFIG, recommendationSchedule: windowFrom(-1, 1) };
+      expect(buildLiveUpcomingView(preact, store)({})).to.not.include('sg-carousel-section--recommended');
+    });
+  });
 });

@@ -116,4 +116,25 @@ describe('OnDemandView', () => {
     expect(html).to.include('No results match your current selection.');
     expect(html).to.not.include('Sessions will be available on demand after the event.');
   });
+
+  // MWPW-214345: an active window drives the on-demand Recommended row too.
+  describe('scheduled recommendations', () => {
+    const windowFrom = (startHours, endHours) => [{
+      id: 'w', label: '', startMs: Date.now() + startHours * 3_600_000, endMs: Date.now() + endHours * 3_600_000, sessionIds: ['d-1'],
+    }];
+
+    function render(schedule) {
+      const store = makeStore([PAST_DESIGN]);
+      store.SessionGuideContext._current.state.guideConfig = { ...BASE_CONFIG, recommendationSchedule: schedule };
+      return buildOnDemandView(preact, store)({});
+    }
+
+    it('shows Recommended while a window with on-demand sessions is active', () => {
+      expect(render(windowFrom(-1, 1))).to.include('sg-carousel-section--recommended');
+    });
+
+    it('shows nothing extra once the window has ended and no default list is authored', () => {
+      expect(render(windowFrom(-2, -1))).to.not.include('sg-carousel-section--recommended');
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import { expect } from '@esm-bundle/chai';
+import sinon from 'sinon';
 
 import {
   createTag,
@@ -13,6 +14,7 @@ import {
   getEventServiceEnv,
   setEventServiceEnvOverride,
   getEventServiceEnvOverride,
+  getCurrentTabId,
 } from '../../../event-libs/v1/utils/utils.js';
 
 describe('Utility Functions', () => {
@@ -230,6 +232,45 @@ describe('Utility Functions', () => {
       expect(getValidCampaignIdFromUrl(new URLSearchParams('campaign=has space'))).to.be.null;
       const long = 'a'.repeat(129);
       expect(getValidCampaignIdFromUrl(new URLSearchParams(`campaign=${long}`))).to.be.null;
+    });
+  });
+
+  describe('getCurrentTabId', () => {
+    const KEY = 'chrono-box-tab-id';
+
+    beforeEach(() => sessionStorage.removeItem(KEY));
+    afterEach(() => {
+      sinon.restore();
+      sessionStorage.removeItem(KEY);
+    });
+
+    it('creates and persists an ID when the key is missing', () => {
+      const tabId = getCurrentTabId();
+      expect(tabId).to.be.a('string').and.not.be.empty;
+      expect(sessionStorage.getItem(KEY)).to.equal(tabId);
+      expect(getCurrentTabId()).to.equal(tabId);
+    });
+
+    it('returns an existing ID unchanged', () => {
+      sessionStorage.setItem(KEY, 'existing-tab');
+      expect(getCurrentTabId()).to.equal('existing-tab');
+      expect(sessionStorage.getItem(KEY)).to.equal('existing-tab');
+    });
+
+    it('restores the same ID when the key is removed after it was issued', () => {
+      const tabId = getCurrentTabId();
+      sessionStorage.removeItem(KEY);
+      expect(getCurrentTabId()).to.equal(tabId);
+      expect(sessionStorage.getItem(KEY)).to.equal(tabId);
+    });
+
+    it('falls back to a stable in-memory ID when sessionStorage throws', () => {
+      const error = new DOMException('Access denied', 'SecurityError');
+      sinon.stub(Storage.prototype, 'getItem').throws(error);
+      sinon.stub(Storage.prototype, 'setItem').throws(error);
+      const tabId = getCurrentTabId();
+      expect(tabId).to.be.a('string').and.not.be.empty;
+      expect(getCurrentTabId()).to.equal(tabId);
     });
   });
 });
