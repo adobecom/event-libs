@@ -193,7 +193,8 @@ On load, the mobile-rider plugin checks every unique MR `sessionId` in the sched
 request per entry (MWPW-211386). MobileRider fails the whole request with a 404 when any id is
 unknown, so the plugin drops the id named in that 404 and retries (up to 3 times), then falls back
 to one request per id. Any other failure marks its ids inactive (`store: false`), as before. After
-load, status only changes through the player's `streamend` event.
+load, a stream ends through the player's `streamend` event, and streams that were off are rechecked
+(see [Stream turned on after page load](#stream-turned-on-after-page-load)).
 
 ### Mobile Rider edge cases
 
@@ -219,6 +220,15 @@ load, status only changes through the player's `streamend` event.
 
 - `advancePastInactiveMrSlots()` walks past the dead slot **before** the first `postMessage`, so chrono-box never loads the MR fragment (no player flash).
 - Requires the dead slot's `toggleTime` to have passed; future MR windows are not entered early by this path alone.
+
+#### Stream turned on after page load
+
+**The page loaded before the stream was on, or its status check failed** (`store: false`), and the stream is on later.
+
+- The plugin rechecks streams that are off through the shared status poller (every 30s; paused in hidden tabs) until their slot ends. It only ever turns a stream **on**.
+- Turned on before its slot: shown at its `toggleTime`, as usual.
+- Turned on during its slot, after the worker skipped it (hidden or sleeping tab, late start): the worker goes back to it (`returnToTurnedOnSlot()`), once a previous live stream has ended.
+- A stream that ended on the page (`streamend`) is not turned back on; reload to see it again.
 
 #### Future MR window
 

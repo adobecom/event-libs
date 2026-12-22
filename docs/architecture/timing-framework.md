@@ -88,6 +88,14 @@ Important transition semantics:
   posted, unless the current slot's stream is still live (overrun wins). Future
   MR slots are not entered early solely because status is known; current-stream
   underrun is the exception.
+- MR streams that were off at page load (or whose check failed) are rechecked by the
+  shared [status poller](session-state.md) until their slot ends. A recheck only turns
+  a stream **on**; streams still end through the player's `streamend`, and one that
+  ended on the page stays ended. Schedules whose current and upcoming streams are all
+  on make no extra requests.
+- If a skipped stream turns on while its slot is still running (hidden or sleeping
+  tab, late start), the worker goes back to it, unless the previous stream is still
+  live or the slot has `metadata` conditions.
 - `metadata` is an **array** of `{ key, expectedValue }` conditions. The plugin
   resolves keys with `parseMetadataPath()`. With a metadata store present, all
   conditions must match; no expected value means a non-empty value is enough.

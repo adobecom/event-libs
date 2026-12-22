@@ -1305,6 +1305,147 @@ describe('TimingWorker', () => {
     });
   });
 
+  describe('returning to a stream that turns on during its own slot (MWPW-221448)', () => {
+    // Slots are seconds long so the fake clock doesn't step through thousands of ticks.
+    const SEC = 1000;
+    let clock;
+    let store;
+
+    const sent = () => mockPostMessage.args.map(([item]) => item.pathToFragment);
+    const setStream = (sessionId, isActive) => worker.channels.get('mobileRider')
+      .onmessage({ data: { sessionId, isActive, tabId: 'return-tab' } });
+
+    // /keynote starts in 10s and /replay in 40s; statuses are the ones saved at page load.
+    const start = async (streams, { testing, items } = {}) => {
+      const now = Date.now();
+      const schedule = items || [
+        { toggleTime: now - 10 * SEC, pathToFragment: '/pre' },
+        { toggleTime: now + 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+        { toggleTime: now + 40 * SEC, pathToFragment: '/replay' },
+        { toggleTime: now + 600 * SEC, pathToFragment: '/later' },
+      ];
+      schedule.forEach((item, i) => {
+        item.prev = schedule[i - 1] || null;
+        item.next = schedule[i + 1] || null;
+      });
+      worker.handleMessage({
+        data: {
+          schedule: schedule[0],
+          plugins: { mobileRider: { data: streams } },
+          testing: testing || { serverTime: String(now) },
+          tabId: 'return-tab',
+        },
+      });
+      store = worker.plugins.get('mobileRider');
+      await clock.tickAsync(2000);
+    };
+
+    beforeEach(() => {
+      clock = sinon.useFakeTimers({ now: Date.parse('2026-11-10T12:00:00Z'), toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    });
+
+    afterEach(() => {
+      clearTimeout(worker.timerId);
+      clock.restore();
+    });
+
+    it('shows a stream on time when it is turned on before its slot', async () => {
+      await start({ key: false });
+      setStream('key', true);
+      await clock.tickAsync(12 * SEC);
+
+      expect(sent()).to.deep.equal(['/pre', '/keynote']);
+    });
+
+    it('returns to a skipped stream that turns on mid-slot, then follows the schedule again', async () => {
+      await start({ key: false });
+      await clock.tickAsync(12 * SEC);
+      expect(sent()).to.deep.equal(['/pre', '/replay']);
+
+      setStream('key', true);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/pre', '/replay', '/keynote']);
+
+      setStream('key', false);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/pre', '/replay', '/keynote', '/replay']);
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/later');
+    });
+
+    it('does not return once the slot of the stream has ended', async () => {
+      await start({ key: false });
+      await clock.tickAsync(42 * SEC);
+      setStream('key', true);
+      await clock.tickAsync(5000);
+
+      expect(sent()).to.deep.equal(['/pre', '/replay']);
+    });
+
+    it('returns after polling stopped on the last item, even an untimed one', async () => {
+      const now = Date.now();
+      await start({ key: false }, {
+        items: [
+          { toggleTime: now - 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+          { pathToFragment: '/post-event' },
+        ],
+      });
+      expect(sent()).to.deep.equal(['/post-event']);
+      expect(worker.isPolling).to.equal(false);
+
+      setStream('key', true);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/post-event', '/keynote']);
+    });
+
+    it('returns from the next stream when that one was shown early', async () => {
+      const now = Date.now();
+      await start({ key: false, s2: true }, {
+        items: [
+          { toggleTime: now - 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+          { toggleTime: now + 40 * SEC, pathToFragment: '/session-2', mobileRider: { sessionId: 's2' } },
+        ],
+      });
+      expect(sent()).to.deep.equal(['/session-2']);
+
+      setStream('key', true);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/session-2', '/keynote']);
+    });
+
+    it('lets a live stream that runs over finish before the next one that turned on', async () => {
+      const now = Date.now();
+      await start({ s1: true, key: false }, {
+        items: [
+          { toggleTime: now - 60 * SEC, pathToFragment: '/session-1', mobileRider: { sessionId: 's1' } },
+          { toggleTime: now - 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+          { toggleTime: now + 40 * SEC, pathToFragment: '/replay' },
+        ],
+      });
+      setStream('key', true);
+      await clock.tickAsync(5000);
+      expect(sent()).to.deep.equal(['/session-1']);
+
+      setStream('s1', false);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/session-1', '/keynote']);
+    });
+
+    it('ignores turned-on streams with avoidStreamEndFlag and frozen time', async () => {
+      const now = Date.now();
+      await start({ key: false }, { testing: { toggleTime: String(now + 20 * SEC) } });
+      setStream('key', true);
+      await clock.tickAsync(5000);
+      expect(sent()).to.deep.equal(['/replay']);
+
+      mockPostMessage.resetHistory();
+      await start({ key: false }, { testing: { serverTime: String(now + 60 * SEC), avoidStreamEndFlag: 'true' } });
+      setStream('key', true);
+      await clock.tickAsync(5000);
+      expect(sent()).to.deep.equal(['/replay']);
+      expect(store.get('key')).to.equal(true);
+    });
+  });
+
   describe('getStartScheduleItemByToggleTime — null-toggleTime ordering', () => {
     it('should not let a null-toggleTime item override the last activated timed item when a future timed item stops traversal', () => {
       const now = Date.now();

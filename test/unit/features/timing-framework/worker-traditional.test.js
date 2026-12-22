@@ -34,6 +34,12 @@ describe('worker-traditional.js (deployed worker)', function deployedWorker() {
     });
   }
 
+  function setStream(sessionId, isActive) {
+    const channel = new BroadcastChannel('mobile-rider-store');
+    channel.postMessage({ sessionId, isActive, tabId: TAB_ID });
+    channel.close();
+  }
+
   afterEach(() => worker.terminate());
 
   it('sends one message when several items come due between two ticks', async () => {
@@ -60,10 +66,22 @@ describe('worker-traditional.js (deployed worker)', function deployedWorker() {
     await wait(2500);
     expect(received).to.deep.equal(['/live']);
 
-    const channel = new BroadcastChannel('mobile-rider-store');
-    channel.postMessage({ sessionId: 'live1', isActive: false, tabId: TAB_ID });
-    channel.close();
+    setStream('live1', false);
     await wait(2000);
     expect(received).to.deep.equal(['/live', '/later']);
+  });
+
+  it('returns to a skipped stream that turns on during its own slot', async () => {
+    const now = Date.now();
+    start([
+      { toggleTime: now - 1000, pathToFragment: '/keynote', mobileRider: { sessionId: 'key1' } },
+      { toggleTime: now + HOUR, pathToFragment: '/replay' },
+    ], { key1: false });
+    await wait(1500);
+    expect(received).to.deep.equal(['/replay']);
+
+    setStream('key1', true);
+    await wait(2500);
+    expect(received).to.deep.equal(['/replay', '/keynote']);
   });
 });

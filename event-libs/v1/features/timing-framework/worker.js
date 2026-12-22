@@ -10,6 +10,9 @@ class TimingWorker {
     this.nextScheduleItem = null;
     this.previouslySentItem = null;
     this.isValidatingPosition = false;
+    this.isPolling = false;
+    this.scheduleRoot = null;
+    this.turnedOnIds = new Set();
     this.testingManager = new TestingManager();
 
     // Time management properties - optimized for scale
@@ -68,7 +71,9 @@ class TimingWorker {
 
     if (plugins.has('mobileRider')) {
       createPluginChannel('mobile-rider-store', 'mobileRider', (data, store) => {
+        const wasActive = store.get(data.sessionId);
         store.set(data.sessionId, data.isActive);
+        if (data.isActive && !wasActive) this.handleStreamTurnedOn(data.sessionId);
       });
     }
 
@@ -432,7 +437,40 @@ class TimingWorker {
     }
   }
 
+  handleStreamTurnedOn(sessionId) {
+    if (this.testingManager.shouldAvoidStreamEnd() || this.testingManager.isFrozen()) return;
+    this.turnedOnIds.add(sessionId);
+    // Polling stops on the last item, which may be where skipping this stream led.
+    if (this.scheduleRoot && !this.isPolling) this.runTimer();
+  }
+
+  /**
+   * Goes back to a stream that was skipped as not live and turned on while its slot is still
+   * running (tab hidden or asleep when the slot started, or the stream started late).
+   */
+  async returnToTurnedOnSlot() {
+    if (!this.turnedOnIds.size) return;
+    const turnedOnIds = this.turnedOnIds;
+    this.turnedOnIds = new Set();
+
+    const currentTime = await this.getAuthoritativeTime();
+    let slot = this.getStartScheduleItemByToggleTime(this.scheduleRoot, currentTime);
+    // Untimed items have no slot of their own; the timed item before them is the running one.
+    while (slot && !slot.toggleTime) slot = slot.prev;
+    if (!turnedOnIds.has(slot?.mobileRider?.sessionId) || slot.metadata?.length) return;
+
+    // Not reached yet (e.g. the previous stream is overrunning): the normal rules apply.
+    for (let item = this.nextScheduleItem; item; item = item.next) {
+      if (item === slot) return;
+    }
+
+    this.currentScheduleItem = { ...slot };
+    this.nextScheduleItem = slot.next;
+  }
+
   async runTimer() {
+    this.isPolling = true;
+    await this.returnToTurnedOnSlot();
     await this.advanceToLatestDueItem();
 
     // Only the item the schedule settled on is sent, not every item passed on the way
@@ -448,10 +486,16 @@ class TimingWorker {
 
     // Keep polling past the last item until the start position is validated: a wrong local clock
     // can run the first tick to the end, and the correction needs another tick to apply.
-    if (!this.nextScheduleItem && !this.isValidatingPosition) return;
+    if (!this.nextScheduleItem && !this.isValidatingPosition && !this.turnedOnIds.size) {
+      this.isPolling = false;
+      return;
+    }
 
     // Stop polling only if time is frozen (timing param) - serverTime and avoidStreamEndFlag should continue polling
-    if (this.testingManager.isFrozen()) return;
+    if (this.testingManager.isFrozen()) {
+      this.isPolling = false;
+      return;
+    }
 
     this.timerId = setTimeout(() => this.runTimer(), TimingWorker.getRandomInterval());
   }
@@ -500,6 +544,7 @@ class TimingWorker {
    * then validates position in background
    */
   async initializeSchedule(schedule) {
+    this.scheduleRoot = schedule;
     // Fast path: Get best available time without blocking on API call
     const initialTime = this.getFastInitialTime();
     
