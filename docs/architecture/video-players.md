@@ -31,6 +31,15 @@ ASL replacement, or concurrent-video selection.
 worker's MR hold/end rules. See the [timing QA contract](timing-framework.md#timing-qa);
 do not implement a player-side-only approximation.
 
+When an `aslid` is configured, MR renders its own `#asl-button`, whose inline
+handler calls `window.__mr_player.toggleMedia()`. Every toggle (on or off)
+disposes the player and synchronously re-embeds an absolutely positioned one in
+`#mr-adobe`, which collapses to 0px unless the container has `isASL`. Both blocks
+watch the container's direct children with a `MutationObserver` (`#initASL`)
+and, on each re-embed, add `isASL` and move the stream-end listener to the new
+player. Don't go back to polling for or listening on the button: it can render
+late on slow connections, be re-rendered by MR, or be bypassed entirely.
+
 ## Other player surfaces
 
 | Surface | Player and scheduling ownership |
@@ -46,6 +55,15 @@ IPOD, and SIMULIVE playback and derives pre-event, simulive, watch-live,
 DVR-buffer, or on-demand phases. MR activity and DVR timing affect the result;
 simulive has a five-minute pre-roll. `session-video-playlist` renders only for
 on-demand, not DVR-buffer.
+
+Playlist thumbnails prefer the catalog session's `videoPosterUrl` (MPC poster),
+then the existing session thumbnail, then the authored `default-thumbnail`.
+Catalog normalization trims string posters once and converts missing or blank
+values to `null`. Non-string posters also become `null` and log a warning without
+the malformed value, keeping the catalog usable. These values use the fallback
+chain; image-load failures do not switch sources. A current-session row
+synthesized from page metadata keeps its `og:image` fallback. Other session
+surfaces retain their existing images.
 
 `session-broadcast` has its own catalog schedule resolver and five-second refresh.
 Automatic advancement remains within a provider bucket; manual switching can

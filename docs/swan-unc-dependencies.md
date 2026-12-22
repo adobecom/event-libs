@@ -227,7 +227,7 @@ on-demand. Read and dismissed state survive repeated ticks, reloads, and stage
 advances, so an advance neither re-increments the badge nor un-dismisses the entry.
 
 The current catalog timestamps and the shared `getNowMs()` clock are authoritative.
-If a `serverTime` reset or catalog correction leaves a cached notification ahead of
+If a `servertime` reset or catalog correction leaves a cached notification ahead of
 its actual stage, FEDS repairs the stage, timing and action payload without resetting
 read/dismiss flags or notification recency. Payload corrections are checked against
 the observed entry again under the storage lock, so they cannot overwrite a newer

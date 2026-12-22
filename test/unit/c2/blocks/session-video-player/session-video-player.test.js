@@ -537,7 +537,7 @@ describe('session-video-player', () => {
 
         const src = new URL(getIframeSrc(el.querySelector('iframe.adobetv')));
         expect(`${src.origin}${src.pathname}`).to.equal(`${ADOBE_TV_ORIGIN}/v/3458940`);
-        expect(src.searchParams.get('serverTime')).to.match(/^\d+$/);
+        expect(src.searchParams.get('servertime')).to.match(/^\d+$/);
       } finally {
         history.replaceState(null, '', originalUrl);
       }

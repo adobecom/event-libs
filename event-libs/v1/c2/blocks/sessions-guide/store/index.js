@@ -20,7 +20,8 @@ export function deriveEventDays(sessionList, userTz) {
   return [...daySet].sort();
 }
 
-function getDefaultDay(eventDays, userTz) {
+// The day tab that stands for "now": today on an event day, else the first/last event day.
+export function getDefaultDay(eventDays, userTz) {
   if (!eventDays || !eventDays.length) return '';
   const tz = userTz || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(getNowMs()));

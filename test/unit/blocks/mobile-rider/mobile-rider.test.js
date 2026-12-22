@@ -603,38 +603,6 @@ function runMobileRiderSuite(modulePath, variantLabel) {
         expect(instance.allVideos).to.have.lengthOf(2);
       });
     });
-
-    describe('#initASL', () => {
-      it('should add isASL class when ASL button is clicked', async () => {
-        sinon.stub(window, 'requestAnimationFrame').callsFake((cb) => setTimeout(cb, 0));
-        globalThis.mobilerider.embed = sinon.stub();
-
-        const videoWrapper = document.createElement('div');
-        videoWrapper.className = 'video-wrapper';
-        el.appendChild(videoWrapper);
-        riderInstance.wrap = videoWrapper;
-        riderInstance.isEmbedding = false;
-
-        riderInstance.injectPlayer('test-video', 'test-skin', 'test-asl');
-        globalThis.__mr_player = { off: sinon.stub(), on: sinon.stub() };
-        await new Promise((resolve) => { setTimeout(resolve, 50); });
-
-        const container = riderInstance.wrap.querySelector('.mobile-rider-container');
-        const aslBtn = document.createElement('button');
-        aslBtn.id = 'asl-button';
-        container.appendChild(aslBtn);
-
-        // Wait for the interval check to find the button
-        await new Promise((resolve) => { setTimeout(resolve, 200); });
-
-        aslBtn.click();
-        expect(container.classList.contains('isASL')).to.be.true;
-
-        // Click again — should not add duplicate
-        aslBtn.click();
-        expect(container.classList.length).to.equal(2); // mobile-rider-container + isASL
-      });
-    });
   });
 
   describe('Configuration parsing', () => {
@@ -776,8 +744,27 @@ function runMobileRiderSuite(modulePath, variantLabel) {
     });
   });
 
-  describe('#initASL poll-on-click', () => {
+  // MR's ASL button runs window.__mr_player.toggleMedia(), which disposes the player and
+  // synchronously re-embeds a new one (div#idPlayer) into the container. The block must react to
+  // that re-embed itself, not to a click on whichever button node existed early on.
+  describe('#initASL re-embed observer', () => {
     let el;
+
+    const settle = (ms = 0) => new Promise((resolve) => { setTimeout(resolve, ms); });
+    const getContainer = () => riderInstance.wrap.querySelector('.mobile-rider-container');
+    const reembed = (container, player) => {
+      container.querySelector('#idPlayer')?.remove();
+      globalThis.__mr_player = player;
+      const wrapper = document.createElement('div');
+      wrapper.id = 'idPlayer';
+      container.appendChild(wrapper);
+    };
+    const injectAndEmbed = async (asl = 'asl-id', player = { off: sinon.stub(), on: sinon.stub() }) => {
+      riderInstance.injectPlayer('vid', 'skin', asl);
+      globalThis.__mr_player = player;
+      await settle(50);
+      return getContainer();
+    };
 
     beforeEach(async () => {
       sinon.stub(window, 'requestAnimationFrame').callsFake((cb) => setTimeout(cb, 0));
@@ -786,7 +773,7 @@ function runMobileRiderSuite(modulePath, variantLabel) {
       document.body.innerHTML = defaultHtml;
       el = document.querySelector('.mobile-rider');
       riderInstance = init(el);
-      await new Promise((resolve) => { setTimeout(resolve, 100); });
+      await settle(100);
 
       const videoWrapper = document.createElement('div');
       videoWrapper.className = 'video-wrapper';
@@ -795,89 +782,48 @@ function runMobileRiderSuite(modulePath, variantLabel) {
       riderInstance.isEmbedding = false;
     });
 
-    it('re-attaches listener after player replaces the ASL button', async () => {
-      riderInstance.injectPlayer('vid', 'skin', 'asl-id');
-      globalThis.__mr_player = { off: sinon.stub(), on: sinon.stub() };
-      // Wait for RAF callback to fire
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
-
-      // injectPlayer creates the real container — grab it from the wrap
-      const container = riderInstance.wrap.querySelector('.mobile-rider-container');
-
-      const btn1 = document.createElement('button');
-      btn1.id = 'asl-button';
-      container.appendChild(btn1);
-      // Wait for poll interval to find btn1 and attach { once: true } listener
-      await new Promise((resolve) => { setTimeout(resolve, 200); });
-
-      btn1.click();
-      expect(container.classList.contains('isASL')).to.be.true;
-
-      // Simulate player replacing the button node
-      btn1.remove();
-      const btn2 = document.createElement('button');
-      btn2.id = 'asl-button';
-      container.appendChild(btn2);
-      // Wait for re-poll to find btn2
-      await new Promise((resolve) => { setTimeout(resolve, 200); });
-
-      btn2.click();
-      expect(container.classList.contains('isASL')).to.be.true;
-    });
-
-    it('fires the handler exactly once per button due to { once: true }', async () => {
-      riderInstance.injectPlayer('vid', 'skin', 'asl-id');
-      globalThis.__mr_player = { off: sinon.stub(), on: sinon.stub() };
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
-
-      const container = riderInstance.wrap.querySelector('.mobile-rider-container');
+    it('does not add isASL before MR re-embeds the player', async () => {
+      const container = await injectAndEmbed();
       const btn = document.createElement('button');
       btn.id = 'asl-button';
       container.appendChild(btn);
-      await new Promise((resolve) => { setTimeout(resolve, 200); });
+      await settle();
 
-      let addCount = 0;
-      const origAdd = container.classList.add.bind(container.classList);
-      container.classList.add = (cls) => { if (cls === 'isASL') addCount += 1; origAdd(cls); };
-
-      btn.click();
-      btn.click(); // second click on same node — { once: true } already removed the handler
-      expect(addCount).to.equal(1);
+      expect(container.classList.contains('isASL')).to.be.false;
     });
 
-    it('re-attaches streamend listener to the new player on each ASL toggle', async () => {
+    it('adds isASL when MR re-embeds the player, even with no ASL button to click', async () => {
+      // Covers a late, re-rendered, or replaced button and programmatic toggleMedia() calls.
+      const container = await injectAndEmbed();
+      reembed(container, { off: sinon.stub(), on: sinon.stub() });
+      await settle();
+
+      expect(container.classList.contains('isASL')).to.be.true;
+    });
+
+    it('keeps isASL when toggling back and forth', async () => {
+      const container = await injectAndEmbed();
+      reembed(container, { off: sinon.stub(), on: sinon.stub() });
+      await settle();
+      reembed(container, { off: sinon.stub(), on: sinon.stub() });
+      await settle();
+
+      expect([...container.classList]).to.deep.equal(['mobile-rider-container', 'isASL']);
+    });
+
+    it('re-attaches the streamend listener to each new player', async () => {
       riderInstance.mainID = 'vid';
       riderInstance.store = { get: sinon.stub().returns(true) };
+      const container = await injectAndEmbed();
 
-      riderInstance.injectPlayer('vid', 'skin', 'asl-id');
-      const player1 = { off: sinon.stub(), on: sinon.stub() };
-      globalThis.__mr_player = player1;
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
-
-      const container = riderInstance.wrap.querySelector('.mobile-rider-container');
-      const btn1 = document.createElement('button');
-      btn1.id = 'asl-button';
-      container.appendChild(btn1);
-      await new Promise((resolve) => { setTimeout(resolve, 200); });
-
-      // First toggle: switch to ASL — new player instance appears
       const player2 = { off: sinon.stub(), on: sinon.stub() };
-      globalThis.__mr_player = player2;
-      btn1.click();
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
+      reembed(container, player2);
+      await settle(50);
       expect(player2.on.calledWith('streamend')).to.be.true;
 
-      // Second toggle: switch back — another player swap
-      btn1.remove();
-      const btn2 = document.createElement('button');
-      btn2.id = 'asl-button';
-      container.appendChild(btn2);
-      await new Promise((resolve) => { setTimeout(resolve, 200); });
-
       const player3 = { off: sinon.stub(), on: sinon.stub() };
-      globalThis.__mr_player = player3;
-      btn2.click();
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
+      reembed(container, player3);
+      await settle(50);
       expect(player3.on.calledWith('streamend')).to.be.true;
     });
 
@@ -885,28 +831,15 @@ function runMobileRiderSuite(modulePath, variantLabel) {
       riderInstance.mainID = 'vid';
       const mockStore = { get: sinon.stub().returns(true), set: sinon.stub() };
       riderInstance.store = mockStore;
+      const container = await injectAndEmbed('asl-id', { off: sinon.stub(), on: sinon.stub(), dispose: sinon.stub() });
 
-      riderInstance.injectPlayer('vid', 'skin', 'asl-id');
-      const initialPlayer = { off: sinon.stub(), on: sinon.stub(), dispose: sinon.stub() };
-      globalThis.__mr_player = initialPlayer;
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
-
-      const container = riderInstance.wrap.querySelector('.mobile-rider-container');
-      const btn = document.createElement('button');
-      btn.id = 'asl-button';
-      container.appendChild(btn);
-      await new Promise((resolve) => { setTimeout(resolve, 200); });
-
-      // Click ASL — player replaced by ASL player
       const aslPlayer = { off: sinon.stub(), on: sinon.stub(), dispose: sinon.stub() };
-      globalThis.__mr_player = aslPlayer;
-      btn.click();
-      await new Promise((resolve) => { setTimeout(resolve, 50); });
+      reembed(container, aslPlayer);
+      await settle(50);
 
       const onCall = aslPlayer.on.getCalls().find((c) => c.args[0] === 'streamend');
       expect(onCall, 'streamend listener attached to ASL player').to.not.be.undefined;
 
-      // Fire streamend on ASL player
       onCall.args[1]();
       expect(mockStore.set.calledWith('vid', false)).to.be.true;
 
@@ -919,6 +852,47 @@ function runMobileRiderSuite(modulePath, variantLabel) {
         expect(aslPlayer.dispose.called).to.be.false;
         expect(globalThis.__mr_player).to.equal(aslPlayer);
       }
+    });
+
+    // C2 leaves the player on the page after streamend, so its ASL button still works.
+    (variantLabel === 'C2' ? it : it.skip)('keeps sizing ASL toggles made after streamend', async () => {
+      riderInstance.mainID = 'vid';
+      riderInstance.store = { get: sinon.stub().returns(true), set: sinon.stub() };
+      const player = { off: sinon.stub(), on: sinon.stub(), dispose: sinon.stub() };
+      const container = await injectAndEmbed('asl-id', player);
+
+      const onCall = player.on.getCalls().find((c) => c.args[0] === 'streamend');
+      onCall.args[1]();
+      reembed(container, { off: sinon.stub(), on: sinon.stub() });
+      await settle();
+
+      expect(container.classList.contains('isASL')).to.be.true;
+    });
+
+    it('ignores re-embeds into a container that was swapped out of the page', async () => {
+      riderInstance.store = { get: sinon.stub().returns(true) };
+      const container = await injectAndEmbed();
+      container.remove();
+
+      const player2 = { off: sinon.stub(), on: sinon.stub() };
+      reembed(container, player2);
+      await settle(50);
+
+      expect(container.classList.contains('isASL')).to.be.false;
+      expect(player2.on.called).to.be.false;
+    });
+
+    it('stops watching the previous container when a new player is injected', async () => {
+      const oldContainer = await injectAndEmbed();
+      await settle(150); // injectPlayer() releases isEmbedding after 100ms
+      const newContainer = await injectAndEmbed(null);
+
+      reembed(oldContainer, { off: sinon.stub(), on: sinon.stub() });
+      reembed(newContainer, { off: sinon.stub(), on: sinon.stub() });
+      await settle();
+
+      expect(oldContainer.classList.contains('isASL')).to.be.false;
+      expect(newContainer.classList.contains('isASL')).to.be.false;
     });
   });
 
