@@ -13,3 +13,163 @@
     padding-bottom: 0;
   }
 }
+
+main .section.photo-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-height: 1003px;
+}
+
+@media (width < 768px) {
+  main .section.photo-quote {
+    padding-top: 132px;
+  }
+}
+
+main .section.photo-quote .section-background img {
+  object-position: top center;
+}
+
+main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  max-width: 350px;
+  font-size: 40px;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) .opening-quote {
+  position: absolute;
+  transform: translateX(-100%);
+}
+
+main .section.photo-quote.container {
+  padding-inline-start: 27px;
+}
+
+@media (min-width: 768px) {
+  main .section.photo-quote {
+    justify-content: center;
+    min-height: 771px;
+  }
+
+  main .section.photo-quote .section-background img {
+    object-position: center;
+  }
+
+  main .section.photo-quote.container {
+    --photo-quote-inset: min(8.98%, 100px);
+    --photo-quote-content-max: 1572px;
+
+    padding-inline-start: calc(var(--photo-quote-inset) + max(0px, (100% - var(--photo-quote-content-max)) / 2));
+  }
+
+  main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 295px;
+  }
+}
+
+@media (min-width: 1024px) {
+  main .section.photo-quote {
+    min-height: 692px;
+  }
+
+  main .section.photo-quote .rich-content .content :is(h1, h2, h3, h4, h5, h6) {
+    max-width: 555px;
+    font-size: 48px;
+  }
+}
+
+@media (min-width: 1920px) {
+  main .section.photo-quote {
+    min-height: 770px;
+  }
+}
+
+.summit-migration main .section.base-card-section.row-gap-xl {
+  row-gap: var(--s2a-spacing-2xl);
+}
+
+.base-card.card-inline-links:has(.standalone-link) .foreground p a:not(.standalone-link, .con-button) {
+  position: relative;
+  z-index: 2;
+}
+
+.summit-migration main .section.nav-offset {
+  border-block-start: var(--global-height-nav, 80px) solid transparent;
+
+  > .section-background {
+    top: calc(-1px - var(--global-height-nav, 80px));
+  }
+}
+
+@media (width < 768px) {
+  .summit-migration main .section.row-gap-xl[class*='grid-width-']:is(.two-up, .three-up, .four-up, .five-up, .six-up, .base-card-section) {
+    display: grid;
+  }
+}
+
+@media (min-width: 768px) {
+  main .section.four-up:has(> .photo-tile.is-overlay):not(:has(> :nth-child(3 of .base-card))) > :nth-child(1 of .base-card) {
+    grid-column-start: 2;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  main > .section.parallax-garage-door-reveal.garage-door-no-shift {
+    animation: none;
+  }
+}
+
+@property --text-reveal-floor {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes finish-text-reveal {
+  from { --text-reveal-floor: 0; }
+  to { --text-reveal-floor: 1; }
+}
+
+@keyframes reveal-text-item {
+  from {
+    opacity: var(--text-reveal-floor);
+    translate: 0 calc((1 - var(--text-reveal-floor)) * var(--text-reveal-order) * 10px);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* stylelint-disable function-no-unknown, property-no-unknown -- Scroll timelines and sibling-index are not recognized by Stylelint 14. */
+  @supports (animation-timeline: view()) and (animation-timeline: scroll(root)) {
+    main .section.parallax-text-reveal .rich-content .foreground {
+      animation: finish-text-reveal linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - 40vh) 100%;
+      view-timeline-name: --text-reveal-vt;
+      view-timeline-axis: block;
+    }
+
+    main .section.parallax-text-reveal .rich-content .foreground .content > :not(:focus-within) {
+      --text-reveal-order: 0;
+
+      animation: reveal-text-item linear both;
+      animation-timeline: --text-reveal-vt;
+      animation-range: cover calc(7.35% + (var(--text-reveal-order) * 4.41%)) cover 49%;
+    }
+
+    @supports (order: sibling-index()) {
+      main .section.parallax-text-reveal .rich-content .foreground .content > :not(:focus-within) {
+        --text-reveal-order: calc(sibling-index() - 1);
+      }
+    }
+  }
+  /* stylelint-enable function-no-unknown, property-no-unknown */
+}
