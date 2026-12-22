@@ -169,11 +169,25 @@ describe('timing-framework mobile-rider plugin (MWPW-211386)', () => {
       expect(mobileRiderStore.get('retry-1')).to.equal(true);
     });
 
-    it('never turns a stream off, and never turns an ended stream back on', async () => {
-      await init([slot('only-on-1', NOW + 5 * MIN), { toggleTime: NOW + 60 * MIN }]);
-      live = ['only-on-1'];
+    it('follows on and off before the slot, but not off during it', async () => {
+      await init([slot('blip-1', NOW + 2 * MIN), { toggleTime: NOW + 60 * MIN }]);
+      live = ['blip-1'];
       await pollFor(31000);
+      expect(mobileRiderStore.get('blip-1')).to.equal(true);
       live = [];
+      await pollFor(31000);
+      expect(mobileRiderStore.get('blip-1')).to.equal(false);
+
+      live = ['blip-1'];
+      await pollFor(90000);
+      live = [];
+      await pollFor(31000);
+      expect(mobileRiderStore.get('blip-1')).to.equal(true);
+    });
+
+    it('never turns an ended stream back on', async () => {
+      await init([slot('only-on-1', NOW - MIN), { toggleTime: NOW + 60 * MIN }]);
+      live = ['only-on-1'];
       await pollFor(31000);
       expect(mobileRiderStore.get('only-on-1')).to.equal(true);
 
@@ -181,6 +195,10 @@ describe('timing-framework mobile-rider plugin (MWPW-211386)', () => {
       mobileRiderStore.set('only-on-1', false);
       live = ['only-on-1'];
       await pollFor(61000);
+      expect(mobileRiderStore.get('only-on-1')).to.equal(false);
+
+      // Another chrono-box on the page that uses the same stream.
+      await init([slot('only-on-1', NOW - MIN)]);
       expect(mobileRiderStore.get('only-on-1')).to.equal(false);
     });
 
@@ -192,6 +210,13 @@ describe('timing-framework mobile-rider plugin (MWPW-211386)', () => {
         slot('day-3', NOW + 60 * MIN),
         { toggleTime: NOW + 120 * MIN },
       ]);
+      await pollFor(5 * MIN);
+
+      expect(requests.length).to.equal(1);
+    });
+
+    it('does not keep checking a stream in the last slot long after it started', async () => {
+      await init([slot('last-1', NOW - 5 * 60 * MIN), { pathToFragment: '/post' }]);
       await pollFor(5 * MIN);
 
       expect(requests.length).to.equal(1);

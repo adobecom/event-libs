@@ -1412,6 +1412,48 @@ describe('TimingWorker', () => {
       expect(sent()).to.deep.equal(['/session-2', '/keynote']);
     });
 
+    // The worker walks through every stream that is off when the current one ends.
+    const backToBack = () => {
+      const now = Date.now();
+      return [
+        { toggleTime: now - 10 * SEC, pathToFragment: '/session-1', mobileRider: { sessionId: 's1' } },
+        { toggleTime: now + 20 * SEC, pathToFragment: '/session-2', mobileRider: { sessionId: 's2' } },
+        { toggleTime: now + 40 * SEC, pathToFragment: '/session-3', mobileRider: { sessionId: 's3' } },
+        { toggleTime: now + 60 * SEC, pathToFragment: '/post' },
+      ];
+    };
+
+    it('shows back-to-back streams at their own times when they turn on after the worker passed them', async () => {
+      await start({ s1: true, s2: false, s3: false }, { items: backToBack() });
+      setStream('s1', false);
+      await clock.tickAsync(3000);
+      expect(sent()).to.deep.equal(['/session-1', '/post']);
+
+      setStream('s2', true);
+      setStream('s3', true);
+      await clock.tickAsync(10 * SEC);
+      expect(sent()).to.deep.equal(['/session-1', '/post']);
+
+      await clock.tickAsync(8 * SEC);
+      expect(sent()).to.deep.equal(['/session-1', '/post', '/session-2']);
+      setStream('s2', false);
+      await clock.tickAsync(3000);
+      expect(sent()).to.deep.equal(['/session-1', '/post', '/session-2', '/session-3']);
+    });
+
+    it('forgets a passed stream that turns off again before its slot, and stops polling', async () => {
+      await start({ s1: true, s2: false, s3: false }, { items: backToBack() });
+      setStream('s1', false);
+      await clock.tickAsync(3000);
+      setStream('s2', true);
+      await clock.tickAsync(3000);
+      setStream('s2', false);
+      await clock.tickAsync(30 * SEC);
+
+      expect(sent()).to.deep.equal(['/session-1', '/post']);
+      expect(worker.isPolling).to.equal(false);
+    });
+
     it('lets a live stream that runs over finish before the next one that turned on', async () => {
       const now = Date.now();
       await start({ s1: true, key: false }, {

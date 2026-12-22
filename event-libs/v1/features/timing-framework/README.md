@@ -225,8 +225,8 @@ load, a stream ends through the player's `streamend` event, and streams that wer
 
 **The page loaded before the stream was on, or its status check failed** (`store: false`), and the stream is on later.
 
-- The plugin rechecks streams that are off through the shared status poller (every 30s; paused in hidden tabs) until their slot ends. It only ever turns a stream **on**.
-- Turned on before its slot: shown at its `toggleTime`, as usual.
+- The plugin rechecks streams that are off through the shared status poller (every 30s; paused in hidden tabs) until their slot ends, or 4 hours after the start of the last timed slot. It can turn a stream on, or off again before its slot starts.
+- Turned on before its slot: shown at its `toggleTime`, even if the worker had already passed it (when a stream ends early, the worker walks through every following stream that is off).
 - Turned on during its slot, after the worker skipped it (hidden or sleeping tab, late start): the worker goes back to it (`returnToTurnedOnSlot()`), once a previous live stream has ended.
 - A stream that ended on the page (`streamend`) is not turned back on; reload to see it again.
 

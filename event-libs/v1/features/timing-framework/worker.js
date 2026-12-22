@@ -74,6 +74,7 @@ class TimingWorker {
         const wasActive = store.get(data.sessionId);
         store.set(data.sessionId, data.isActive);
         if (data.isActive && !wasActive) this.handleStreamTurnedOn(data.sessionId);
+        if (!data.isActive) this.turnedOnIds.delete(data.sessionId);
       });
     }
 
@@ -444,20 +445,33 @@ class TimingWorker {
     if (this.scheduleRoot && !this.isPolling) this.runTimer();
   }
 
+  static isInSchedule(item, sessionId) {
+    for (let pointer = item; pointer; pointer = pointer.next) {
+      if (pointer.mobileRider?.sessionId === sessionId) return true;
+    }
+    return false;
+  }
+
   /**
-   * Goes back to a stream that was skipped as not live and turned on while its slot is still
-   * running (tab hidden or asleep when the slot started, or the stream started late).
+   * Goes back to a stream that was skipped as not live and turned on later, while its slot is
+   * running: the tab was hidden or asleep when the slot started, the stream started late, or an
+   * earlier stream ended and the ones after it were still off. A stream turned on before its slot
+   * waits in turnedOnIds until the slot starts.
    */
   async returnToTurnedOnSlot() {
     if (!this.turnedOnIds.size) return;
-    const turnedOnIds = this.turnedOnIds;
-    this.turnedOnIds = new Set();
 
     const currentTime = await this.getAuthoritativeTime();
     let slot = this.getStartScheduleItemByToggleTime(this.scheduleRoot, currentTime);
     // Untimed items have no slot of their own; the timed item before them is the running one.
     while (slot && !slot.toggleTime) slot = slot.prev;
-    if (!turnedOnIds.has(slot?.mobileRider?.sessionId) || slot.metadata?.length) return;
+
+    const isTurnedOn = this.turnedOnIds.has(slot?.mobileRider?.sessionId);
+    const upcoming = slot ? slot.next : this.scheduleRoot;
+    this.turnedOnIds.forEach((id) => {
+      if (!TimingWorker.isInSchedule(upcoming, id)) this.turnedOnIds.delete(id);
+    });
+    if (!isTurnedOn || slot.metadata?.length) return;
 
     // Not reached yet (e.g. the previous stream is overrunning): the normal rules apply.
     for (let item = this.nextScheduleItem; item; item = item.next) {

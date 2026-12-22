@@ -7,6 +7,10 @@ const store = new Map();
 const channel = new BroadcastChannel('mobile-rider-store');
 // Streams the player reported as ended: a late or cached "live" status must not bring them back.
 const endedIds = new Set();
+// Media id -> start of its earliest slot in any schedule on the page.
+const firstStarts = new Map();
+// How long to keep checking a stream that is off in the last timed slot, which has no end.
+const LAST_SLOT_MS = 4 * 60 * 60 * 1000;
 
 function publishStatus(sessionId, isActive) {
   const tabId = getCurrentTabId();
@@ -41,24 +45,25 @@ export function getScheduleMediaIds(schedule) {
   return [...new Set((schedule || []).flatMap(getEntryMediaIds))];
 }
 
-// Media id -> when its last timed slot ends (the next timed item's start, or never).
+// Media id -> when its last timed slot ends (the next timed item's start).
 function getSlotEnds(schedule) {
   const slotEnds = new Map();
-  let slotEnd = Infinity;
+  let nextStart = null;
   [...schedule].reverse().forEach((entry) => {
     const startMs = Number(entry?.toggleTime);
     if (!startMs) return;
     getEntryMediaIds(entry).forEach((id) => {
-      if (!slotEnds.has(id)) slotEnds.set(id, slotEnd);
+      if (!slotEnds.has(id)) slotEnds.set(id, nextStart ?? startMs + LAST_SLOT_MS);
+      firstStarts.set(id, Math.min(startMs, firstStarts.get(id) ?? Infinity));
     });
-    slotEnd = startMs;
+    nextStart = startMs;
   });
   return slotEnds;
 }
 
 /**
  * Keeps checking streams that were off (or whose check failed) at page load, so a page opened
- * before they are turned on doesn't skip them. Only ever turns a stream on; it still ends
+ * before they are turned on doesn't skip them. Once a stream's slot has started, it only ends
  * through the player's streamend event.
  */
 function watchForTurnedOnStreams(schedule) {
@@ -68,12 +73,16 @@ function watchForTurnedOnStreams(schedule) {
   if (!watched.size) return;
 
   const ids = [...watched];
-  const unsubscribe = subscribe(({ active }) => {
+  const unsubscribe = subscribe(({ active, inactive }) => {
+    const nowMs = getNowMs();
     // Sent on every check, not only on a change: the worker may not have been listening yet.
     active.filter((id) => watched.has(id) && !endedIds.has(id))
       .forEach((id) => publishStatus(id, true));
+    // On and off again before its slot (a rehearsal, or turned on by mistake).
+    inactive.filter((id) => watched.has(id) && store.get(id) && firstStarts.get(id) > nowMs)
+      .forEach((id) => publishStatus(id, false));
 
-    const done = [...watched].filter((id) => endedIds.has(id) || slotEnds.get(id) <= getNowMs());
+    const done = [...watched].filter((id) => endedIds.has(id) || slotEnds.get(id) <= nowMs);
     done.forEach((id) => watched.delete(id));
     unregisterStreamIds(done);
     if (!watched.size) unsubscribe();
@@ -87,7 +96,7 @@ export default async function init(schedule) {
 
   // One media-status request for every stream in the schedule, not one per entry (MWPW-211386).
   const statusMap = await new MobileRiderController().getMediaStatusMap(ids);
-  ids.forEach((id) => publishStatus(id, statusMap.get(id) === true));
+  ids.forEach((id) => publishStatus(id, statusMap.get(id) === true && !endedIds.has(id)));
   watchForTurnedOnStreams(schedule);
 
   return mobileRiderStore;
