@@ -1,5 +1,7 @@
 # Session Broadcast Block — Implementation Plan
 
+> **Time-travel parameter:** Use canonical `?servertime=`; historical `?serverTime=` examples remain supported. An empty lowercase value falls back to the legacy value.
+
 **Ticket:** [MWPW-198725](https://jira.corp.adobe.com/browse/MWPW-198725) · **Epic:** MWPW-195286
 **Assignee:** Daniel Oliva
 **Stack:** Preact · Preact Signals (shared session state) · ES Modules · Milo (`adobetv.js` for MPC, Phase 2)

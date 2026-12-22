@@ -44,8 +44,12 @@ A future-only schedule can initially leave the host empty.
 
 ## Execution and plugin contracts
 
-Chrono-box reads the schedule, assigns an instance ID, establishes the shared
-per-tab `chrono-box-tab-id` in sessionStorage, and imports only needed plugins.
+Chrono-box reads the schedule, assigns an instance ID, gets the shared per-tab
+ID from `getCurrentTabId()` (`event-libs/v1/utils/utils.js`), and imports only
+needed plugins. The helper never throws: it returns the `chrono-box-tab-id`
+sessionStorage value, re-persists this page's ID if the key disappears (so it
+still matches the worker's), and keeps an in-memory ID when sessionStorage is
+unavailable.
 `mobileRider` maps to `plugins/mobile-rider/plugin.js`; `metadata` maps to
 `plugins/metadata/plugin.js` under `event-libs/v1/features/timing-framework/`.
 
@@ -105,10 +109,14 @@ all plugin channels; the current initializer has no general worker-disposal API.
 | Query parameter | Behavior |
 | --- | --- |
 | `timing=<epoch-ms>` | Position at the supplied time and stop subsequent timer polling. |
-| `serverTime=<epoch-ms>` | Start an offset clock at that time and continue advancing/polling. |
+| `servertime=<epoch-ms>` | Start an offset clock at that time and continue advancing/polling. |
 | `avoidStreamEndFlag=true` | Ignore MR overrun/stream-end rules and use timing for those transitions; MR players skip their stream-end listener. |
 
-`timing` takes precedence over `serverTime`. These switches are not
+`timing` takes precedence over `servertime`. The legacy camelCase `serverTime` is
+still read when `servertime` is absent, but forwarded links (Broadcast, MPC player
+iframes) always write the lowercase `servertime` that external players expect.
+Chrono-box passes the value to workers as `testingData.serverTime`, so deployed
+`worker-traditional.js` copies keep working. These switches are not
 production-environment gated. Never leave QA parameters on production links.
 See [testing](testing.md): unit tests import the module worker, not the deployed
 traditional entry, so parity and actual browser worker loading need attention.

@@ -73,6 +73,68 @@ describe('Content Update Script', () => {
     expect(checkForDoubleSquareBrackets()).to.be.false;
   });
 
+  describe('photos metadata', () => {
+    let lanaSpy;
+    const photoLogs = () => lanaSpy.getCalls()
+      .filter((call) => call.args[1]?.tags === 'decorate,photo-metadata');
+
+    beforeEach(() => {
+      lanaSpy = sinon.spy(window.lana, 'log');
+      document.body.innerHTML = '<div><picture><img alt="[[venue-map-image]]" src="./media.png?width=750"></picture></div>';
+    });
+
+    afterEach(() => {
+      lanaSpy.restore();
+    });
+
+    it('logs nothing when photos metadata is missing', () => {
+      document.head.querySelector('meta[name="photos"]').remove();
+
+      decorateEvent(document);
+
+      expect(photoLogs()).to.have.lengthOf(0);
+    });
+
+    it('logs nothing when photos metadata is empty', () => {
+      setMetadata('photos', '');
+
+      decorateEvent(document);
+
+      expect(photoLogs()).to.have.lengthOf(0);
+    });
+
+    it('templates photo data from valid photos metadata', () => {
+      decorateEvent(document);
+
+      const img = document.querySelector('img');
+      expect(img.alt).to.equal('Street Map with Adobe World Headquarters');
+      expect(img.src).to.include('/events/1d31d044-4cc5-4713-a8d2-0ab51f61be1d/media_');
+      expect(photoLogs()).to.have.lengthOf(0);
+    });
+
+    it('logs one warning naming the key when photos metadata is malformed', () => {
+      setMetadata('photos', '[{"imageKind":');
+
+      decorateEvent(document);
+
+      const logs = photoLogs();
+      expect(logs).to.have.lengthOf(1);
+      expect(logs[0].args[1].severity).to.equal('warning');
+      expect(logs[0].args[0]).to.include('"photos" metadata');
+    });
+
+    it('logs one warning when photos metadata is not an array', () => {
+      setMetadata('photos', '{"imageKind":"event-hero-image"}');
+
+      decorateEvent(document);
+
+      const logs = photoLogs();
+      expect(logs).to.have.lengthOf(1);
+      expect(logs[0].args[1].severity).to.equal('warning');
+      expect(logs[0].args[0]).to.include('"photos" metadata');
+    });
+  });
+
   // End-to-end proof of the whole consumer contract, as a consumer repo would use it:
   // register a hydrator that only selects items, let repeatTemplate clone the authored
   // template row and rewrite its placeholder indexes, then let processTemplateInAllNodes
@@ -376,6 +438,40 @@ describe('updateRSVPButtonState', () => {
     await updateRSVPButtonState(rsvpBtn);
     expect(rsvpBtn.el.classList.contains('disabled')).to.be.true;
     expect(rsvpBtn.el.getAttribute('tabindex')).to.equal('-1');
+  });
+
+  it('shows toWaitlist when the count is at the limit, waitlisting is on and isFull is not set yet', async () => {
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    stubFetchByUrl(sandbox, {
+      eventResponse: {
+        json: () => ({ allowWaitlisting: true, attendeeCount: 1, attendeeLimit: 1 }),
+        ok: true,
+      },
+    });
+    await updateRSVPButtonState(rsvpBtn);
+    expect(rsvpBtn.el.textContent).to.equal('waitlist-cta-text');
+    expect(rsvpBtn.el.classList.contains('disabled')).to.be.false;
+  });
+
+  it('keeps toWaitlist when the event is at its limit but the campaign still has room', async () => {
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    window.history.replaceState({}, '', `${originalHref.split('?')[0]}?campaign=camp-1`);
+    stubFetchByUrl(sandbox, {
+      eventResponse: { json: () => ({ allowWaitlisting: true, attendeeCount: 1, attendeeLimit: 1 }), ok: true },
+      campaignResponse: { json: () => ({ attendeeLimit: 10, attendeeCount: 0, waitlistAttendeeCount: 0 }), ok: true },
+    });
+    await updateRSVPButtonState(rsvpBtn);
+    expect(rsvpBtn.el.textContent).to.equal('waitlist-cta-text');
+  });
+
+  it('shows eventClosed, not toWaitlist, when allowWaitlisting is the string "false" at the limit', async () => {
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    stubFetchByUrl(sandbox, {
+      eventResponse: { json: () => ({ allowWaitlisting: 'false', attendeeCount: 1, attendeeLimit: 1 }), ok: true },
+    });
+    await updateRSVPButtonState(rsvpBtn);
+    expect(rsvpBtn.el.textContent).to.equal('event-full-cta-text');
+    expect(rsvpBtn.el.classList.contains('disabled')).to.be.true;
   });
 
   it('uses event capacity when campaign in URL but getCampaign fails', async () => {
