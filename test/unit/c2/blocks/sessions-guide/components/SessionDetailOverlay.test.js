@@ -448,7 +448,7 @@ describe('SessionDetailOverlay', () => {
       const template = document.createElement('template');
       template.innerHTML = out;
       expect(template.content.querySelector('.sg-detail__btn--watch').getAttribute('href'))
-        .to.equal('/max/2026/broadcast.html?watch=s-1&serverTime=1794339070000');
+        .to.equal('/max/2026/broadcast.html?watch=s-1&servertime=1794339070000');
     });
 
     // Regression: a viewer can be sitting on the detail overlay when the session

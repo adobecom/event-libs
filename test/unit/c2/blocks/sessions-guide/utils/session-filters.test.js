@@ -3,7 +3,7 @@ import {
   sessionsForDay, groupByStartTime, groupByTrack, resolveTrackBadge, resolveSwimlanes,
   liveSessions, upcomingSessions, onDemandSessions, getRecommendedSessions,
   getOnDemandRecommendedSessions, getFilterValue, filterSessions, excludeOnDemandFormat,
-  sortTrackSessions,
+  sortTrackSessions, getLiveRecommendedSessions, getOnDemandViewRecommendedSessions,
 } from '../../../../../../event-libs/v1/c2/blocks/sessions-guide/utils/session-filters.js';
 import { getSessionDayKey } from '../../../../../../event-libs/v1/c2/blocks/sessions-guide/utils/time.js';
 
@@ -354,6 +354,61 @@ describe('session-filters/getOnDemandRecommendedSessions', () => {
 
   it('returns an empty array when no recommendedIds are provided', () => {
     expect(getOnDemandRecommendedSessions([LIVE, UPCOMING], [])).to.deep.equal([]);
+  });
+});
+
+// MWPW-214345: scheduled windows. scheduledIds are the ids of the windows active now.
+describe('session-filters/getLiveRecommendedSessions', () => {
+  const OTHER_DAY = {
+    ...UPCOMING, id: 'other-day', startTimeUtc: h(48), endTimeUtc: h(49),
+  };
+  const catalog = [LIVE, UPCOMING, PAST, OTHER_DAY, ON_DEMAND_FORMAT];
+  const base = {
+    recommendedIds: ['live'], activeDay: LIVE_DAY, userTz: TZ, isCurrentDay: true,
+  };
+
+  it('matches the default per-day list when no window is active (existing configs)', () => {
+    const result = getLiveRecommendedSessions(catalog, { ...base, scheduledIds: null });
+    expect(result).to.deep.equal(getRecommendedSessions(catalog, ['live'], LIVE_DAY, TZ));
+  });
+
+  it('shows the active windows in authored order on any air day, instead of the default list', () => {
+    const result = getLiveRecommendedSessions(catalog, { ...base, scheduledIds: ['other-day', 'past'] });
+    expect(result.map((s) => s.id)).to.deep.equal(['other-day', 'past']);
+  });
+
+  it('keeps the on-demand Format out of the live carousel', () => {
+    const result = getLiveRecommendedSessions(catalog, { ...base, scheduledIds: ['ipod', 'other-day'] });
+    expect(result.map((s) => s.id)).to.deep.equal(['other-day']);
+  });
+
+  it('keeps the default list on a day tab other than the current one', () => {
+    const result = getLiveRecommendedSessions(catalog, {
+      ...base, scheduledIds: ['other-day'], isCurrentDay: false,
+    });
+    expect(result.map((s) => s.id)).to.deep.equal(['live']);
+  });
+
+  it('falls back to the default list when the active windows match nothing in the catalog', () => {
+    const result = getLiveRecommendedSessions(catalog, { ...base, scheduledIds: ['missing'] });
+    expect(result.map((s) => s.id)).to.deep.equal(['live']);
+  });
+});
+
+describe('session-filters/getOnDemandViewRecommendedSessions', () => {
+  it('uses the active windows, limited to sessions already on demand', () => {
+    const result = getOnDemandViewRecommendedSessions([PAST, LIVE], {
+      recommendedIds: ['live'], scheduledIds: ['upcoming', 'past'],
+    });
+    expect(result.map((s) => s.id)).to.deep.equal(['past']);
+  });
+
+  it('falls back to the default list when no window is active or none of its sessions are on demand', () => {
+    const opts = { recommendedIds: ['live', 'past'] };
+    expect(getOnDemandViewRecommendedSessions([PAST, LIVE], { ...opts, scheduledIds: null })
+      .map((s) => s.id)).to.deep.equal(['live', 'past']);
+    expect(getOnDemandViewRecommendedSessions([PAST, LIVE], { ...opts, scheduledIds: ['upcoming'] })
+      .map((s) => s.id)).to.deep.equal(['live', 'past']);
   });
 });
 

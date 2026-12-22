@@ -8,7 +8,7 @@ import {
   CAMPAIGN_ID_PATTERN,
 } from './constances.js';
 import BlockMediator from '../deps/block-mediator.min.js';
-import { getEvent, getCampaign } from './esp-controller.js';
+import { getEvent, getCampaign, isEventAtCapacity, isWaitlistingEnabled } from './esp-controller.js';
 import { dictionaryManager, getInviteOnlyNoCampaignMessage, getRsvpTokenInvalidMessage } from './dictionary-manager.js';
 import {
   getMetadata,
@@ -194,10 +194,9 @@ export async function updateRSVPButtonState(rsvpBtn) {
   let waitlistEnabled = getMetadata('allow-wait-listing') === 'true';
 
   if (eventInfo.ok) {
-    const { isFull, allowWaitlisting, attendeeCount, attendeeLimit, inviteOnly } = eventInfo.data;
-    eventFull = isFull
-      || (!allowWaitlisting && attendeeCount >= attendeeLimit);
-    waitlistEnabled = allowWaitlisting;
+    const { inviteOnly } = eventInfo.data;
+    eventFull = isEventAtCapacity(eventInfo.data);
+    waitlistEnabled = isWaitlistingEnabled(eventInfo);
     BlockMediator.set('eventData', eventInfo.data);
 
     if (inviteOnly && !getValidCampaignIdFromUrl()) {
@@ -214,7 +213,8 @@ export async function updateRSVPButtonState(rsvpBtn) {
       const { attendeeLimit, attendeeCount, waitlistAttendeeCount } = campaignInfo.data;
       const campaignFull = attendeeLimit === attendeeCount
         || (attendeeLimit > attendeeCount && waitlistAttendeeCount > 0);
-      eventFull = campaignFull;
+      // a campaign with room can't make a full event registrable: ESP checks event capacity too
+      eventFull = eventFull || campaignFull;
     }
   }
 
@@ -1034,14 +1034,22 @@ function parsePhotosData(area) {
 
   if (!area) return output;
 
+  const photosMetadata = getMetadata('photos');
+  if (!photosMetadata?.trim()) return output;
+
   try {
-    const photosData = JSON.parse(getMetadata('photos'));
+    const photosData = JSON.parse(photosMetadata);
+
+    if (!Array.isArray(photosData)) {
+      logWarning('decorate,photo-metadata', 'Invalid "photos" metadata: expected a JSON array');
+      return output;
+    }
 
     photosData.forEach((photo) => {
       output[photo.imageKind] = photo;
     });
   } catch (e) {
-    logError('decorate,photo-metadata', 'Failed to parse photos metadata', e);
+    logWarning('decorate,photo-metadata', 'Failed to parse "photos" metadata', e);
   }
 
   return output;
@@ -1239,8 +1247,6 @@ export function applyAreaTheme(area = document) {
 export function decorateEvent(parent) {
   hydrateBlocks(parent);
 
-  // handle photos data parsing
-  const photosData = parsePhotosData(parent);
   const { cmsType } = getEventConfig();
 
   if (!parent) {
@@ -1256,6 +1262,8 @@ export function decorateEvent(parent) {
     initSessionState();
   }
   if (!getMetadata('event-id')) return;
+
+  const photosData = parsePhotosData(parent);
 
   // Hydrate metadata with user-friendly transformations
   addStylesToEventPage();
