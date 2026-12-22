@@ -806,6 +806,24 @@ function runMobileRiderSuite(modulePath, variantLabel) {
         expect(globalThis.__mr_player).to.equal(newPlayer);
       });
 
+      // Concurrent videos are classic-only.
+      (variantLabel === 'classic' ? it : it.skip)('keeps the selected concurrent video on "Try again"', async () => {
+        sessionStorage.setItem('concurrentVideoTitle', 'Title 2');
+        const row = (key, value) => `<div><div>${key}</div><div>${value}</div></div>`;
+        document.body.innerHTML = `<div class="mobile-rider">${[
+          ['concurrentenabled', 'true'], ['concurrentvideoid1', 'video1'], ['concurrenttitle1', 'Title 1'],
+          ['concurrentvideoid2', 'video2'], ['concurrenttitle2', 'Title 2'],
+        ].map(([key, value]) => row(key, value)).join('')}</div>`;
+        const el = document.querySelector('.mobile-rider');
+        riderInstance = init(el);
+        await waitFor(() => el.querySelector('.mobile-rider-load-fallback'));
+
+        configureMobileRiderLoader({ scriptUrl: PLAYER_URL });
+        el.querySelector('.mobile-rider-load-fallback-retry').click();
+        await waitFor(() => el.querySelector('.mobile-rider-container'));
+        expect(el.querySelector('.mobile-rider-container').dataset.videoid).to.equal('video2');
+      });
+
       it('hides an ended stream instead of offering to load it again', async () => {
         sessionStorage.setItem('chrono-box-tab-id', 'test-tab-id');
         const { mobileRiderStore } = await import(

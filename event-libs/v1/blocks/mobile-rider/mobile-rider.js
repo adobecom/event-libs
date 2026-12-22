@@ -88,7 +88,9 @@ class MobileRider {
       const videos = this.cfg.concurrentenabled ? this.#parseConcurrent(this.cfg) : [this.cfg];
       this.allVideos = videos;
 
-      const selected = await this.#selectInitialVideo(videos);
+      // Kept for "Try again": selecting reads and clears the title in sessionStorage.
+      this.initialVideo ??= await this.#selectInitialVideo(videos);
+      const selected = this.initialVideo;
       if (this.cfg.concurrentenabled && this.store) this.mainID = videos[0].videoid;
 
       const videoId = selected.videoid || selected['video-id'];
