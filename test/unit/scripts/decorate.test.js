@@ -73,6 +73,68 @@ describe('Content Update Script', () => {
     expect(checkForDoubleSquareBrackets()).to.be.false;
   });
 
+  describe('photos metadata', () => {
+    let lanaSpy;
+    const photoLogs = () => lanaSpy.getCalls()
+      .filter((call) => call.args[1]?.tags === 'decorate,photo-metadata');
+
+    beforeEach(() => {
+      lanaSpy = sinon.spy(window.lana, 'log');
+      document.body.innerHTML = '<div><picture><img alt="[[venue-map-image]]" src="./media.png?width=750"></picture></div>';
+    });
+
+    afterEach(() => {
+      lanaSpy.restore();
+    });
+
+    it('logs nothing when photos metadata is missing', () => {
+      document.head.querySelector('meta[name="photos"]').remove();
+
+      decorateEvent(document);
+
+      expect(photoLogs()).to.have.lengthOf(0);
+    });
+
+    it('logs nothing when photos metadata is empty', () => {
+      setMetadata('photos', '');
+
+      decorateEvent(document);
+
+      expect(photoLogs()).to.have.lengthOf(0);
+    });
+
+    it('templates photo data from valid photos metadata', () => {
+      decorateEvent(document);
+
+      const img = document.querySelector('img');
+      expect(img.alt).to.equal('Street Map with Adobe World Headquarters');
+      expect(img.src).to.include('/events/1d31d044-4cc5-4713-a8d2-0ab51f61be1d/media_');
+      expect(photoLogs()).to.have.lengthOf(0);
+    });
+
+    it('logs one warning naming the key when photos metadata is malformed', () => {
+      setMetadata('photos', '[{"imageKind":');
+
+      decorateEvent(document);
+
+      const logs = photoLogs();
+      expect(logs).to.have.lengthOf(1);
+      expect(logs[0].args[1].severity).to.equal('warning');
+      expect(logs[0].args[0]).to.include('"photos" metadata');
+    });
+
+    it('logs one warning when photos metadata is not an array', () => {
+      setMetadata('photos', '{"imageKind":"event-hero-image"}');
+
+      decorateEvent(document);
+
+      const logs = photoLogs();
+      expect(logs).to.have.lengthOf(1);
+      expect(logs[0].args[1].severity).to.equal('warning');
+      expect(logs[0].args[0]).to.include('"photos" metadata');
+    });
+  });
+
   // End-to-end proof of the whole consumer contract, as a consumer repo would use it:
   // register a hydrator that only selects items, let repeatTemplate clone the authored
   // template row and rewrite its placeholder indexes, then let processTemplateInAllNodes
