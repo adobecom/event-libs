@@ -42,6 +42,12 @@ const EVENT_BLOCKS_C2 = [
   'event-speakers',
   'event-session-resources',
   'event-youtube',
+  'image-links',
+  'count-up',
+  'quote-mosaic',
+  'pricing-panel',
+  'faq-panel',
+  'media-split-hero',
 ];
 
 // Only the utilities scripts.js actually needs directly
