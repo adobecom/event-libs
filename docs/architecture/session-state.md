@@ -4,7 +4,16 @@
 signal store, initialized idempotently from `tier-1-event-config` metadata.
 It fetches the Events catalog, starts the shared MR poller/session-state ticker,
 bridges IMS profile updates, and fetches attendee data through RainFocus.
-Unlike the timing plugin's one-time status fetch, this shared MR service polls.
+Unlike the timing plugin's one-time status fetch, this shared MR service polls
+([poller.js](../../event-libs/v1/services/sessions/poller.js)): every 30s, backing
+off with jitter up to 5 minutes (or `Retry-After`) after 403/429/5xx/network
+errors, skipping scheduled polls in hidden tabs, and polling again as soon as the
+tab is shown. Polls only run inside the Tier 1 `eventStartDateTime`–`eventEndDateTime`
+window (by `getNowMs()`, so `?servertime=` applies): before the start the first
+poll waits for it, and from the end on every registrant stops with no requests.
+At the end the poller also publishes every tracked stream as inactive, so a stream
+that was live at the cutoff doesn't stay "live" on an open page.
+Without those bounds it polls as before.
 See [configurators](configurators.md) for authoring the Global metadata.
 
 ## Separate scheduling pipelines
@@ -44,8 +53,12 @@ Use `action-feedback.js`/`session-actions.js` for authorization and attendee
 mutations rather than writing Sets or calling RainFocus directly.
 Schedule writes (`addSession`/`removeSession`) set an explicit state, so
 `toggleSchedule` re-sends the same call once after a network error or 5xx.
-Favorites use RainFocus's server-side `toggleSessionInterest` and are never
-retried, because a resend could undo a request that already landed.
+Favorites use RainFocus's server-side `toggleSessionInterest`, so they are never
+re-sent after a network error or 5xx: that could undo a request that already
+landed. The one exception is a favorite RainFocus rejected for a missing RF token:
+after the event, when Tier 1 `autoCreateRfAttendee` is on, it creates the user's
+RF record through VEAL (`rf-attendee.js`), reloads `myData`, and retries the
+favorite once, only if RainFocus doesn't already have the wanted state.
 Event-wide overlap policy comes from Tier 1 `allowDoubleBooking`, not a
 guide-local capability flag. For tests and lifecycle verification, see
 [testing](testing.md). Existing
