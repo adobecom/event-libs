@@ -24,6 +24,7 @@ function DragHandleIcon() {
 // handle's DOM node moving mid-drag.
 export default function RecommendedSessionsEditor({
   sessions, sessionTimes, tracks, recommendedSessions, onChange,
+  idPrefix = 'sgc-recommended', heading = 'Recommended (display order)',
 }) {
   const [search, setSearch] = useState('');
   const [trackFilter, setTrackFilter] = useState('');
@@ -239,7 +240,7 @@ export default function RecommendedSessionsEditor({
   return html`
     <div class="sgc-recommended-editor">
       <div class="sgc-recommended-editor__column">
-        <h3>Recommended (display order)</h3>
+        <h3>${heading}</h3>
         ${recommendedIds.length === 0 && html`<p class="sgc-recommended-editor__empty">No sessions added yet — add some from the list on the right.</p>`}
         <div aria-live="polite" class="sgc-sr-only">${announcement}</div>
         <ul class="sgc-recommended-editor__list" ref=${listRef}>
@@ -276,7 +277,7 @@ export default function RecommendedSessionsEditor({
         <h3>Available sessions</h3>
         <div class="sgc-recommended-editor__controls">
           <${SearchInput}
-            id="sgc-recommended-search"
+            id="${idPrefix}-search"
             placeholder="Search by title"
             value=${search}
             onInput=${(e) => setSearch(e.target.value)}
@@ -284,6 +285,7 @@ export default function RecommendedSessionsEditor({
           />
           <select
             class="sgc-field sgc-recommended-editor__track-filter"
+            aria-label="Filter by track"
             value=${trackFilter}
             onChange=${(e) => setTrackFilter(e.target.value)}
           >

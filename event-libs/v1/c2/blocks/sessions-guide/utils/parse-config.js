@@ -1,4 +1,5 @@
 import { detectUserTimezone } from './time.js';
+import { normalizeRecommendationSchedule } from './recommendation-schedule.js';
 import { logWarning } from '../../../../utils/lana-log.js';
 
 // RainFocus gives categories a UUID and a label, no slug — this is ours, for the ?filter= key.
@@ -48,5 +49,6 @@ export function parseSessionsGuideConfig(el, { logPrefix, forcedSurface } = {}) 
     behaviorFlags: authored.behaviorFlags,
     swimlaneOrder: authored.swimlaneOrder,
     recommendedSessions: authored.recommendedSessions,
+    recommendationSchedule: normalizeRecommendationSchedule(authored.recommendationSchedule, logPrefix),
   };
 }

@@ -60,14 +60,14 @@ batches ids from every default-cadence registered caller into a single
 them share one underlying request instead of independent loops. Results feed
 a local `liveStreamActiveIds` set that `deriveSessionState` reads from.
 
-### `?serverTime=<epoch-ms>` override
+### `?servertime=<epoch-ms>` override
 
 Lets QA simulate "now" as any instant (e.g. mid-live) without waiting for real time.
 Uses the shared `getNowMs()` override from `utils/session-state.js` — read once at page
 load as an origin, so time still advances in real time from that point rather than
 freezing. Absent/invalid falls back to the real `Date.now()`. The same override drives
 `upcoming-sessions.js`, `sessions-guide`, and the rest of the Timing Framework, so one
-`serverTime` value simulates "now" consistently across every time-aware block on the
+`servertime` value simulates "now" consistently across every time-aware block on the
 page.
 
 ### Click target

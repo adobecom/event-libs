@@ -686,6 +686,24 @@ export async function unregisterFromSessionTime(sessionTimeId) {
   }
 }
 
+export function isWaitlistingEnabled(eventObj) {
+  const { allowWaitlisting } = eventObj?.data || {};
+  return allowWaitlisting === true || allowWaitlisting === 'true';
+}
+
+/**
+ * ESP's fullness rule: ESP sets `isFull` only lazily (on a rejected registration write), and its
+ * read-only /validate path never sets it, so a count at the limit is full as well.
+ * @param {object} eventData - event data from getEvent
+ * @returns {boolean}
+ */
+export function isEventAtCapacity(eventData) {
+  const { isFull, attendeeCount, attendeeLimit } = eventData || {};
+  if (isFull) return true;
+  if (attendeeLimit == null || attendeeLimit === '') return false;
+  return +(attendeeCount ?? 0) >= +attendeeLimit;
+}
+
 // compound helper functions
 export async function registerForEvent(eventId, attendeeData, rsvpToken = null) {
   try {
@@ -695,7 +713,10 @@ export async function registerForEvent(eventId, attendeeData, rsvpToken = null) 
 
     let registrationStatus = 'registered';
 
-    if (eventObj.data.isFull) registrationStatus = 'waitlisted';
+    if (eventObj.data.isFull
+      || (isWaitlistingEnabled(eventObj) && isEventAtCapacity(eventObj.data))) {
+      registrationStatus = 'waitlisted';
+    }
 
     if (attendeeData.campaignId && registrationStatus !== 'waitlisted') {
       const campaign = await getCampaign(eventId, attendeeData.campaignId);
