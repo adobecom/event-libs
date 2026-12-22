@@ -779,6 +779,47 @@ function runMobileRiderSuite(modulePath, variantLabel) {
         const wrapper = el.querySelector('.video-wrapper');
         await waitFor(() => document.activeElement === wrapper);
       });
+
+      it('leaves the replacement block\'s player alone when a swapped-out block finishes loading late', async () => {
+        document.body.innerHTML = `<main>${defaultHtml}</main>`;
+        const main = document.querySelector('main');
+        const el = document.querySelector('.mobile-rider');
+        riderInstance = init(el);
+        await waitFor(() => el.querySelector('.mobile-rider-load-fallback'));
+
+        // Animation frames don't fire in the background pages of a concurrent run.
+        sinon.stub(window, 'requestAnimationFrame').callsFake((callback) => setTimeout(callback, 0));
+
+        // Chrono-box swaps in another player before "Try again" finishes.
+        configureMobileRiderLoader({ scriptUrl: PLAYER_URL });
+        el.querySelector('.mobile-rider-load-fallback-retry').click();
+        main.innerHTML = '<div class="mobile-rider-container" data-videoid="new"><video id="idPlayer"></video></div>';
+        const newPlayer = globalThis.__mr_player;
+
+        await waitFor(() => globalThis.mobilerider);
+        const embed = sinon.spy(globalThis.mobilerider, 'embed');
+        await waitFor(() => el.querySelector('.mobile-rider-container'));
+        await new Promise((resolve) => { setTimeout(resolve, 50); });
+
+        expect(embed.called).to.be.false;
+        expect(newPlayer.dispose.called).to.be.false;
+        expect(globalThis.__mr_player).to.equal(newPlayer);
+      });
+
+      it('hides an ended stream instead of offering to load it again', async () => {
+        sessionStorage.setItem('chrono-box-tab-id', 'test-tab-id');
+        const { mobileRiderStore } = await import(
+          '../../../../event-libs/v1/features/timing-framework/plugins/mobile-rider/plugin.js'
+        );
+        mobileRiderStore.set('test-video-123', false);
+        document.body.innerHTML = `<div class="chrono-box">${defaultHtml}</div>`;
+        const el = document.querySelector('.mobile-rider');
+        riderInstance = init(el);
+
+        await waitFor(() => el.querySelector('.mobile-rider-player.is-hidden'));
+        expect(el.querySelector('.mobile-rider-load-fallback')).to.be.null;
+        expect(scriptLoadLogs()).to.have.length(1);
+      });
     });
   });
 

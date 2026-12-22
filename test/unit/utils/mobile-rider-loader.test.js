@@ -107,5 +107,40 @@ describe('mobile-rider-loader', () => {
       expect(document.activeElement).to.equal(player);
       expect(player.getAttribute('tabindex')).to.equal('-1');
     });
+
+    it('does not pull focus back when the user moved on while the player was loading', async () => {
+      let finishRetry;
+      const player = document.createElement('div');
+      const link = document.createElement('button');
+      document.body.append(player, link);
+      const fallback = createLoadFallback(() => new Promise((resolve) => { finishRetry = resolve; }));
+      player.append(fallback);
+      fallback.querySelector('button').focus();
+      fallback.querySelector('button').click();
+      link.focus();
+
+      finishRetry(player);
+      await waitFor(() => !fallback.isConnected);
+      // A boolean: chai hangs when it prints a DOM element in a failure message.
+      expect(document.activeElement === link).to.be.true;
+    });
+
+    // When the block itself fails to load, the fallback sits next to the link, outside .mobile-rider.
+    ['blocks', 'c2/blocks'].forEach((dir) => {
+      it(`is styled outside a .mobile-rider block (${dir})`, async () => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = `/event-libs/v1/${dir}/mobile-rider/mobile-rider.css`;
+        const loaded = new Promise((resolve) => { css.onload = resolve; });
+        document.head.append(css);
+        await loaded;
+        const fallback = createLoadFallback(sinon.stub().resolves());
+        document.body.append(fallback);
+
+        expect(getComputedStyle(fallback).aspectRatio.replace(/\s/g, '')).to.equal('16/9');
+        expect(getComputedStyle(fallback.querySelector('button')).cursor).to.equal('pointer');
+        css.remove();
+      });
+    });
   });
 });

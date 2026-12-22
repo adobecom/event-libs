@@ -60,8 +60,9 @@
   height: 100%;
 }
 
-/* Shown when the player script can't load after a retry (MWPW-217276). */
-.mobile-rider .mobile-rider-load-fallback {
+/* Shown when the player can't load after a retry (MWPW-217276). Not scoped to .mobile-rider:
+   when the block itself fails to load, it sits next to the video link instead. */
+.mobile-rider-load-fallback {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -75,9 +76,9 @@
   text-align: center;
 }
 
-.mobile-rider .mobile-rider-load-fallback-message { margin: 0; }
+.mobile-rider-load-fallback .mobile-rider-load-fallback-message { margin: 0; }
 
-.mobile-rider .mobile-rider-load-fallback-retry {
+.mobile-rider-load-fallback .mobile-rider-load-fallback-retry {
   min-height: 40px;
   padding: 8px 20px;
   border: 2px solid currentcolor;
@@ -88,7 +89,7 @@
   cursor: pointer;
 }
 
-.mobile-rider .mobile-rider-load-fallback-retry:focus-visible {
+.mobile-rider-load-fallback .mobile-rider-load-fallback-retry:focus-visible {
   outline: 2px solid #3b63fb;
   outline-offset: 2px;
 }

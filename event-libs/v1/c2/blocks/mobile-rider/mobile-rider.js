@@ -137,6 +137,12 @@ const toBool = (v) => {
   return v;
 };
 
+function disposeCurrentPlayer() {
+  if (!window.__mr_player) return;
+  try { window.__mr_player.dispose?.(); } catch (e) { /* ignore */ }
+  window.__mr_player = null;
+}
+
 class MobileRider {
   #embedRafId = null;
 
@@ -184,14 +190,13 @@ class MobileRider {
       ]);
 
       this.#setupDOM();
-      if (!scriptLoaded) {
-        this.#showLoadFallback();
-        return;
-      }
-
       const videoId = this.cfg.videoid || this.cfg['video-id'];
       if (this.#isStreamInactive(videoId)) {
         this.root?.classList.add('is-hidden');
+        return;
+      }
+      if (!scriptLoaded) {
+        this.#showLoadFallback();
         return;
       }
 
@@ -353,10 +358,10 @@ class MobileRider {
     };
 
     try {
-      if (window.__mr_player) {
-        try { window.__mr_player.dispose?.(); } catch (e) { /* ignore */ }
-        window.__mr_player = null;
-      }
+      // A block that isn't on the page (e.g. swapped out by chrono-box while the player script was
+      // retried) must not dispose the player of the block that replaced it.
+      const wasConnected = this.el.isConnected;
+      if (wasConnected) disposeCurrentPlayer();
 
       this.wrap.innerHTML = '';
 
@@ -380,6 +385,13 @@ class MobileRider {
           finish();
           return;
         }
+
+        // Without this check the lookup by id would find another block's video.
+        if (!container.isConnected) {
+          finish();
+          return;
+        }
+        if (!wasConnected) disposeCurrentPlayer();
 
         const videoInDoc = document.getElementById(CONFIG.PLAYER.VIDEO_ID);
 

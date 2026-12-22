@@ -664,8 +664,13 @@ function importAutoBlock(modulePath) {
   });
 }
 
-// Only mobile-rider is selfInit, so the fallback uses the video player copy.
+// Only mobile-rider is selfInit, so the fallback uses the video player copy and styles.
 function showAutoBlockFallback(link, modulePath) {
+  // The block normally adds its own stylesheet, but it never loaded. Same id, so it isn't added twice.
+  if (!document.getElementById('mobile-rider-css')) {
+    const href = new URL(modulePath.replace(/\.js$/, '.css'), import.meta.url).href;
+    createTag('link', { rel: 'stylesheet', href, id: 'mobile-rider-css' }, '', { parent: document.head });
+  }
   link.hidden = true;
   link.after(createLoadFallback(async () => {
     const { default: initBlock } = await importAutoBlock(modulePath);

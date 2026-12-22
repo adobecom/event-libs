@@ -129,8 +129,12 @@ export function createLoadFallback(onRetry) {
     status.textContent = LOAD_FALLBACK_COPY.retrying;
     try {
       const focusTarget = await onRetry();
+      // Don't pull focus back if the user moved on while the player was loading.
+      const active = document.activeElement;
+      const canMoveFocus = hadFocus
+        && (!active || active === document.body || fallback.contains(active));
       fallback.remove();
-      if (hadFocus && focusTarget instanceof HTMLElement && focusTarget.isConnected) {
+      if (canMoveFocus && focusTarget instanceof HTMLElement && focusTarget.isConnected) {
         if (focusTarget.tabIndex < 0) focusTarget.setAttribute('tabindex', '-1');
         focusTarget.focus({ preventScroll: true });
       }
