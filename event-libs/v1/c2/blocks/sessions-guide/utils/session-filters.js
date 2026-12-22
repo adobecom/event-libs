@@ -183,6 +183,30 @@ export function getOnDemandRecommendedSessions(sessions, recommendedIds) {
   return recommendedIds.map((id) => sessionsById.get(id)).filter(Boolean);
 }
 
+// Active scheduled windows (MWPW-214345) in the live carousel: authored order on any day,
+// but the on-demand Format is still barred there.
+export function getScheduledRecommendedSessions(sessions, scheduledIds) {
+  return getOnDemandRecommendedSessions(excludeOnDemandFormat(sessions), scheduledIds);
+}
+
+// Live & Upcoming: active windows only drive the tab that stands for "now"; other tabs, and
+// windows that match nothing in the catalog, keep the default per-day list.
+export function getLiveRecommendedSessions(sessions, {
+  recommendedIds, scheduledIds, isCurrentDay, activeDay, userTz,
+}) {
+  if (scheduledIds && isCurrentDay) {
+    const scheduled = getScheduledRecommendedSessions(sessions, scheduledIds);
+    if (scheduled.length) return scheduled;
+  }
+  return getRecommendedSessions(sessions, recommendedIds, activeDay, userTz);
+}
+
+// On demand: active windows first, limited to sessions already on demand; else the default list.
+export function getOnDemandViewRecommendedSessions(onDemand, { recommendedIds, scheduledIds }) {
+  const scheduled = scheduledIds ? getOnDemandRecommendedSessions(onDemand, scheduledIds) : [];
+  return scheduled.length ? scheduled : getOnDemandRecommendedSessions(onDemand, recommendedIds);
+}
+
 function deterministicShuffle(arr, seed) {
   const result = [...arr];
   let s = [...seed].reduce((acc, c) => acc + c.charCodeAt(0), 0);

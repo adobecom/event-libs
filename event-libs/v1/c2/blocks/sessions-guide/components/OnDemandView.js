@@ -8,9 +8,10 @@ import { TrackRow } from './TrackRow.js';
 import { Carousel } from './Carousel.js';
 import { NoResultsFound } from './NoResultsFound.js';
 import {
-  onDemandSessions, groupByTrack, filterSessions, getOnDemandRecommendedSessions, hasActiveSearchOrFilters,
+  onDemandSessions, groupByTrack, filterSessions, getOnDemandViewRecommendedSessions, hasActiveSearchOrFilters,
 } from '../utils/session-filters.js';
 import { getNowMs } from '../utils/time.js';
+import { useActiveScheduledIds } from '../utils/use-recommendation-schedule.js';
 
 export const buildOnDemandView = () => OnDemandView;
 
@@ -27,7 +28,10 @@ export function OnDemandView() {
 
   const onDemandRaw = onDemandSessions(sessions, liveStreamActiveIds, nowMs);
   // Recommended is a curated highlight reel, not a filtered result set — ignores active filters/search.
-  const recommended = getOnDemandRecommendedSessions(onDemandRaw, state.guideConfig?.recommendedSessions);
+  const scheduledIds = useActiveScheduledIds(state.guideConfig?.recommendationSchedule);
+  const recommended = getOnDemandViewRecommendedSessions(onDemandRaw, {
+    recommendedIds: state.guideConfig?.recommendedSessions, scheduledIds,
+  });
   const available = filterSessions(onDemandRaw, activeFilters, searchQuery);
   const byTrack = groupByTrack(available, state.guideConfig?.swimlaneOrder, {
     nowMs, eventStartMs: getEventApiConfig()?.eventStartMs,
