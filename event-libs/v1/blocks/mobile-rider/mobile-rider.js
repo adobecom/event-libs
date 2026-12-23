@@ -1,16 +1,13 @@
 /* eslint-disable no-underscore-dangle */
-import { createTag, getEventConfig } from '../../utils/utils.js';
+import { createTag } from '../../utils/utils.js';
 import { logError, logWarning } from '../../utils/lana-log.js';
+import { loadMobileRiderScript, createLoadFallback } from '../../utils/mobile-rider-loader.js';
 
 const DRAWER_CSS_URL = new URL('./drawer.css', import.meta.url).href;
 const BLOCK_CSS_URL = new URL('./mobile-rider.css', import.meta.url).href;
 
 const CONFIG = {
   ANALYTICS: { PROVIDER: 'adobe' },
-  SCRIPTS: {
-    DEV_URL: '//assets.mobilerider.com/p/player-adobe-integration/player.min.js',
-    PROD_URL: '//assets.mobilerider.com/p/adobe/player.min.js',
-  },
   PLAYER: {
     DEFAULT_OPTIONS: { autoplay: true, controls: true, muted: true },
     CONTAINER_ID: 'mr-adobe',
@@ -22,8 +19,6 @@ const CONFIG = {
 };
 
 /** * UTILITIES */
-const getEnv = () => getEventConfig()?.miloConfig?.env?.name || 'prod';
-const isProd = () => getEnv() === 'prod';
 const toBool = (v) => {
   if (typeof v !== 'string') return v;
   const s = v.trim().toLowerCase();
@@ -32,18 +27,10 @@ const toBool = (v) => {
   return v;
 };
 
-let scriptPromise = null;
-async function loadScript() {
-  if (window.mobilerider) return;
-  if (!scriptPromise) {
-    const src = isProd() ? CONFIG.SCRIPTS.PROD_URL : CONFIG.SCRIPTS.DEV_URL;
-    scriptPromise = new Promise((res, rej) => {
-      const s = createTag('script', { src, async: true }, '', { parent: document.head });
-      s.onload = res;
-      s.onerror = () => { scriptPromise = null; rej(new Error('Script Load Fail')); };
-    });
-  }
-  return scriptPromise;
+function disposeCurrentPlayer() {
+  if (!window.__mr_player) return;
+  try { window.__mr_player.dispose?.(); } catch (e) { /* ignore */ }
+  window.__mr_player = null;
 }
 
 class MobileRider {
@@ -92,18 +79,27 @@ class MobileRider {
         createTag('link', { rel: 'stylesheet', href: BLOCK_CSS_URL, id: 'mobile-rider-css' }, '', { parent: document.head });
       }
       this.cfg = this.#parseCfg();
-      await Promise.all([loadScript(), this.el.closest('.chrono-box') ? this.#loadStore() : null]);
+      const [scriptLoaded] = await Promise.all([
+        loadMobileRiderScript().then(() => true, () => false),
+        this.el.closest('.chrono-box') ? this.#loadStore() : null,
+      ]);
 
       this.#setupDOM();
       const videos = this.cfg.concurrentenabled ? this.#parseConcurrent(this.cfg) : [this.cfg];
       this.allVideos = videos;
 
-      const selected = await this.#selectInitialVideo(videos);
+      // Kept for "Try again": selecting reads and clears the title in sessionStorage.
+      this.initialVideo ??= await this.#selectInitialVideo(videos);
+      const selected = this.initialVideo;
       if (this.cfg.concurrentenabled && this.store) this.mainID = videos[0].videoid;
 
       const videoId = selected.videoid || selected['video-id'];
       if (this.#isStreamInactive(videoId)) {
         this.root?.classList.add('is-hidden');
+        return;
+      }
+      if (!scriptLoaded) {
+        this.#showLoadFallback();
         return;
       }
 
@@ -121,6 +117,15 @@ class MobileRider {
 
     this.wrap = this.root.querySelector('.video-wrapper')
       || createTag('div', { class: 'video-wrapper' }, '', { parent: this.root });
+  }
+
+  // The loader already retried once (and logged); "Try again" reruns init without a reload.
+  #showLoadFallback() {
+    this.wrap.replaceChildren(createLoadFallback(async () => {
+      await loadMobileRiderScript();
+      await this.init();
+      return this.wrap;
+    }));
   }
 
   #cancelPendingEmbed() {
@@ -144,10 +149,10 @@ class MobileRider {
     };
 
     try {
-      if (window.__mr_player) {
-        try { window.__mr_player.dispose?.(); } catch (e) { /* ignore */ }
-        window.__mr_player = null;
-      }
+      // A block that isn't on the page (e.g. swapped out by chrono-box while the player script was
+      // retried) must not dispose the player of the block that replaced it.
+      const wasConnected = this.el.isConnected;
+      if (wasConnected) disposeCurrentPlayer();
 
       this.wrap.innerHTML = '';
 
@@ -172,6 +177,13 @@ class MobileRider {
           finish();
           return;
         }
+
+        // Without this check the lookup by id would find another block's video.
+        if (!container.isConnected) {
+          finish();
+          return;
+        }
+        if (!wasConnected) disposeCurrentPlayer();
 
         const videoInDoc = document.getElementById(CONFIG.PLAYER.VIDEO_ID);
 

@@ -32,6 +32,7 @@ import { logWarning, logError } from './lana-log.js';
 import { hydrateBlocks } from '../hydrate/hydrate.js';
 import { initSessionState } from './session-store.js';
 import { initTierOneEventConfig } from './tier-1-event-config.js';
+import { retryOnce, createLoadFallback } from './mobile-rider-loader.js';
 import { seedYouTubeForLaunch } from '../c2/utils/youtube-launch-seed.js';
 import routeSummitBlocks from '../c2/utils/summit-blocks.js';
 
@@ -651,6 +652,34 @@ function prebuildAutoBlock(blockName, link) {
   return blockEl;
 }
 
+let autoBlockImportRetries = 0;
+
+// Retries the import once. Engines that keep a failed module fetch for the page's lifetime
+// would fail the same URL again, so each retry uses a fresh one.
+function importAutoBlock(modulePath) {
+  return retryOnce((attempt) => {
+    if (!attempt) return import(modulePath);
+    autoBlockImportRetries += 1;
+    return import(`${modulePath}?retry=${autoBlockImportRetries}`);
+  });
+}
+
+// Only mobile-rider is selfInit, so the fallback uses the video player copy and styles.
+function showAutoBlockFallback(link, modulePath) {
+  // The block normally adds its own stylesheet, but it never loaded. Same id, so it isn't added twice.
+  if (!document.getElementById('mobile-rider-css')) {
+    const href = new URL(modulePath.replace(/\.js$/, '.css'), import.meta.url).href;
+    createTag('link', { rel: 'stylesheet', href, id: 'mobile-rider-css' }, '', { parent: document.head });
+  }
+  link.hidden = true;
+  link.after(createLoadFallback(async () => {
+    const { default: initBlock } = await importAutoBlock(modulePath);
+    link.hidden = false;
+    const block = await initBlock(link);
+    return block?.el;
+  }));
+}
+
 export function processAutoBlockLinks(parent) {
   // selfInit: true — block lives inside an already-loaded parent (e.g. marquee);
   // Milo won't re-scan it, so we import and call init() directly with the anchor.
@@ -679,7 +708,14 @@ export function processAutoBlockLinks(parent) {
         link.classList.add(blockName, 'link-block');
         // Route to the C2 copy only when the page is C2 *and* the block has one;
         const blocksDir = (isC2 && c2) ? '../c2/blocks' : '../blocks';
-        const { default: initBlock } = await import(`${blocksDir}/${blockName}/${blockName}.js`);
+        const modulePath = `${blocksDir}/${blockName}/${blockName}.js`;
+        let initBlock;
+        try {
+          ({ default: initBlock } = await importAutoBlock(modulePath));
+        } catch (e) {
+          showAutoBlockFallback(link, modulePath);
+          throw e;
+        }
         await initBlock(link);
         return;
       }
