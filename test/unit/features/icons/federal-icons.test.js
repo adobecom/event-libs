@@ -343,12 +343,29 @@ describe('federal-icons — rejected fetches are logged quietly', () => {
     expect(lanaLogStub.calledOnce).to.equal(true);
   });
 
-  it('logs two failures for the same URL once', async () => {
-    const url = '/test/unit/features/icons/mocks/federal/federal/assets/icons/track-icons/same.svg';
-    expect(await fresh.fetchSvgFrom(url)).to.equal(null);
-    expect(await fresh.fetchSvgFrom(url)).to.equal(null);
+  it('tries a failed icon again up to 3 times, logging it once', async () => {
+    for (let i = 0; i < 5; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      expect(await fresh.fetchFederalTrackIcon('same')).to.equal(null);
+    }
+    expect(fetchStub.callCount).to.equal(3);
     expect(lanaLogStub.calledOnce).to.equal(true);
     expect(lanaLogStub.firstCall.args[0]).to.include('same.svg');
+  });
+
+  it('shows an icon on a later render once the network is back', async () => {
+    expect(await fresh.fetchFederalTrackIcon('back')).to.equal(null);
+    fetchStub.resolves(new Response('<svg xmlns="http://www.w3.org/2000/svg"></svg>'));
+    expect((await fresh.fetchFederalTrackIcon('back'))?.tagName).to.equal('svg');
+    await fresh.fetchFederalTrackIcon('back');
+    expect(fetchStub.callCount).to.equal(2);
+  });
+
+  it('does not request an icon federal does not have again', async () => {
+    fetchStub.resolves(new Response('', { status: 404 }));
+    await fresh.fetchFederalTrackIcon('missing');
+    await fresh.fetchFederalTrackIcon('missing');
+    expect(fetchStub.callCount).to.equal(1);
   });
 
   it('logs each different URL once', async () => {

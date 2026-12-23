@@ -90,8 +90,8 @@ function logFetchFailure(url, err) {
   logError('federal-icons', `failed to fetch ${url}`, err);
 }
 
-// Exported for tests: the per-namespace caches never re-request a URL themselves.
-export async function fetchSvgFrom(url) {
+// Resolves to null when federal has no such icon; rejects when it couldn't be reached.
+async function fetchSvgFrom(url) {
   try {
     const resp = await fetch(url);
     if (!resp.ok) {
@@ -103,20 +103,33 @@ export async function fetchSvgFrom(url) {
     return doc.querySelector('svg');
   } catch (err) {
     logFetchFailure(url, err);
-    return null;
+    throw err;
   }
 }
+
+const MAX_FETCH_ATTEMPTS = 3;
 
 // Shared shape for all three federal namespaces below: cache (misses too, since federal has
 // no manifest and a miss would otherwise re-fetch every render), fetch, tag, optional
 // per-namespace transform, then a freshly id-namespaced clone per call.
 // The in-flight promise is cached (not the resolved SVG) so concurrent callers — e.g. many
 // cards mounting in the same tick — share one fetch/parse instead of each missing the cache.
+// A fetch that failed (network, cancelled by navigation) isn't a miss: the next render may try
+// again, up to MAX_FETCH_ATTEMPTS per icon so a blocked host isn't requested on every render.
 function createFederalIconFetcher(buildUrl, { transform } = {}) {
   const cache = new Map();
+  const failedAttempts = new Map();
 
   const loadMaster = async (iconName) => {
-    const svg = await fetchSvgFrom(buildUrl(iconName));
+    let svg;
+    try {
+      svg = await fetchSvgFrom(buildUrl(iconName));
+    } catch {
+      const attempts = (failedAttempts.get(iconName) || 0) + 1;
+      failedAttempts.set(iconName, attempts);
+      if (attempts < MAX_FETCH_ATTEMPTS) cache.delete(iconName);
+      return null;
+    }
     if (svg) {
       svg.classList.add('icon-federal', `icon-federal-${iconName}`);
       transform?.(svg);
