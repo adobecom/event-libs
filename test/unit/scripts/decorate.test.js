@@ -244,6 +244,26 @@ describe('Content Update Script', () => {
     container.remove();
   });
 
+  it('still logs an error for an RSVP link that is not a valid URL (processHashtagLinks)', () => {
+    const container = document.createElement('div');
+    container.innerHTML = '<p><a href="https://#rsvp-form">Register</a></p>';
+    document.body.appendChild(container);
+
+    const lanaSpy = sinon.spy(window.lana, 'log');
+    decorateEvent(container, {
+      getConfig: () => ({ locale: { ietf: 'en-US' }, miloConfig: { locale: { ietf: 'en-US' } } }),
+      miloLibs: LIBS,
+    });
+
+    const errorLogs = lanaSpy.getCalls()
+      .filter(({ args: [, options] }) => options?.severity === 'error');
+    expect(errorLogs.length).to.equal(1);
+    expect(errorLogs[0].args[0]).to.include('https://#rsvp-form');
+
+    lanaSpy.restore();
+    container.remove();
+  });
+
   it('handles RSVP buttons correctly', async () => {
     document.body.innerHTML = body;
 

@@ -502,9 +502,14 @@ function processHashtagLinks(parent) {
     let url;
     try {
       url = new URL(a.href);
-    } catch {
-      // Not a URL (e.g. Milo button markers like `https://#submit#_button-fill`, SVG anchors)
-      logDebug('decorate,hashtag-link', `Skipping link with unparsable href ${a.getAttribute('href')}`);
+    } catch (e) {
+      // Usually fine: Milo button markers like `https://#submit#_button-fill`, SVG anchors. But an
+      // event link written that way (`https://#rsvp-form`) never gets its RSVP or template behavior.
+      const href = a.getAttribute('href');
+      const isEventLink = [...Object.keys(regHashCallbacks), '#host-email', '#event-template']
+        .some((key) => href.includes(key));
+      if (isEventLink) logError('decorate,hashtag-link', `Event link is not a valid URL and won't work: ${href}`, e);
+      else logDebug('decorate,hashtag-link', `Skipping link with unparsable href ${href}`);
       return;
     }
 
