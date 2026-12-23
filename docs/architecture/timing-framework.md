@@ -77,12 +77,25 @@ remains, unless testing stops polling.
 
 Important transition semantics:
 
+- Each tick advances through every slot that is already due and posts only the
+  slot it settles on, so a tab that missed several switches (sleep, background
+  tab) sends one message instead of replaying each one. The rules below apply
+  to every step of that catch-up.
 - Time-only slots advance when current time is **greater than** `toggleTime`.
 - An active current MR stream holds its slot past the next scheduled time
   (overrun). An ended current MR stream can advance early (underrun).
 - Inactive MR slots whose time has passed are walked past before content is
-  posted. Future MR slots are not entered early solely because status is known;
-  current-stream underrun is the exception.
+  posted, unless the current slot's stream is still live (overrun wins). Future
+  MR slots are not entered early solely because status is known; current-stream
+  underrun is the exception.
+- MR streams that were off at page load (or whose check failed) are rechecked by the
+  shared [status poller](session-state.md) until their slot ends (4 hours for the last
+  timed slot). A recheck can turn a stream on, or off again before its slot starts;
+  after that it only ends through the player's `streamend`, and it stays ended. Schedules whose current and upcoming streams are all
+  on make no extra requests.
+- If a skipped stream is on while its slot is running (hidden or sleeping tab, late
+  start, or skipped along with an earlier stream), the worker goes back to it, unless the previous stream is still
+  live or the slot has `metadata` conditions.
 - `metadata` is an **array** of `{ key, expectedValue }` conditions. The plugin
   resolves keys with `parseMetadataPath()`. With a metadata store present, all
   conditions must match; no expected value means a non-empty value is enough.
@@ -118,5 +131,6 @@ iframes) always write the lowercase `servertime` that external players expect.
 Chrono-box passes the value to workers as `testingData.serverTime`, so deployed
 `worker-traditional.js` copies keep working. These switches are not
 production-environment gated. Never leave QA parameters on production links.
-See [testing](testing.md): unit tests import the module worker, not the deployed
-traditional entry, so parity and actual browser worker loading need attention.
+See [testing](testing.md): most unit tests import the module worker;
+`worker-traditional.test.js` runs the deployed traditional entry as a real Worker
+for catch-up and overrun only, so other parity still needs attention.

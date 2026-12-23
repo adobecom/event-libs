@@ -177,7 +177,10 @@ The framework uses a sophisticated trigger system that considers multiple factor
 
 ### Trigger Evaluation Order
 
-Each `runTimer()` tick calls `advancePastInactiveMrSlots()` first, then `shouldTriggerNextSchedule()`:
+Each `runTimer()` tick calls `advancePastInactiveMrSlots()` first, then `shouldTriggerNextSchedule()`,
+and repeats both while the next item is already due (`advanceToLatestDueItem()`). Only the item the
+schedule settles on is posted, so a tab that fell behind by several items sends a single message.
+Each step evaluates:
 
 1. **Mobile Rider (MR) status** — see [Mobile Rider edge cases](#mobile-rider-edge-cases) below
 2. **Metadata conditions** — all conditions on the next item must pass
@@ -190,7 +193,8 @@ On load, the mobile-rider plugin checks every unique MR `sessionId` in the sched
 request per entry (MWPW-211386). MobileRider fails the whole request with a 404 when any id is
 unknown, so the plugin drops the id named in that 404 and retries (up to 3 times), then falls back
 to one request per id. Any other failure marks its ids inactive (`store: false`), as before. After
-load, status only changes through the player's `streamend` event.
+load, a stream ends through the player's `streamend` event, and streams that were off are rechecked
+(see [Stream turned on after page load](#stream-turned-on-after-page-load)).
 
 ### Mobile Rider edge cases
 
@@ -200,6 +204,7 @@ load, status only changes through the player's `streamend` event.
 
 - Worker **stays** on the current MR fragment until the stream ends.
 - Schedule clock alone does not force the transition.
+- This also holds when the next slot is an MR slot that is due but not live: it is not skipped while the current stream runs.
 
 #### Natural stream-end underrun (`liveStreamEnd`)
 
@@ -215,6 +220,15 @@ load, status only changes through the player's `streamend` event.
 
 - `advancePastInactiveMrSlots()` walks past the dead slot **before** the first `postMessage`, so chrono-box never loads the MR fragment (no player flash).
 - Requires the dead slot's `toggleTime` to have passed; future MR windows are not entered early by this path alone.
+
+#### Stream turned on after page load
+
+**The page loaded before the stream was on, or its status check failed** (`store: false`), and the stream is on later.
+
+- The plugin rechecks streams that are off through the shared status poller (every 30s; paused in hidden tabs) until their slot ends, or 4 hours after the start of the last timed slot. It can turn a stream on, or off again before its slot starts.
+- Turned on before its slot: shown at its `toggleTime`, even if the worker had already passed it (when a stream ends early, the worker walks through every following stream that is off).
+- Turned on during its slot, after the worker skipped it (hidden or sleeping tab, late start): the worker goes back to it (`returnToTurnedOnSlot()`), once a previous live stream has ended.
+- A stream that ended on the page (`streamend`) is not turned back on; reload to see it again.
 
 #### Future MR window
 

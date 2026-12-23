@@ -1123,6 +1123,371 @@ describe('TimingWorker', () => {
     });
   });
 
+  describe('runTimer catch-up to the latest due item', () => {
+    let clock;
+    let perfStub;
+
+    const link = (items) => {
+      items.forEach((item, i) => {
+        item.prev = items[i - 1] || null;
+        item.next = items[i + 1] || null;
+      });
+      return items;
+    };
+
+    beforeEach(() => {
+      clock = sinon.useFakeTimers();
+      perfStub = sinon.stub(performance, 'now').returns(1000);
+      worker.testingManager.init(null);
+      worker.currentScheduleItem = null;
+      worker.previouslySentItem = null;
+    });
+
+    afterEach(() => {
+      clock.restore();
+      perfStub.restore();
+    });
+
+    it('should send only the third item when the clock is past three timed items', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/first' },
+        { toggleTime: now - 2000, pathToFragment: '/second' },
+        { toggleTime: now - 1000, pathToFragment: '/third' },
+        { toggleTime: now + 60000, pathToFragment: '/future' },
+      ]);
+      worker.nextScheduleItem = first;
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/third');
+      expect(worker.currentScheduleItem.pathToFragment).to.equal('/third');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/future');
+    });
+
+    it('should hold a due MR item while its stream is live', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/pre' },
+        { toggleTime: now - 2000, pathToFragment: '/live', mobileRider: { sessionId: 'live1' } },
+        { toggleTime: now - 1000, pathToFragment: '/post' },
+      ]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', new Map([['live1', true]]));
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/live');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/post');
+    });
+
+    // /live overruns into the slot of /next, whose stream isn't live; /later is hours away.
+    const overrunIntoDeadSlot = () => {
+      const now = Date.now();
+      return link([
+        { toggleTime: now - 3000, pathToFragment: '/pre' },
+        { toggleTime: now - 2000, pathToFragment: '/live', mobileRider: { sessionId: 'live1' } },
+        { toggleTime: now - 1000, pathToFragment: '/next', mobileRider: { sessionId: 'next1' } },
+        { toggleTime: now + 6 * 3600000, pathToFragment: '/later' },
+      ]);
+    };
+
+    it('should hold a live MR item when the next due MR item is not live, until its stream ends', async () => {
+      const [first] = overrunIntoDeadSlot();
+      const store = new Map([['live1', true], ['next1', false]]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', store);
+
+      await worker.runTimer();
+      await worker.runTimer();
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/live']);
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/next');
+
+      store.set('live1', false);
+      await worker.runTimer();
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/live', '/later']);
+    });
+
+    it('should hold the live MR item on page load when positioned on a due MR item that is not live', async () => {
+      const [first] = overrunIntoDeadSlot();
+      worker.plugins.set('mobileRider', new Map([['live1', true], ['next1', false]]));
+      worker.testingManager.init({ serverTime: String(Date.now()) });
+
+      await worker.initializeSchedule(first);
+      await clock.tickAsync(3000);
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/live']);
+    });
+
+    it('should recover the position when a fast local clock ran the first tick to the end of the schedule', async () => {
+      const MIN = 60000;
+      const realTime = Date.parse('2026-11-10T12:00:00Z');
+      const [first] = link([
+        { toggleTime: realTime - 60 * MIN, pathToFragment: '/pre' },
+        { toggleTime: realTime + 15 * MIN, pathToFragment: '/s1', mobileRider: { sessionId: 's1' } },
+        { toggleTime: realTime + 45 * MIN, pathToFragment: '/s2', mobileRider: { sessionId: 's2' } },
+        { toggleTime: realTime + 75 * MIN, pathToFragment: '/s3', mobileRider: { sessionId: 's3' } },
+        { toggleTime: realTime + 105 * MIN, pathToFragment: '/post' },
+      ]);
+      worker.plugins.set('mobileRider', new Map([['s1', false], ['s2', false], ['s3', false]]));
+      // The first tick's time request returns before the one that validates the start position.
+      const timeResponse = { text: async () => String(realTime / 1000) };
+      mockFetch.onFirstCall().resolves(timeResponse);
+      mockFetch.callsFake(() => new Promise((resolve) => { setTimeout(() => resolve(timeResponse), 200); }));
+      clock.setSystemTime(realTime + 50 * MIN);
+
+      worker.initializeSchedule(first);
+      await clock.tickAsync(5000);
+
+      expect(mockPostMessage.lastCall.args[0].pathToFragment).to.equal('/pre');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/s1');
+    });
+
+    it('should stop polling on the last item once the start position is validated', async () => {
+      const [first] = link([{ toggleTime: 0, pathToFragment: '/only' }]);
+      worker.testingManager.init({ serverTime: String(Date.now()) });
+
+      worker.initializeSchedule(first);
+      await clock.tickAsync(5000);
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(clock.countTimers()).to.equal(0);
+    });
+
+    it('should ignore a live stream and follow toggleTime with avoidStreamEndFlag', async () => {
+      const [first] = overrunIntoDeadSlot();
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', new Map([['live1', true], ['next1', false]]));
+      worker.testingManager.init({ avoidStreamEndFlag: 'true' });
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.args.map(([item]) => item.pathToFragment)).to.deep.equal(['/next']);
+    });
+
+    it('should fall through a due MR item whose stream is not live', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/pre' },
+        { toggleTime: now - 2000, pathToFragment: '/ended', mobileRider: { sessionId: 'ended1' } },
+        { toggleTime: now - 1000, pathToFragment: '/post' },
+        { toggleTime: now + 60000, pathToFragment: '/future' },
+      ]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('mobileRider', new Map([['ended1', false]]));
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/post');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/future');
+    });
+
+    it('should stop catching up at an item whose metadata conditions are not met', async () => {
+      const now = Date.now();
+      const [first] = link([
+        { toggleTime: now - 3000, pathToFragment: '/first' },
+        { toggleTime: now - 2000, pathToFragment: '/gated', metadata: [{ key: 'flag', expectedValue: 'on' }] },
+        { toggleTime: now - 1000, pathToFragment: '/third' },
+      ]);
+      worker.nextScheduleItem = first;
+      worker.plugins.set('metadata', new Map([['flag', 'off']]));
+
+      await worker.runTimer();
+
+      expect(mockPostMessage.callCount).to.equal(1);
+      expect(mockPostMessage.firstCall.args[0].pathToFragment).to.equal('/first');
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/gated');
+    });
+  });
+
+  describe('returning to a stream that turns on during its own slot (MWPW-221448)', () => {
+    // Slots are seconds long so the fake clock doesn't step through thousands of ticks.
+    const SEC = 1000;
+    let clock;
+    let store;
+
+    const sent = () => mockPostMessage.args.map(([item]) => item.pathToFragment);
+    const setStream = (sessionId, isActive) => worker.channels.get('mobileRider')
+      .onmessage({ data: { sessionId, isActive, tabId: 'return-tab' } });
+
+    // /keynote starts in 10s and /replay in 40s; statuses are the ones saved at page load.
+    const start = async (streams, { testing, items } = {}) => {
+      const now = Date.now();
+      const schedule = items || [
+        { toggleTime: now - 10 * SEC, pathToFragment: '/pre' },
+        { toggleTime: now + 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+        { toggleTime: now + 40 * SEC, pathToFragment: '/replay' },
+        { toggleTime: now + 600 * SEC, pathToFragment: '/later' },
+      ];
+      schedule.forEach((item, i) => {
+        item.prev = schedule[i - 1] || null;
+        item.next = schedule[i + 1] || null;
+      });
+      worker.handleMessage({
+        data: {
+          schedule: schedule[0],
+          plugins: { mobileRider: { data: streams } },
+          testing: testing || { serverTime: String(now) },
+          tabId: 'return-tab',
+        },
+      });
+      store = worker.plugins.get('mobileRider');
+      await clock.tickAsync(2000);
+    };
+
+    beforeEach(() => {
+      clock = sinon.useFakeTimers({ now: Date.parse('2026-11-10T12:00:00Z'), toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    });
+
+    afterEach(() => {
+      clearTimeout(worker.timerId);
+      clock.restore();
+    });
+
+    it('shows a stream on time when it is turned on before its slot', async () => {
+      await start({ key: false });
+      setStream('key', true);
+      await clock.tickAsync(12 * SEC);
+
+      expect(sent()).to.deep.equal(['/pre', '/keynote']);
+    });
+
+    it('returns to a skipped stream that turns on mid-slot, then follows the schedule again', async () => {
+      await start({ key: false });
+      await clock.tickAsync(12 * SEC);
+      expect(sent()).to.deep.equal(['/pre', '/replay']);
+
+      setStream('key', true);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/pre', '/replay', '/keynote']);
+
+      setStream('key', false);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/pre', '/replay', '/keynote', '/replay']);
+      expect(worker.nextScheduleItem.pathToFragment).to.equal('/later');
+    });
+
+    it('does not return once the slot of the stream has ended', async () => {
+      await start({ key: false });
+      await clock.tickAsync(42 * SEC);
+      setStream('key', true);
+      await clock.tickAsync(5000);
+
+      expect(sent()).to.deep.equal(['/pre', '/replay']);
+    });
+
+    it('returns after polling stopped on the last item, even an untimed one', async () => {
+      const now = Date.now();
+      await start({ key: false }, {
+        items: [
+          { toggleTime: now - 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+          { pathToFragment: '/post-event' },
+        ],
+      });
+      expect(sent()).to.deep.equal(['/post-event']);
+      expect(worker.isPolling).to.equal(false);
+
+      setStream('key', true);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/post-event', '/keynote']);
+    });
+
+    it('returns from the next stream when that one was shown early', async () => {
+      const now = Date.now();
+      await start({ key: false, s2: true }, {
+        items: [
+          { toggleTime: now - 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+          { toggleTime: now + 40 * SEC, pathToFragment: '/session-2', mobileRider: { sessionId: 's2' } },
+        ],
+      });
+      expect(sent()).to.deep.equal(['/session-2']);
+
+      setStream('key', true);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/session-2', '/keynote']);
+    });
+
+    // The worker walks through every stream that is off when the current one ends.
+    const backToBack = () => {
+      const now = Date.now();
+      return [
+        { toggleTime: now - 10 * SEC, pathToFragment: '/session-1', mobileRider: { sessionId: 's1' } },
+        { toggleTime: now + 20 * SEC, pathToFragment: '/session-2', mobileRider: { sessionId: 's2' } },
+        { toggleTime: now + 40 * SEC, pathToFragment: '/session-3', mobileRider: { sessionId: 's3' } },
+        { toggleTime: now + 60 * SEC, pathToFragment: '/post' },
+      ];
+    };
+
+    it('shows back-to-back streams at their own times when they turn on after the worker passed them', async () => {
+      await start({ s1: true, s2: false, s3: false }, { items: backToBack() });
+      setStream('s1', false);
+      await clock.tickAsync(3000);
+      expect(sent()).to.deep.equal(['/session-1', '/post']);
+
+      setStream('s2', true);
+      setStream('s3', true);
+      await clock.tickAsync(10 * SEC);
+      expect(sent()).to.deep.equal(['/session-1', '/post']);
+
+      await clock.tickAsync(8 * SEC);
+      expect(sent()).to.deep.equal(['/session-1', '/post', '/session-2']);
+      setStream('s2', false);
+      await clock.tickAsync(3000);
+      expect(sent()).to.deep.equal(['/session-1', '/post', '/session-2', '/session-3']);
+    });
+
+    it('forgets a passed stream that turns off again before its slot, and stops polling', async () => {
+      await start({ s1: true, s2: false, s3: false }, { items: backToBack() });
+      setStream('s1', false);
+      await clock.tickAsync(3000);
+      setStream('s2', true);
+      await clock.tickAsync(3000);
+      setStream('s2', false);
+      await clock.tickAsync(30 * SEC);
+
+      expect(sent()).to.deep.equal(['/session-1', '/post']);
+      expect(worker.isPolling).to.equal(false);
+    });
+
+    it('lets a live stream that runs over finish before the next one that turned on', async () => {
+      const now = Date.now();
+      await start({ s1: true, key: false }, {
+        items: [
+          { toggleTime: now - 60 * SEC, pathToFragment: '/session-1', mobileRider: { sessionId: 's1' } },
+          { toggleTime: now - 10 * SEC, pathToFragment: '/keynote', mobileRider: { sessionId: 'key' } },
+          { toggleTime: now + 40 * SEC, pathToFragment: '/replay' },
+        ],
+      });
+      setStream('key', true);
+      await clock.tickAsync(5000);
+      expect(sent()).to.deep.equal(['/session-1']);
+
+      setStream('s1', false);
+      await clock.tickAsync(2000);
+      expect(sent()).to.deep.equal(['/session-1', '/keynote']);
+    });
+
+    it('ignores turned-on streams with avoidStreamEndFlag and frozen time', async () => {
+      const now = Date.now();
+      await start({ key: false }, { testing: { toggleTime: String(now + 20 * SEC) } });
+      setStream('key', true);
+      await clock.tickAsync(5000);
+      expect(sent()).to.deep.equal(['/replay']);
+
+      mockPostMessage.resetHistory();
+      await start({ key: false }, { testing: { serverTime: String(now + 60 * SEC), avoidStreamEndFlag: 'true' } });
+      setStream('key', true);
+      await clock.tickAsync(5000);
+      expect(sent()).to.deep.equal(['/replay']);
+      expect(store.get('key')).to.equal(true);
+    });
+  });
+
   describe('getStartScheduleItemByToggleTime — null-toggleTime ordering', () => {
     it('should not let a null-toggleTime item override the last activated timed item when a future timed item stops traversal', () => {
       const now = Date.now();
