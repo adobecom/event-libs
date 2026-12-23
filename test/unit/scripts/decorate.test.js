@@ -217,6 +217,53 @@ describe('Content Update Script', () => {
     container.remove();
   });
 
+  it('leaves Milo mailing-list button links unchanged without an error log (processHashtagLinks)', () => {
+    const hrefs = ['https://#submit#_button-fill', 'https://#close-form#_button-fill'];
+    const container = document.createElement('div');
+    container.innerHTML = hrefs.map((href) => `<p><a href="${href}">Button</a></p>`).join('');
+    document.body.appendChild(container);
+
+    const lanaSpy = sinon.spy(window.lana, 'log');
+    const miloDeps = {
+      getConfig: () => ({
+        locale: { ietf: 'en-US' },
+        miloConfig: { locale: { ietf: 'en-US' } },
+      }),
+      miloLibs: LIBS,
+    };
+
+    decorateEvent(container, miloDeps);
+
+    const links = container.querySelectorAll('a');
+    expect([...links].map((a) => a.getAttribute('href'))).to.deep.equal(hrefs);
+    const errorLogs = lanaSpy.getCalls()
+      .filter(({ args: [, options] }) => options?.severity === 'error');
+    expect(errorLogs.map(({ args: [message] }) => message)).to.deep.equal([]);
+
+    lanaSpy.restore();
+    container.remove();
+  });
+
+  it('still logs an error for an RSVP link that is not a valid URL (processHashtagLinks)', () => {
+    const container = document.createElement('div');
+    container.innerHTML = '<p><a href="https://#rsvp-form">Register</a></p>';
+    document.body.appendChild(container);
+
+    const lanaSpy = sinon.spy(window.lana, 'log');
+    decorateEvent(container, {
+      getConfig: () => ({ locale: { ietf: 'en-US' }, miloConfig: { locale: { ietf: 'en-US' } } }),
+      miloLibs: LIBS,
+    });
+
+    const errorLogs = lanaSpy.getCalls()
+      .filter(({ args: [, options] }) => options?.severity === 'error');
+    expect(errorLogs.length).to.equal(1);
+    expect(errorLogs[0].args[0]).to.include('https://#rsvp-form');
+
+    lanaSpy.restore();
+    container.remove();
+  });
+
   it('handles RSVP buttons correctly', async () => {
     document.body.innerHTML = body;
 
