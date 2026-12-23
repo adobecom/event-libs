@@ -66,6 +66,15 @@ describe('C2 Grid Column Block', () => {
     expect(blockLogs()).to.have.length(0);
   });
 
+  it('tries again when Milo could not load the fragment and left its link', async () => {
+    document.body.innerHTML = defaultBody;
+    const el = document.querySelector('.grid-column');
+    el.querySelector('a').className = 'fragment link-block';
+    await init(el);
+
+    expect(fragmentFetches()).to.have.length(1);
+  });
+
   it('does not load a link whose /fragments/ segment is only in the query or hash', async () => {
     document.body.innerHTML = plainLinkBody;
     const el = document.querySelector('.grid-column');
