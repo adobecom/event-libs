@@ -77,17 +77,23 @@ function namespaceSvgIds(svg) {
   return svg;
 }
 
-// Fetches cancelled by navigation or unload aren't real failures, and every icon on the page
-// fails together when they happen, so those stay out of lana; other failures log once per URL.
-let pageUnloading = false;
-const loggedFailureUrls = new Set();
-window.addEventListener('pagehide', () => { pageUnloading = true; });
-window.addEventListener('pageshow', () => { pageUnloading = false; });
+// Leaving the page cancels every pending icon fetch, which isn't a real failure. Safari and Firefox
+// reject those fetches before `pagehide`, so logging waits a little: if the visitor was leaving, the
+// page is gone by then. Each URL logs once.
+const FAILURE_LOG_DELAY_MS = 3000;
+const failureLogTimers = new Map();
+
+window.addEventListener('pagehide', () => {
+  failureLogTimers.forEach((timer) => clearTimeout(timer));
+  // The page may come back from the back/forward cache, where new failures count again.
+  failureLogTimers.clear();
+});
 
 function logFetchFailure(url, err) {
-  if (err?.name === 'AbortError' || pageUnloading || loggedFailureUrls.has(url)) return;
-  loggedFailureUrls.add(url);
-  logError('federal-icons', `failed to fetch ${url}`, err);
+  if (err?.name === 'AbortError' || failureLogTimers.has(url)) return;
+  failureLogTimers.set(url, setTimeout(() => {
+    logError('federal-icons', `failed to fetch ${url}`, err);
+  }, FAILURE_LOG_DELAY_MS));
 }
 
 // Resolves to null when federal has no such icon; rejects when it couldn't be reached.

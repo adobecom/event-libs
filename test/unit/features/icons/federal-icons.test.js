@@ -302,55 +302,68 @@ describe('federal-icons — non-ok HTTP responses are reported to lana', () => {
   });
 });
 
-// MWPW-217284: fetches cancelled by navigation/unload were logged for every icon on the page.
-describe('federal-icons — rejected fetches are logged quietly', () => {
+// MWPW-217284: fetches cancelled by navigation were logged for every icon on the page.
+describe('federal-icons — rejected fetches', () => {
+  const LOG_DELAY_MS = 3000;
+  let clock;
   let fetchStub;
   let lanaLogStub;
   let fresh;
 
-  const loggedUrls = () => lanaLogStub.getCalls().map(({ args }) => args[0]);
-
   beforeEach(async () => {
-    // Fresh module instance so the logged-URL set and namespace caches start empty.
+    // Fresh module instance so the logged URLs and namespace caches start empty.
     fresh = await import(`../../../../event-libs/v1/features/icons/federal-icons.js?t=${Math.random()}`);
     fresh.setFederalRootOverride('/test/unit/features/icons/mocks/federal');
     fetchStub = sinon.stub(window, 'fetch').rejects(new TypeError('Failed to fetch'));
     lanaLogStub = sinon.stub(window.lana, 'log');
+    clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   });
 
   afterEach(() => {
-    window.dispatchEvent(new PageTransitionEvent('pageshow'));
+    clock.restore();
     fetchStub.restore();
     lanaLogStub.restore();
   });
 
-  it('does not log an aborted fetch and still falls back to no icon', async () => {
-    fetchStub.rejects(new DOMException('The user aborted a request.', 'AbortError'));
-    expect(await fresh.fetchFederalTrackIcon('aborted-icon')).to.equal(null);
+  it('logs each failed URL once, after a short delay', async () => {
+    await Promise.all([fresh.fetchFederalTrackIcon('first'), fresh.fetchFederalTrackIcon('second')]);
+    await fresh.fetchFederalTrackIcon('first');
     expect(lanaLogStub.called).to.equal(false);
+
+    clock.tick(LOG_DELAY_MS);
+    const messages = lanaLogStub.getCalls().map(({ args }) => args[0]);
+    expect(messages.length).to.equal(2);
+    expect(messages.some((msg) => msg.includes('/first.svg'))).to.equal(true);
+    expect(messages.some((msg) => msg.includes('/second.svg'))).to.equal(true);
   });
 
-  it('does not log failures after the page starts unloading', async () => {
+  // The order Safari and Firefox use: the fetch rejects first, then the page goes away.
+  it('does not log fetches cancelled by leaving the page', async () => {
+    expect(await fresh.fetchFederalTrackIcon('leaving')).to.equal(null);
     window.dispatchEvent(new PageTransitionEvent('pagehide'));
-    expect(await fresh.fetchFederalTrackIcon('unloading-icon')).to.equal(null);
+    clock.tick(LOG_DELAY_MS);
     expect(lanaLogStub.called).to.equal(false);
-  });
 
-  it('logs again after a back/forward cache restore', async () => {
-    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    // Back from the back/forward cache: a new failure is real.
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
-    await fresh.fetchFederalTrackIcon('restored-icon');
+    await fresh.fetchFederalTrackIcon('leaving');
+    clock.tick(LOG_DELAY_MS);
     expect(lanaLogStub.calledOnce).to.equal(true);
   });
 
-  it('tries a failed icon again up to 3 times, logging it once', async () => {
+  it('does not log an aborted fetch', async () => {
+    fetchStub.rejects(new DOMException('The user aborted a request.', 'AbortError'));
+    expect(await fresh.fetchFederalTrackIcon('aborted-icon')).to.equal(null);
+    clock.tick(LOG_DELAY_MS);
+    expect(lanaLogStub.called).to.equal(false);
+  });
+
+  it('tries a failed icon again up to 3 times', async () => {
     for (let i = 0; i < 5; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       expect(await fresh.fetchFederalTrackIcon('same')).to.equal(null);
     }
     expect(fetchStub.callCount).to.equal(3);
-    expect(lanaLogStub.calledOnce).to.equal(true);
-    expect(lanaLogStub.firstCall.args[0]).to.include('same.svg');
   });
 
   it('shows an icon on a later render once the network is back', async () => {
@@ -366,12 +379,5 @@ describe('federal-icons — rejected fetches are logged quietly', () => {
     await fresh.fetchFederalTrackIcon('missing');
     await fresh.fetchFederalTrackIcon('missing');
     expect(fetchStub.callCount).to.equal(1);
-  });
-
-  it('logs each different URL once', async () => {
-    await Promise.all([fresh.fetchFederalTrackIcon('first'), fresh.fetchFederalTrackIcon('second')]);
-    expect(lanaLogStub.callCount).to.equal(2);
-    expect(loggedUrls().some((msg) => msg.includes('/first.svg'))).to.equal(true);
-    expect(loggedUrls().some((msg) => msg.includes('/second.svg'))).to.equal(true);
   });
 });
