@@ -36,13 +36,26 @@ describe('Grid Column Block', () => {
     expect(blockLogs()).to.have.length(0);
   });
 
-  it('logs a plain (non-/fragments/) link at debug level', async () => {
+  it('ignores links inside a fragment that Milo already loaded', async () => {
+    document.body.innerHTML = plainLinkBody;
+    const el = document.querySelector('.grid-column');
+    const fragment = document.createElement('div');
+    fragment.className = 'fragment';
+    fragment.append(el.querySelector('a'));
+    el.querySelector('div > div').append(fragment);
+    await init(el);
+
+    expect(window.fetch.called).to.be.false;
+    expect(blockLogs()).to.have.length(0);
+  });
+
+  it('warns about a plain (non-/fragments/) link', async () => {
     document.body.innerHTML = plainLinkBody;
     await init(document.querySelector('.grid-column'));
 
     const logs = blockLogs();
     expect(logs).to.have.length(1);
-    expect(logs[0].args[1].severity).to.equal('debug');
+    expect(logs[0].args[1].severity).to.equal('warning');
     expect(logs[0].args[0]).to.include('https://www.adobe.com/creativecloud.html');
   });
 });

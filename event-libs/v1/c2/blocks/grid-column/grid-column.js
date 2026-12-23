@@ -1,5 +1,5 @@
 import { LIBS } from '../../../utils/utils.js';
-import { logDebug } from '../../../utils/lana-log.js';
+import { logWarning } from '../../../utils/lana-log.js';
 
 function isFragmentPath(href) {
   try {
@@ -10,14 +10,16 @@ function isFragmentPath(href) {
 }
 
 export default async function init(el) {
+  // Milo loads /fragments/ links inside a block before the block itself, so the authored link is
+  // usually gone by now and any link found here belongs to the loaded content.
+  if (el.querySelector('.fragment, [data-path]')) return;
   const link = el.querySelector('a');
   if (!link) return;
   // Only load a genuine /fragments/ link (matched on the pathname, so a /fragments/ in a query or
   // hash can't slip through) — fragment-loading a dynamic link (e.g. a playlist's session-row link)
-  // re-decorates and re-renders it, looping indefinitely. Plain links are valid content and stay
-  // rendered as authored.
+  // re-decorates and re-renders it, looping indefinitely.
   if (!isFragmentPath(link.href)) {
-    logDebug('grid-column-c2', `leaving non-fragment link as authored - ${link.href}`);
+    logWarning('grid-column-c2', `link is missing the required /fragments/ path segment - ${link.href}`);
     return;
   }
   const { default: loadFragment } = await import(`${LIBS}/blocks/fragment/fragment.js`);

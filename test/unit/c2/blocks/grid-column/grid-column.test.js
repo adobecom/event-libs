@@ -35,7 +35,7 @@ describe('C2 Grid Column Block', () => {
     expect(blockLogs()).to.have.length(0);
   });
 
-  it('leaves a plain link rendered as authored and logs at debug level', async () => {
+  it('leaves a plain link rendered as authored and warns about it', async () => {
     document.body.innerHTML = plainLinkBody;
     const el = document.querySelector('.grid-column');
     await init(el);
@@ -48,8 +48,22 @@ describe('C2 Grid Column Block', () => {
 
     const logs = blockLogs();
     expect(logs).to.have.length(1);
-    expect(logs[0].args[1].severity).to.equal('debug');
+    expect(logs[0].args[1].severity).to.equal('warning');
     expect(logs[0].args[0]).to.include('https://www.adobe.com/creativecloud.html');
+  });
+
+  it('ignores links inside a fragment that Milo already loaded', async () => {
+    document.body.innerHTML = plainLinkBody;
+    const el = document.querySelector('.grid-column');
+    const fragment = document.createElement('div');
+    fragment.className = 'fragment';
+    fragment.append(el.querySelector('a'));
+    el.querySelector('div > div').append(fragment);
+    await init(el);
+
+    expect(el.querySelector('.fragment a')).to.exist;
+    expect(fragmentFetches()).to.have.length(0);
+    expect(blockLogs()).to.have.length(0);
   });
 
   it('does not load a link whose /fragments/ segment is only in the query or hash', async () => {
