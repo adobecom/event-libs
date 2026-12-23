@@ -115,10 +115,27 @@ document completion is not registered. Unrecognized YouTube sources keep
 the existing raw-URL fallback and are not registered with Launch.
 
 Missing Launch or registration errors are logged without preventing
-playback. Registration is not retried when Launch is absent. The existing
-`YT.Player` callbacks still own local resume, progress, and playlist state;
-Launch owns Heartbeat delivery to Adobe Analytics. No additional YouTube
-API readiness callback or analytics script is introduced by this integration.
+playback. Registration is not retried when Launch is absent.
+
+**One `YT.Player` per iframe.** Launch sends the media analytics from its own
+`YT.Player`. A second one on the same iframe stops both, so analytics, resume,
+progress, and playlist state all share one player:
+
+- Launch loads the YouTube API. If this block loads it first, Launch misses the
+  one-time ready callback and sends no media analytics. The block loads it only
+  if nobody has after 5s, or 3s when Launch isn't on the page (e.g. blocked).
+- The block polls for `YT.Player` instead of using `onYouTubeIframeAPIReady`,
+  which Launch replaces and also calls before the API exists.
+- The block adds its listeners to Launch's player. It creates its own only if
+  Launch hasn't attached 2s after document completion.
+- `activateLaunchYouTube()` asks Launch to re-scan 1s after registration, and
+  only if the iframe still has no player. During that scan, other videos
+  on the page keep the player they already have.
+
+Known limits: if Launch itself arrives after the block has loaded the API, that
+page view sends no YouTube media analytics. On `/max` pages other than session
+pages, Launch's own observer still re-creates every player when a second YouTube
+video is added, which stops the first one. Both need a change in the Launch rule.
 
 Before release, Marketing Tech must verify the Launch plugin can attach
 alongside the existing `YT.Player` without breaking resume, progress,
@@ -141,9 +158,8 @@ MPC and YouTube signal it completely differently:
   id, currentTime, length }` from `https://video.tv.adobe.com` (origin-checked).
   `tick` (which only ever arrives while actually playing) maps to `'play'`,
   `pause` to `'pause'`, `complete` to `'ended'`.
-- **`youtube`**: loads the YouTube IFrame API (`https://www.youtube.com/
-  iframe_api`, only if not already present) and watches `YT.Player`'s
-  `onReady`/`onStateChange`, mapping `PLAYING`/`PAUSED`/`ENDED` the same way.
+- **`youtube`**: watches the iframe's shared `YT.Player` (see "One `YT.Player`
+  per iframe" above) for `onReady`/`onStateChange`, mapping `PLAYING`/`PAUSED`/`ENDED` the same way.
 
 Either path dispatches a page-wide `session-video-player:state` `CustomEvent`
 (detail: `{ sessionId, state }`) on `window` for each transition. The

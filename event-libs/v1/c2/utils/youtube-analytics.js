@@ -40,7 +40,7 @@ export function registerYouTubeTracking(iframe, scope) {
         return;
       }
       satellite.track('trackYoutube');
-      activateLaunchYouTube();
+      activateLaunchYouTube(iframe);
     } catch (err) {
       logError(scope, 'failed to register YouTube tracking', err);
     }

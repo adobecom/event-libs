@@ -887,6 +887,139 @@ describe('session-video-player', () => {
         window.removeEventListener('session-video-player:state', onState);
       }
     });
+
+    describe('sharing the player with Launch', () => {
+      const player = (iframe, overrides = {}) => ({
+        getIframe: () => iframe,
+        getDuration: () => 120,
+        getCurrentTime: () => 35,
+        getPlayerState: () => -1,
+        seekTo: sinon.spy(),
+        addEventListener: sinon.spy(),
+        ...overrides,
+      });
+      const waitFor = async (check) => {
+        for (let i = 0; i < 50 && !check(); i += 1) {
+          // eslint-disable-next-line no-await-in-loop
+          await new Promise((resolve) => { setTimeout(resolve, 20); });
+        }
+        expect(check()).to.be.ok;
+      };
+
+      it("listens to Launch's player instead of creating a second one", async () => {
+        window._satellite.buildInfo = {};
+        let launchPlayer;
+        window.YT.Player = sinon.spy();
+        window.YT.get = (id) => {
+          launchPlayer ??= player(document.getElementById(id));
+          return launchPlayer;
+        };
+        await mountPlayer();
+        await waitFor(() => launchPlayer?.addEventListener.callCount === 3);
+        expect(launchPlayer.addEventListener.args.map(([name]) => name))
+          .to.deep.equal(['onReady', 'onStateChange', 'onError']);
+        expect(window.YT.Player.called).to.be.false;
+      });
+
+      it('picks up a Launch player that is already playing', async () => {
+        window._satellite.buildInfo = {};
+        const states = [];
+        const onState = (event) => states.push(event.detail.state);
+        window.addEventListener('session-video-player:state', onState);
+        let launchPlayer;
+        window.YT.get = (id) => {
+          launchPlayer ??= player(document.getElementById(id), { getPlayerState: () => 1 });
+          return launchPlayer;
+        };
+        await mountPlayer();
+        await waitFor(() => states.length);
+        window.removeEventListener('session-video-player:state', onState);
+        expect(states).to.deep.equal(['play']);
+      });
+
+      it('tracks a video that was already playing when our own player became ready', async () => {
+        const states = [];
+        const onState = (event) => states.push(event.detail.state);
+        window.addEventListener('session-video-player:state', onState);
+        let events;
+        window.YT.Player = function StubPlayer(id, options) { events = options.events; };
+        const el = await mountPlayer();
+        const target = player(el.querySelector('iframe.youtube'), { getPlayerState: () => 1 });
+        events.onStateChange({ data: 1, target });
+        events.onReady({ target });
+        window.removeEventListener('session-video-player:state', onState);
+        expect(states).to.deep.equal(['play']);
+
+        states.length = 0;
+        window.addEventListener('session-video-player:state', onState);
+        events.onStateChange({ data: 2, target });
+        events.onReady({ target });
+        window.removeEventListener('session-video-player:state', onState);
+        expect(states).to.deep.equal(['pause', 'play']);
+      });
+
+      describe('loading the YouTube API', () => {
+        let clock;
+        let setScriptAttribute;
+        let requested;
+        let count = 0;
+
+        beforeEach(() => {
+          delete window.YT;
+          requested = 0;
+          setScriptAttribute = HTMLScriptElement.prototype.setAttribute;
+          HTMLScriptElement.prototype.setAttribute = function setAttribute(name, value) {
+            if (name === 'src' && value.includes('youtube.com/iframe_api')) requested += 1;
+            else setScriptAttribute.call(this, name, value);
+          };
+        });
+
+        afterEach(() => {
+          clock?.restore();
+          HTMLScriptElement.prototype.setAttribute = setScriptAttribute;
+        });
+
+        // The API promise is module state, so each test needs a fresh copy.
+        async function mountFresh() {
+          count += 1;
+          const { default: freshInit } = await import(`../../../../../../event-libs/v1/c2/blocks/session-video-player/session-video-player.js?api=${count}`);
+          const { fullWidthPlayer } = buildPage({ withPlaylistContainer: false });
+          clock = sinon.useFakeTimers({ now: Date.now(), toFake: ['setInterval', 'clearInterval', 'Date'] });
+          await freshInit(fullWidthPlayer);
+          await flush();
+        }
+
+        it('gives Launch 5s to load it, so Launch gets the ready callback', async () => {
+          window._satellite.buildInfo = {};
+          await mountFresh();
+          clock.tick(4900);
+          expect(requested).to.equal(0);
+          clock.tick(200);
+          expect(requested).to.equal(1);
+        });
+
+        it("loads it after 3s when only Milo's Launch stub exists", async () => {
+          await mountFresh();
+          clock.tick(2900);
+          expect(requested).to.equal(0);
+          clock.tick(200);
+          expect(requested).to.equal(1);
+        });
+
+        it('ignores a ready callback that fires before the API exists', async () => {
+          await mountFresh();
+          window.onYouTubeIframeAPIReady?.();
+          clock.tick(200);
+          await flush();
+          expect(window.lana.log.args.filter(([message]) => message.includes('could not attach'))).to.be.empty;
+          const Player = sinon.spy();
+          window.YT = { Player, PlayerState: { PLAYING: 1, PAUSED: 2, ENDED: 0 } };
+          clock.tick(200);
+          await flush();
+          expect(Player.calledOnce).to.be.true;
+        });
+      });
+    });
   });
 
   describe('mpc playback tracking', () => {
