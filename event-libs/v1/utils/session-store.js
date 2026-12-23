@@ -406,9 +406,9 @@ export function waitForRfAttendee() {
 
 export const RF_WRITE_RETRY_DELAY_MS = 1000;
 
-// Only for calls that set an explicit state (addSession/removeSession; RF answers a repeated add
-// with responseCode 15), so a resend can't undo the first request. toggleSessionInterest is a
-// server-side toggle and must never go through this.
+// Only for calls that set an explicit state (addSession/removeSession), so a resend can't undo the
+// first request: RF answers a repeated add with 15 and a repeated remove with 931, both success.
+// toggleSessionInterest is a server-side toggle and must never go through this.
 async function withRfWriteRetry(request) {
   try {
     return await request();

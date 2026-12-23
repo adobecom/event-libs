@@ -254,6 +254,15 @@ describe('services/sessions/session-actions', () => {
       expect(scheduled.value.has(session.id)).to.be.false;
     });
 
+    it('treats a not-scheduled answer on a remove retry as success', async () => {
+      scheduled.value = new Set([session.id]);
+      responders.removeSession = [offline, () => ok({ responseCode: '931' })];
+      const error = await run(() => toggleScheduleAction(session));
+      expect(error).to.be.null;
+      expect(callsTo('removeSession')).to.have.lengthOf(2);
+      expect(scheduled.value.has(session.id)).to.be.false;
+    });
+
     it('after two failures, keeps the saved state, clears pending, toasts, and logs status once', async () => {
       responders.addSession = [() => ({ ok: false, status: 503, json: async () => ({}) })];
       await run(() => toggleScheduleWithFeedback(session, { eventConfig: {}, isScheduled: false }));

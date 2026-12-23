@@ -20,6 +20,9 @@ export const DEFAULT_RF_PROFILE_ID = RF_PROFILE_IDS.max26;
 
 export const RF_WIDGET_ID = 'iot1q1elrXqtAcu5vRDqoZLpoMeHWDfe';
 
+// "Attendee is not scheduled or waitlisted for this session".
+const RF_NOT_SCHEDULED = '931';
+
 const ENDPOINTS = {
   AUTH: 'jwt',
   MY_DATA: 'myData',
@@ -152,6 +155,8 @@ export async function removeSession(sessionTimeId, rfAuthToken, rfApiProfileId, 
   const data = await rawFetch(rfApiUrl, ENDPOINTS.REMOVE_FROM_SCHEDULE, {
     rfApiProfileId, rfAuthToken, sessionTimeId,
   });
+  // Already off the schedule, e.g. a retry after the first response was lost: the remove is done.
+  if (data?.responseCode === RF_NOT_SCHEDULED) return data;
   return handleWriteResponse(data);
 }
 
