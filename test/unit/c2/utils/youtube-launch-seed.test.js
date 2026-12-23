@@ -4,6 +4,7 @@ import {
   SEED_ID,
   seedYouTubeForLaunch,
   activateLaunchYouTube,
+  LAUNCH_RESCAN_DELAY_MS,
 } from '../../../../event-libs/v1/c2/utils/youtube-launch-seed.js';
 
 const MODULE = '../../../../event-libs/v1/c2/utils/youtube-launch-seed.js?';
@@ -104,23 +105,69 @@ describe('youtube-launch-seed', () => {
       expect(document.getElementById(SEED_ID)).to.not.exist;
     });
 
-    it('re-scans via initiateYTubeTracking when the YouTube API is loaded', () => {
-      window.YT = { Player: function Player() {} };
-      window.initiateYTubeTracking = sinon.spy();
-      activateLaunchYouTube();
-      expect(window.initiateYTubeTracking.calledOnce).to.be.true;
-    });
+    describe('re-scan', () => {
+      let clock;
+      let iframe;
 
-    it('does not re-scan before the YouTube API is loaded', () => {
-      window.initiateYTubeTracking = sinon.spy();
-      activateLaunchYouTube();
-      expect(window.initiateYTubeTracking.called).to.be.false;
-    });
+      beforeEach(() => {
+        clock = sinon.useFakeTimers({ toFake: ['setTimeout'] });
+        document.body.innerHTML = '<iframe id="player-abc"></iframe>';
+        iframe = document.querySelector('iframe');
+        window.YT = { Player: function Player() {}, get: () => undefined };
+        window.initiateYTubeTracking = sinon.spy();
+      });
 
-    it('swallows errors thrown by initiateYTubeTracking', () => {
-      window.YT = { Player: function Player() {} };
-      window.initiateYTubeTracking = () => { throw new Error('boom'); };
-      expect(() => activateLaunchYouTube()).to.not.throw();
+      afterEach(() => clock.restore());
+
+      const activate = () => {
+        activateLaunchYouTube(iframe);
+        clock.tick(LAUNCH_RESCAN_DELAY_MS);
+      };
+
+      it('asks Launch to re-scan when the iframe still has no player', () => {
+        activateLaunchYouTube(iframe);
+        expect(window.initiateYTubeTracking.called).to.be.false;
+        clock.tick(LAUNCH_RESCAN_DELAY_MS);
+        expect(window.initiateYTubeTracking.calledOnce).to.be.true;
+      });
+
+      it('does not re-scan when a player is attached: a second one would stop both', () => {
+        window.YT.get = (id) => (id === iframe.id ? { getIframe: () => iframe } : undefined);
+        activate();
+        expect(window.initiateYTubeTracking.called).to.be.false;
+      });
+
+      it('keeps the player of other videos on the page when Launch re-scans them all', () => {
+        document.body.insertAdjacentHTML('beforeend', '<iframe id="player-other"></iframe>');
+        const other = { getIframe: () => document.getElementById('player-other') };
+        const Player = sinon.spy();
+        window.YT = { Player, get: (id) => (id === 'player-other' ? other : undefined) };
+        const results = [];
+        window.initiateYTubeTracking = () => {
+          results.push(...[...document.querySelectorAll('iframe')].map(({ id }) => new window.YT.Player(id, {})));
+        };
+        activate();
+        expect(Player.args.map(([id]) => id)).to.deep.equal(['player-abc']);
+        expect(results[1]).to.equal(other);
+        expect(window.YT.Player).to.equal(Player);
+      });
+
+      it('re-scans when the player with this ID belongs to a replaced iframe', () => {
+        window.YT.get = () => ({ getIframe: () => document.createElement('iframe') });
+        activate();
+        expect(window.initiateYTubeTracking.calledOnce).to.be.true;
+      });
+
+      it('does not re-scan before the YouTube API is loaded', () => {
+        delete window.YT;
+        activate();
+        expect(window.initiateYTubeTracking.called).to.be.false;
+      });
+
+      it('swallows errors thrown by initiateYTubeTracking', () => {
+        window.initiateYTubeTracking = () => { throw new Error('boom'); };
+        expect(activate).to.not.throw();
+      });
     });
   });
 });
