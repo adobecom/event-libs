@@ -80,6 +80,10 @@ class TimingWorker {
     this.currentScheduleItem = null;
     this.nextScheduleItem = null;
     this.previouslySentItem = null;
+    this.isValidatingPosition = false;
+    this.isPolling = false;
+    this.scheduleRoot = null;
+    this.turnedOnIds = new Set();
     this.testingManager = new TestingManager();
 
     // Time management — keep aligned with worker.js
@@ -134,7 +138,10 @@ class TimingWorker {
 
     if (plugins.has('mobileRider')) {
       createPluginChannel('mobile-rider-store', 'mobileRider', (data, store) => {
+        const wasActive = store.get(data.sessionId);
         store.set(data.sessionId, data.isActive);
+        if (data.isActive && !wasActive) this.handleStreamTurnedOn(data.sessionId);
+        if (!data.isActive) this.turnedOnIds.delete(data.sessionId);
       });
     }
 
@@ -353,7 +360,15 @@ class TimingWorker {
     return !avoidingStreamEnd && !isActive;
   }
 
+  // True while the current item's MR stream is still running (overrun), which holds the schedule.
+  isCurrentStreamLive() {
+    const sessionId = this.currentScheduleItem?.mobileRider?.sessionId;
+    if (!sessionId || this.testingManager.shouldAvoidStreamEnd()) return false;
+    return Boolean(this.plugins.get('mobileRider')?.get(sessionId));
+  }
+
   async advancePastInactiveMrSlots() {
+    if (this.isCurrentStreamLive()) return;
     while (this.nextScheduleItem && await this.shouldSkipInactiveMrSlot(this.nextScheduleItem)) {
       this.currentScheduleItem = { ...this.nextScheduleItem };
       this.nextScheduleItem = this.nextScheduleItem.next;
@@ -413,22 +428,72 @@ class TimingWorker {
     return this.hasToggleTimePassed(scheduleItem);
   }
 
-  async runTimer() {
+  /**
+   * Advances through every schedule item that is already due, so a worker that fell
+   * behind (sleep, background tab) lands on the latest due item in one tick. Each step
+   * applies the same rules as a single tick: a live MR stream in the current item holds
+   * it, inactive MR slots fall through and metadata conditions gate the next item.
+   */
+  async advanceToLatestDueItem() {
     await this.advancePastInactiveMrSlots();
-
-    const shouldTrigger = await this.shouldTriggerNextSchedule(this.nextScheduleItem);
-
-    let itemToSend = null;
-
-    if (shouldTrigger) {
-      itemToSend = this.nextScheduleItem;
+    while (await this.shouldTriggerNextSchedule(this.nextScheduleItem)) {
       this.currentScheduleItem = { ...this.nextScheduleItem };
       this.nextScheduleItem = this.nextScheduleItem.next;
-    } else {
-      // If no items are triggered, send the current schedule item
-      // This handles cases where mobileRider is still active or other blocking conditions
-      itemToSend = this.currentScheduleItem;
+      await this.advancePastInactiveMrSlots();
     }
+  }
+
+  handleStreamTurnedOn(sessionId) {
+    if (this.testingManager.shouldAvoidStreamEnd() || this.testingManager.isFrozen()) return;
+    this.turnedOnIds.add(sessionId);
+    // Polling stops on the last item, which may be where skipping this stream led.
+    if (this.scheduleRoot && !this.isPolling) this.runTimer();
+  }
+
+  static isInSchedule(item, sessionId) {
+    for (let pointer = item; pointer; pointer = pointer.next) {
+      if (pointer.mobileRider?.sessionId === sessionId) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Goes back to a stream that was skipped as not live and turned on later, while its slot is
+   * running: the tab was hidden or asleep when the slot started, the stream started late, or an
+   * earlier stream ended and the ones after it were still off. A stream turned on before its slot
+   * waits in turnedOnIds until the slot starts.
+   */
+  async returnToTurnedOnSlot() {
+    if (!this.turnedOnIds.size) return;
+
+    const currentTime = await this.getAuthoritativeTime();
+    let slot = this.getStartScheduleItemByToggleTime(this.scheduleRoot, currentTime);
+    // Untimed items have no slot of their own; the timed item before them is the running one.
+    while (slot && !slot.toggleTime) slot = slot.prev;
+
+    const isTurnedOn = this.turnedOnIds.has(slot?.mobileRider?.sessionId);
+    const upcoming = slot ? slot.next : this.scheduleRoot;
+    this.turnedOnIds.forEach((id) => {
+      if (!TimingWorker.isInSchedule(upcoming, id)) this.turnedOnIds.delete(id);
+    });
+    if (!isTurnedOn || slot.metadata?.length) return;
+
+    // Not reached yet (e.g. the previous stream is overrunning): the normal rules apply.
+    for (let item = this.nextScheduleItem; item; item = item.next) {
+      if (item === slot) return;
+    }
+
+    this.currentScheduleItem = { ...slot };
+    this.nextScheduleItem = slot.next;
+  }
+
+  async runTimer() {
+    this.isPolling = true;
+    await this.returnToTurnedOnSlot();
+    await this.advanceToLatestDueItem();
+
+    // Only the item the schedule settled on is sent, not every item passed on the way
+    const itemToSend = this.currentScheduleItem;
 
     // Send the item if it's different from what we previously sent
     const isSameItem = (itemToSend && this.previouslySentItem)
@@ -438,10 +503,18 @@ class TimingWorker {
       this.previouslySentItem = itemToSend;
     }
 
-    if (!this.nextScheduleItem) return;
+    // Keep polling past the last item until the start position is validated: a wrong local clock
+    // can run the first tick to the end, and the correction needs another tick to apply.
+    if (!this.nextScheduleItem && !this.isValidatingPosition && !this.turnedOnIds.size) {
+      this.isPolling = false;
+      return;
+    }
 
     // Stop polling only if time is frozen (timing param) - serverTime and avoidStreamEndFlag should continue polling
-    if (this.testingManager.isFrozen()) return;
+    if (this.testingManager.isFrozen()) {
+      this.isPolling = false;
+      return;
+    }
 
     this.timerId = setTimeout(() => this.runTimer(), TimingWorker.getRandomInterval());
   }
@@ -484,6 +557,7 @@ class TimingWorker {
   }
 
   async initializeSchedule(schedule) {
+    this.scheduleRoot = schedule;
     const initialTime = this.getFastInitialTime();
     const startItem = this.getStartScheduleItemByToggleTime(schedule, initialTime);
     this.nextScheduleItem = startItem || schedule;
@@ -492,10 +566,13 @@ class TimingWorker {
 
     if (!this.nextScheduleItem) return;
 
+    this.isValidatingPosition = true;
     this.runTimer();
 
     this.validateSchedulePosition(schedule).catch(() => {
       // Validation failed - timer will still run and self-correct on next tick
+    }).finally(() => {
+      this.isValidatingPosition = false;
     });
   }
 
