@@ -1,8 +1,14 @@
 import { createTag, loadStyle } from '../../../utils/utils.js';
+import { onElementDetached } from '../../utils/video-session.js';
 
 const ICON_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 const BLOCK_CSS_URL = new URL('./event-carousel.css', import.meta.url).href;
+
+const EVENT_CARDS = '.event-card';
+const WITH_BASE_CARDS = '.event-card, .base-card, .photo-tile';
+const TRACK_CARD = `:scope > :is(${WITH_BASE_CARDS})`;
+const cardSelector = (el) => (el.classList.contains('base-cards') ? WITH_BASE_CARDS : EVENT_CARDS);
 
 let autoId = 0;
 
@@ -12,6 +18,7 @@ function nextAutoId() {
 }
 
 function locateTrack(el) {
+  const CARD_SELECTOR = cardSelector(el);
   let sib = el.nextElementSibling;
   if (sib?.classList.contains('carousel-track')) return sib;
 
@@ -20,7 +27,7 @@ function locateTrack(el) {
 
   const forward = [];
   sib = el.nextElementSibling;
-  while (sib?.classList.contains('event-card')) {
+  while (sib?.matches(CARD_SELECTOR)) {
     forward.push(sib);
     sib = sib.nextElementSibling;
   }
@@ -33,7 +40,7 @@ function locateTrack(el) {
 
   const backward = [];
   sib = el.previousElementSibling;
-  while (sib?.classList.contains('event-card')) {
+  while (sib?.matches(CARD_SELECTOR)) {
     backward.unshift(sib);
     sib = sib.previousElementSibling;
   }
@@ -114,7 +121,21 @@ function getLeadingGutter(track) {
   return parseFloat(getComputedStyle(track).paddingInlineStart) || 0;
 }
 
+/**
+ * Measured from the cards' own span plus the gutter, which centering does not change, so
+ * toggling `is-static` can't flip the result back.
+ */
+function fitsWithoutScrolling(track) {
+  const cards = track.querySelectorAll(TRACK_CARD);
+  if (!cards.length) return true;
+  const first = cards[0].getBoundingClientRect();
+  const last = cards[cards.length - 1].getBoundingClientRect();
+  const gutter = parseFloat(getComputedStyle(track).getPropertyValue('--carousel-gutter')) || 0;
+  return (last.right - first.left) + 2 * gutter <= track.clientWidth + 1;
+}
+
 function updateArrowState(track, prevBtn, nextBtn) {
+  track.classList.toggle('is-static', fitsWithoutScrolling(track));
   const minScroll = getLeadingGutter(track);
   const maxScroll = track.scrollWidth - track.clientWidth;
   prevBtn.disabled = track.scrollLeft <= minScroll;
@@ -142,7 +163,7 @@ function buildArrows(track) {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollByCard = (direction) => {
-    const card = track.querySelector('.event-card');
+    const card = track.querySelector(TRACK_CARD);
     const distance = card ? card.getBoundingClientRect().width + 8 : track.clientWidth;
     track.scrollBy({ left: direction * distance, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
@@ -154,11 +175,15 @@ function buildArrows(track) {
   track.addEventListener('scroll', refresh);
   const resizeObserver = new ResizeObserver(refresh);
   resizeObserver.observe(track);
-  const firstCard = track.querySelector('.event-card');
+  const firstCard = track.querySelector(TRACK_CARD);
   if (firstCard) resizeObserver.observe(firstCard);
   refresh();
 
   const arrowsContainer = createTag('div', { class: 'carousel-arrows' }, [prevBtn, nextBtn]);
+  onElementDetached(arrowsContainer, () => {
+    resizeObserver.disconnect();
+    track.removeEventListener('scroll', refresh);
+  });
   return arrowsContainer;
 }
 
