@@ -94,12 +94,8 @@ function defaultRfApiUrlForEnv() {
   return isProd ? DEFAULT_RF_API_URL : STAGE_RF_API_URL;
 }
 
-// RF jwt codes that mean "no token for this user" rather than a failure: 104 = no identity linked yet.
-const EXPECTED_NO_TOKEN_CODES = ['0', '104'];
-
-function isExpectedNoToken(responseCode) {
-  return EXPECTED_NO_TOKEN_CODES.includes(responseCode);
-}
+// RF jwt code for "no identity linked yet": the user has no token, which isn't a failure.
+const NO_IDENTITY_CODE = '104';
 
 // Fallback only — see resolveRegistrationAndAuth() for the primary path.
 async function exchangeRfAuthToken(clientId) {
@@ -117,12 +113,12 @@ async function exchangeRfAuthToken(clientId) {
     } else {
       // RF 104 means no identity is linked yet, not a failed credential lookup.
       rfAuthResponseCode = data?.responseCode == null ? null : String(data.responseCode);
-      const lookupFailed = data?.responseCode && !isExpectedNoToken(rfAuthResponseCode);
+      const lookupFailed = data?.responseCode && !['0', NO_IDENTITY_CODE].includes(rfAuthResponseCode);
       rfAuthStatus.value = lookupFailed ? 'error' : 'missing';
-      if (isExpectedNoToken(rfAuthResponseCode)) {
+      if (rfAuthResponseCode === NO_IDENTITY_CODE) {
         logInfo('session-store,rf-auth-token', 'jwt exchange returned no token for this user', { responseCode: rfAuthResponseCode });
       } else {
-        // Top-level key names only — never values, which can hold tokens or personal data.
+        // Includes 0 (success): without a token, RF may have renamed the field. Top-level key names only — never values, which can hold tokens or personal data.
         const keys = data && typeof data === 'object' ? Object.keys(data) : [];
         logWarning('session-store,rf-auth-token', 'jwt exchange returned no recognizable token field', { responseCode: rfAuthResponseCode, keys });
       }
@@ -231,7 +227,7 @@ function maybeLoadMyData() {
   myDataAttempted = true;
   if (!rfAuthToken) {
     // null, not undefined, so isAuthResolved() doesn't spin forever.
-    const log = isExpectedNoToken(rfAuthResponseCode) ? logInfo : logWarning;
+    const log = rfAuthResponseCode === NO_IDENTITY_CODE ? logInfo : logWarning;
     log('session-store,my-data', 'no RF auth token — skipping myData, falling back for registration status', { responseCode: rfAuthResponseCode });
     if (!realRegistrationKnown) auth.value = { ...auth.value, isRegistered: null };
     return;

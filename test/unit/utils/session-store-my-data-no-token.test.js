@@ -138,6 +138,13 @@ describe('session-store: myData is skipped without an rfAuthToken', () => {
       status: 'error',
     },
     {
+      name: 'a success code without a recognizable token (renamed field)',
+      body: { responseCode: '0', newTokenField: 'secret-token-value' },
+      code: '"responseCode":"0"',
+      keys: '"keys":["responseCode","newTokenField"]',
+      status: 'missing',
+    },
+    {
       name: 'a response without a responseCode',
       body: { jwtValue: 'secret-jwt-value' },
       code: '"responseCode":null',
