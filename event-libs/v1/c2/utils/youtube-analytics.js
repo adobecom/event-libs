@@ -32,9 +32,10 @@ let launchWarningLogged = false;
 
 const hasLaunch = () => typeof window._satellite?.track === 'function';
 
+// onReady(waited): waited is false when Launch was already there.
 function whenLaunchReady(iframe, onReady, onMissing) {
   if (hasLaunch()) {
-    onReady();
+    onReady(false);
     return;
   }
 
@@ -49,7 +50,7 @@ function whenLaunchReady(iframe, onReady, onMissing) {
       stop();
     } else if (hasLaunch()) {
       stop();
-      onReady();
+      onReady(true);
     }
   }
   window.addEventListener('alloy_sendEvent', check);
@@ -67,10 +68,12 @@ export function registerYouTubeTracking(iframe, scope) {
   if (!iframe?.isConnected || registeredIframes.has(iframe)) return;
   registeredIframes.add(iframe);
 
-  const track = () => {
+  const track = (waited) => {
     try {
       window._satellite.track('trackYoutube');
-      activateLaunchYouTube();
+      // When Launch loads after the iframe, its own scan finds it; a second scan would attach (and
+      // count) the same video twice.
+      activateLaunchYouTube({ rescan: !waited });
     } catch (err) {
       logError(scope, 'failed to register YouTube tracking', err);
     }

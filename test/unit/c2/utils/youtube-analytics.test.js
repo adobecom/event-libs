@@ -53,6 +53,29 @@ describe('youtube-analytics registerYouTubeTracking', () => {
     expect(window.lana.log.called).to.be.false;
   });
 
+  // Launch scans the page for YouTube iframes when it loads, so only an iframe added later needs a re-scan.
+  [
+    { name: 'does not ask Launch to re-scan when it loaded after the iframe', late: true, scans: 0 },
+    { name: 'asks Launch to re-scan for an iframe added after it loaded', late: false, scans: 1 },
+  ].forEach(({ name, late, scans }) => {
+    it(name, () => {
+      const loadLaunch = () => {
+        window._satellite = { track: sinon.spy() };
+        window.YT = { Player() {} };
+        window.initiateYTubeTracking = sinon.spy();
+      };
+      if (!late) loadLaunch();
+      registerYouTubeTracking(addIframe(), 'test');
+      if (late) loadLaunch();
+      clock.tick(1000);
+
+      expect(window._satellite.track.calledOnce).to.be.true;
+      expect(window.initiateYTubeTracking.callCount).to.equal(scans);
+      delete window.YT;
+      delete window.initiateYTubeTracking;
+    });
+  });
+
   it('registers as soon as alloy sends its first event', () => {
     registerYouTubeTracking(addIframe(), 'test');
     const track = sinon.spy();

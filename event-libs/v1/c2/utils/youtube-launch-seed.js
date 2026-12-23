@@ -40,8 +40,9 @@ export function seedYouTubeForLaunch() {
   }
 }
 
-export function activateLaunchYouTube() {
+export function activateLaunchYouTube({ rescan = true } = {}) {
   document.getElementById(SEED_ID)?.remove();
+  if (!rescan) return;
   // If the API is already loaded, Launch won't see the real iframe until asked to re-scan.
   if (typeof window.YT?.Player !== 'function' || typeof window.initiateYTubeTracking !== 'function') return;
   try {
