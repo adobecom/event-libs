@@ -1,7 +1,7 @@
 import { readFile } from '@web/test-runner-commands';
 import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
-import { LIBS, setMetadata, setEventConfig } from '../../../event-libs/v1/utils/utils.js';
+import { LIBS, setMetadata, setEventConfig, resetCampaignMapCache } from '../../../event-libs/v1/utils/utils.js';
 import BlockMediator from '../../../event-libs/v1/deps/block-mediator.min.js';
 import { dictionaryManager } from '../../../event-libs/v1/utils/dictionary-manager.js';
 import { registerHydrator, resetHydrators } from '../../../event-libs/v1/hydrate/hydrate.js';
@@ -324,6 +324,45 @@ describe('Content Update Script', () => {
       BlockMediator.set('imsProfile', undefined);
     }
   });
+
+  it('disables both the RSVP button and notification pill on manual closure', async () => {
+    document.body.innerHTML = `
+      <a class="con-button" href="#rsvp-form-1">Register</a>
+      <div class="notification-pill"><a href="#rsvp-form-1">Save your spot</a></div>`;
+    setMetadata('allow-guest-registration', 'false');
+    BlockMediator.set('imsProfile', null);
+    BlockMediator.set('rsvpData', { registrationStatus: 'registered' });
+    const sandbox = sinon.createSandbox();
+    const signInSpy = sinon.spy();
+    const originalIMS = window.adobeIMS;
+    window.adobeIMS = { ...originalIMS, signIn: signInSpy };
+    sandbox.stub(dictionaryManager, 'initialize').resolves();
+    sandbox.stub(dictionaryManager, 'getValue').withArgs('registration-closed-cta-text').returns('Inscriptions closes');
+    sandbox.stub(window, 'fetch').resolves({
+      ok: true,
+      json: () => ({ registrationDetails: { status: 'open', settings: { access: { closeRegistration: true } } } }),
+    });
+
+    try {
+      decorateEvent(document);
+      const links = [...document.querySelectorAll('a')];
+      await waitFor(() => links.every((link) => link.textContent === 'Inscriptions closes'));
+      links.forEach((link) => {
+        expect(link.getAttribute('aria-disabled')).to.equal('true');
+        expect(link.getAttribute('tabindex')).to.equal('-1');
+        expect(link.hasAttribute('href')).to.be.false;
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+        link.dispatchEvent(click);
+        expect(click.defaultPrevented).to.be.true;
+      });
+      expect(signInSpy.called).to.be.false;
+    } finally {
+      sandbox.restore();
+      window.adobeIMS = originalIMS;
+      BlockMediator.set('imsProfile', undefined);
+      BlockMediator.set('rsvpData', null);
+    }
+  });
 });
 
 describe('updateRSVPButtonState', () => {
@@ -401,8 +440,8 @@ describe('updateRSVPButtonState', () => {
     wrapper.remove();
   });
 
-  it('hides RSVP button and shows message when the RSVP token is invalid, without fetching the event', async () => {
-    fetchStub = sinon.stub(window, 'fetch');
+  it('hides the RSVP button when the RSVP token is invalid and registration is not manually closed', async () => {
+    fetchStub = sinon.stub(window, 'fetch').resolves({ ok: true, json: () => ({}) });
     BlockMediator.set('imsProfile', { account_type: 'guest', rsvpToken: 'tok-1', rsvpTokenInvalid: true });
 
     const wrapper = document.createElement('p');
@@ -416,7 +455,6 @@ describe('updateRSVPButtonState', () => {
 
     await updateRSVPButtonState(rsvpBtn);
 
-    expect(fetchStub.called).to.be.false;
     expect(anchor.style.display).to.equal('none');
     expect(anchor.getAttribute('aria-hidden')).to.equal('true');
     expect(anchor.getAttribute('tabindex')).to.equal('-1');
@@ -442,7 +480,7 @@ describe('updateRSVPButtonState', () => {
   let originalHref;
 
   function stubFetchByUrl(sandbox, { eventResponse, campaignResponse }) {
-    sandbox.stub(window, 'fetch').callsFake((url) => {
+    return sandbox.stub(window, 'fetch').callsFake((url) => {
       if (typeof url === 'string' && url.includes('/campaigns/')) {
         return Promise.resolve(campaignResponse != null ? campaignResponse : { json: () => ({}), ok: false, status: 404 });
       }
@@ -485,6 +523,83 @@ describe('updateRSVPButtonState', () => {
     await updateRSVPButtonState(rsvpBtn);
     expect(rsvpBtn.el.classList.contains('disabled')).to.be.true;
     expect(rsvpBtn.el.getAttribute('tabindex')).to.equal('-1');
+  });
+
+  it('gives a supplied manual closure priority over invite-only, invalid token, and attendee states', async () => {
+    BlockMediator.set('imsProfile', { account_type: 'guest', rsvpTokenInvalid: true });
+    BlockMediator.set('rsvpData', { registrationStatus: 'waitlisted' });
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    const fetch = stubFetchByUrl(sandbox, {
+      eventResponse: { json: () => ({ inviteOnly: true, registrationDetails: { status: 'open' } }), ok: true },
+    });
+
+    await updateRSVPButtonState(rsvpBtn, { closeRegistration: true, base: { status: 'open' } });
+
+    expect(rsvpBtn.el.textContent).to.equal('Registration is closed');
+    expect(rsvpBtn.el.getAttribute('aria-disabled')).to.equal('true');
+    expect(fetch.calledWithMatch('/registration/summary')).to.be.false;
+  });
+
+  it('uses base lifecycle status without treating a full base path as manual closure', async () => {
+    sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+    stubFetchByUrl(sandbox, {
+      eventResponse: {
+        json: () => ({
+          allowWaitlisting: true,
+          registrationDetails: { status: 'closed', settings: { access: { closeRegistration: false } } },
+        }),
+        ok: true,
+      },
+    });
+
+    await updateRSVPButtonState(rsvpBtn);
+    expect(rsvpBtn.el.textContent).to.equal('event-full-cta-text');
+    expect(rsvpBtn.el.getAttribute('aria-disabled')).to.equal('true');
+
+    await updateRSVPButtonState(rsvpBtn, { base: { status: 'waitlisted' } });
+    expect(rsvpBtn.el.textContent).to.equal('waitlist-cta-text');
+    expect(rsvpBtn.el.hasAttribute('aria-disabled')).to.be.false;
+    expect(rsvpBtn.el.getAttribute('href')).to.equal('#rsvp-form');
+  });
+
+  [
+    { status: 'open', baseStatus: 'closed', text: 'Register', disabled: false },
+    { status: 'waitlisted', baseStatus: 'open', text: 'waitlist-cta-text', disabled: false },
+    { status: 'full', baseStatus: 'open', text: 'event-full-cta-text', disabled: true },
+    { status: 'closed', baseStatus: 'open', text: 'Registration is closed', disabled: true },
+  ].forEach(({ status, baseStatus, text, disabled }) => {
+    it(`uses the reserved link's "${status}" availability even when base status is "${baseStatus}"`, async () => {
+      sandbox.stub(dictionaryManager, 'getValue').callsFake((key) => key);
+      window.history.replaceState({}, '', `${window.location.pathname}?campaign=old-camp`);
+      BlockMediator.set('imsProfile', { account_type: 'guest' });
+      resetCampaignMapCache();
+      const fetch = sandbox.stub(window, 'fetch');
+      fetch.withArgs(sinon.match(/campaign-map\.json$/)).resolves({
+        ok: true, json: () => ({ data: [{ old: 'old-camp', new: 'reserved' }] }),
+      });
+      fetch.withArgs(sinon.match(/\/events\/ev-1$/)).resolves({
+        ok: true, json: () => ({ isFull: baseStatus === 'closed', registrationDetails: { status: baseStatus } }),
+      });
+
+      try {
+        await updateRSVPButtonState(rsvpBtn, {
+          closeRegistration: false,
+          status: baseStatus,
+          base: { status: baseStatus },
+          links: [
+            { campaignId: 'old-camp', status: baseStatus },
+            { campaignId: 'reserved', allocation: 'reserved', status },
+          ],
+        });
+
+        expect(rsvpBtn.el.textContent).to.equal(text);
+        expect(rsvpBtn.el.hasAttribute('aria-disabled')).to.equal(disabled);
+        expect(fetch.calledWithMatch('/campaigns/')).to.be.false;
+        expect(fetch.calledWithMatch('/registration/summary')).to.be.false;
+      } finally {
+        resetCampaignMapCache();
+      }
+    });
   });
 
   it('shows toWaitlist when the count is at the limit, waitlisting is on and isFull is not set yet', async () => {

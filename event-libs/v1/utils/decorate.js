@@ -5,7 +5,6 @@ import {
   ALLOWED_EMAIL_DOMAINS,
   FALLBACK_LOCALES,
   CONDITIONAL_REG,
-  CAMPAIGN_ID_PATTERN,
 } from './constances.js';
 import BlockMediator from '../deps/block-mediator.min.js';
 import { getEvent, getCampaign, isEventAtCapacity, isWaitlistingEnabled } from './esp-controller.js';
@@ -25,6 +24,7 @@ import {
   parseEncodedConfig,
   createTag,
   getValidCampaignIdFromUrl,
+  resolveRoutedCampaignId,
   shouldForceGuestSignIn,
 } from './utils.js';
 import { massageMetadata } from './date-time-helper.js';
@@ -105,15 +105,20 @@ function setCtaState(targetState, rsvpBtn) { // eslint-disable-line no-unused-va
   const enableBtn = () => {
     showBtn();
     rsvpBtn.el.classList.remove('disabled');
-    rsvpBtn.el.href = rsvpBtn.el.dataset.modalHash;
+    rsvpBtn.el.removeAttribute('aria-disabled');
+    const href = rsvpBtn.el.dataset.modalHash || rsvpBtn.originalHref;
+    if (href) rsvpBtn.el.href = href;
     rsvpBtn.el.setAttribute('tabindex', 0);
   };
 
-  const disableBtn = () => {
+  const disableBtn = (text) => {
     showBtn();
     rsvpBtn.el.setAttribute('tabindex', -1);
-    rsvpBtn.el.href = '';
+    rsvpBtn.el.setAttribute('aria-disabled', 'true');
+    rsvpBtn.el.removeAttribute('href');
     rsvpBtn.el.classList.add('disabled');
+    updateAnalyticTag(rsvpBtn.el, text);
+    rsvpBtn.el.textContent = text;
   };
 
   const stateTrigger = {
@@ -131,12 +136,7 @@ function setCtaState(targetState, rsvpBtn) { // eslint-disable-line no-unused-va
       rsvpBtn.el.textContent = waitlistedText;
       rsvpBtn.el.prepend(checkRed);
     },
-    declined: () => {
-      const declinedText = dictionaryManager.getValue('declined-cta-text');
-      disableBtn();
-      updateAnalyticTag(rsvpBtn.el, declinedText);
-      rsvpBtn.el.textContent = declinedText;
-    },
+    declined: () => disableBtn(dictionaryManager.getValue('declined-cta-text')),
     toWaitlist: () => {
       const waitlistText = dictionaryManager.getValue('waitlist-cta-text');
       enableBtn();
@@ -144,12 +144,11 @@ function setCtaState(targetState, rsvpBtn) { // eslint-disable-line no-unused-va
       rsvpBtn.el.textContent = waitlistText;
       checkRed.remove();
     },
-    eventClosed: () => {
-      const closedText = dictionaryManager.getValue('event-full-cta-text');
-      disableBtn();
-      updateAnalyticTag(rsvpBtn.el, closedText);
-      rsvpBtn.el.textContent = closedText;
-      checkRed.remove();
+    eventClosed: () => disableBtn(dictionaryManager.getValue('event-full-cta-text')),
+    registrationClosed: () => {
+      const key = 'registration-closed-cta-text';
+      const text = dictionaryManager.getValue(key);
+      disableBtn(text === key ? 'Registration is closed' : text);
     },
     inviteOnlyNoCampaign: () => {
       const text = getInviteOnlyNoCampaignMessage(dictionaryManager);
@@ -179,63 +178,76 @@ function setCtaState(targetState, rsvpBtn) { // eslint-disable-line no-unused-va
   stateTrigger[targetState]();
 }
 
-export async function updateRSVPButtonState(rsvpBtn) {
+async function getLifecycleCtaState(eventData, campaignId, registrationSummary) {
+  let status;
+  if (campaignId) {
+    if (!Array.isArray(registrationSummary?.links)) return null;
+    const routedId = await resolveRoutedCampaignId();
+    status = registrationSummary.links.find((link) => link?.campaignId === routedId)?.status;
+  } else {
+    status = registrationSummary?.base?.status ?? eventData?.registrationDetails?.status;
+  }
+
+  switch (status) {
+    case 'open': return 'default';
+    case 'waitlisted': return 'toWaitlist';
+    case 'full': return 'eventClosed';
+    case 'closed': return campaignId ? 'registrationClosed' : 'eventClosed';
+    default: return null;
+  }
+}
+
+// The optional summary must be supplied by an authorized caller, not fetched by the page.
+export async function updateRSVPButtonState(rsvpBtn, registrationSummary) {
   const profile = BlockMediator.get('imsProfile');
+  const eventId = getMetadata('event-id');
+  const eventInfo = await getEvent(eventId);
+  const eventData = eventInfo.ok ? eventInfo.data : undefined;
+  if (eventInfo.ok) BlockMediator.set('eventData', eventData);
+
+  if (registrationSummary?.closeRegistration === true
+    || eventData?.registrationDetails?.settings?.access?.closeRegistration === true) {
+    setCtaState('registrationClosed', rsvpBtn);
+    return;
+  }
+
   if (profile?.rsvpTokenInvalid) {
-    // Token was already used, expired, or revoked (validated on load, see
-    // profile.js's captureProfile) — reflect it on the CTA itself rather than
-    // letting the guest click through to a form that will just reject them,
-    // and skip the event fetch below since it's moot for a dead token.
     setCtaState('rsvpTokenInvalid', rsvpBtn);
     return;
   }
 
-  const eventInfo = await getEvent(getMetadata('event-id'));
-  let eventFull = false;
-  let waitlistEnabled = getMetadata('allow-wait-listing') === 'true';
-
-  if (eventInfo.ok) {
-    const { inviteOnly } = eventInfo.data;
-    eventFull = isEventAtCapacity(eventInfo.data);
-    waitlistEnabled = isWaitlistingEnabled(eventInfo);
-    BlockMediator.set('eventData', eventInfo.data);
-
-    if (inviteOnly && !getValidCampaignIdFromUrl()) {
-      setCtaState('inviteOnlyNoCampaign', rsvpBtn);
-      return;
-    }
+  const campaignId = getValidCampaignIdFromUrl();
+  if (eventData?.inviteOnly && !campaignId) {
+    setCtaState('inviteOnlyNoCampaign', rsvpBtn);
+    return;
   }
 
-  const campaignId = new URLSearchParams(window.location.search).get('campaign');
-  const isLoggedInNonGuest = profile && !profile.noProfile && profile.account_type !== 'guest';
-  if (campaignId && CAMPAIGN_ID_PATTERN.test(campaignId) && isLoggedInNonGuest) {
-    const campaignInfo = await getCampaign(getMetadata('event-id'), campaignId);
-    if (campaignInfo.ok && campaignInfo.data.attendeeLimit != null) {
-      const { attendeeLimit, attendeeCount, waitlistAttendeeCount } = campaignInfo.data;
-      const campaignFull = attendeeLimit === attendeeCount
-        || (attendeeLimit > attendeeCount && waitlistAttendeeCount > 0);
-      // a campaign with room can't make a full event registrable: ESP checks event capacity too
-      eventFull = eventFull || campaignFull;
+  let state = await getLifecycleCtaState(eventData, campaignId, registrationSummary);
+  if (!state) {
+    let eventFull = isEventAtCapacity(eventData);
+    const waitlistEnabled = eventInfo.ok
+      ? isWaitlistingEnabled(eventInfo)
+      : getMetadata('allow-wait-listing') === 'true';
+    const isLoggedInNonGuest = profile && !profile.noProfile && profile.account_type !== 'guest';
+    if (campaignId && isLoggedInNonGuest) {
+      const campaignInfo = await getCampaign(eventId, campaignId);
+      if (campaignInfo.ok && campaignInfo.data.attendeeLimit != null) {
+        const { attendeeLimit, attendeeCount, waitlistAttendeeCount } = campaignInfo.data;
+        const campaignFull = attendeeLimit === attendeeCount
+          || (attendeeLimit > attendeeCount && waitlistAttendeeCount > 0);
+        // Without a link status, legacy campaigns share the event's capacity.
+        eventFull = eventFull || campaignFull;
+      }
     }
+    state = 'default';
+    if (eventFull) state = waitlistEnabled ? 'toWaitlist' : 'eventClosed';
   }
 
   const rsvpData = BlockMediator.get('rsvpData');
   if (!rsvpData) {
-    if (eventFull) {
-      if (waitlistEnabled) {
-        setCtaState('toWaitlist', rsvpBtn);
-      } else {
-        setCtaState('eventClosed', rsvpBtn);
-      }
-    } else {
-      setCtaState('default', rsvpBtn);
-    }
-  } else if (rsvpData.registrationStatus === 'registered') {
-    setCtaState('registered', rsvpBtn);
-  } else if (rsvpData.registrationStatus === 'waitlisted') {
-    setCtaState('waitlisted', rsvpBtn);
-  } else if (rsvpData.registrationStatus === 'declined') {
-    setCtaState('declined', rsvpBtn);
+    setCtaState(state, rsvpBtn);
+  } else if (['registered', 'waitlisted', 'declined'].includes(rsvpData.registrationStatus)) {
+    setCtaState(rsvpData.registrationStatus, rsvpBtn);
   }
 }
 
@@ -371,9 +383,15 @@ const regHashCallbacks = {
     const rsvpBtn = {
       el: a,
       originalText,
+      originalHref: a.getAttribute('href'),
     };
 
     a.classList.add('rsvp-btn', 'disabled');
+    a.addEventListener('click', (e) => {
+      if (a.getAttribute('aria-disabled') !== 'true') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, { capture: true });
 
     const loadingText = dictionaryManager.getValue('rsvp-loading-cta-text');
     updateAnalyticTag(rsvpBtn.el, loadingText);
