@@ -103,6 +103,26 @@ describe('services/sessions/action-feedback', () => {
     expect(toasts.value[0].ctaHref).to.equal('/register');
   });
 
+  it('shows an error when saving the choice in the conflict modal fails', async () => {
+    const existingSession = { id: 'keep-existing', rfCode: 'A1', title: 'Existing' };
+    const incoming = { id: 'keep-incoming', rfCode: 'B1', title: 'Incoming' };
+    await runSessionAction(
+      () => Promise.reject(new SessionActionError('conflict', { conflict: existingSession, incoming })),
+      { eventConfig: {}, actionLabel: 'add to your schedule' },
+    );
+    toasts.value = [];
+
+    const originalFetch = window.fetch;
+    window.fetch = async () => ({ ok: true, json: async () => ({ responseCode: '99' }) });
+    try {
+      await conflict.value.onConfirm(incoming);
+    } finally {
+      window.fetch = originalFetch;
+    }
+
+    expect(toasts.value.map(({ message }) => message)).to.deep.equal(['Something went wrong. Please try again.']);
+  });
+
   it('shows the shared conflict modal on a scheduling conflict', async () => {
     const existingSession = { id: 'existing' };
     const incoming = { id: 'incoming' };

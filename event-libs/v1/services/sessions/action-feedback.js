@@ -30,6 +30,17 @@ export function showAuthToast({ eventConfig, actionLabel, postEventActionLabel =
   if (toastId) trackAnalyticsEvent(`${ctaDaaLl}-Open | ${toastActionLabel}`, 'action-feedback');
 }
 
+function reportActionFailure(actionLabel, err) {
+  const cause = err?.meta?.cause ?? err;
+  logError('sessions-guide', `${actionLabel} failed`, {
+    reason: err?.reason,
+    status: cause?.status,
+    responseCode: cause?.responseCode,
+    error: cause?.message ?? String(cause),
+  });
+  showToast({ message: 'Something went wrong. Please try again.', variant: 'negative' });
+}
+
 // Translates a SessionActionError into a toast or conflict modal — usable by both Preact and vanilla blocks.
 export async function runSessionAction(actionFn, {
   eventConfig, actionLabel, successMessage, successVariant = 'positive', onBlocked,
@@ -51,17 +62,19 @@ export async function runSessionAction(actionFn, {
         existing: conflict,
         incoming,
         onConfirm: async (keep) => {
-          if (keep.id === incoming.id) {
+          if (keep.id !== incoming.id) return;
+          try {
             await resolveScheduleConflict(conflict, incoming);
             showToast({ message: 'Schedule updated', variant: 'positive' });
+          } catch (resolveErr) {
+            reportActionFailure(actionLabel, resolveErr);
           }
         },
       }).catch((modalErr) => {
         logError('sessions-guide', `${actionLabel} conflict modal failed`, modalErr);
       });
     } else {
-      logError('sessions-guide', `${actionLabel} failed`, err);
-      showToast({ message: 'Something went wrong. Please try again.', variant: 'negative' });
+      reportActionFailure(actionLabel, err);
     }
   }
 }

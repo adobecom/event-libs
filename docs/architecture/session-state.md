@@ -51,9 +51,14 @@ the shared catalog, authentication, or attendee data.
 
 Use `action-feedback.js`/`session-actions.js` for authorization and attendee
 mutations rather than writing Sets or calling RainFocus directly.
-After the event, when Tier 1 `autoCreateRfAttendee` is on, a favorite rejected
-for a missing RF token creates the user's RF record through VEAL
-(`rf-attendee.js`), reloads `myData`, and retries the favorite once.
+Schedule writes (`addSession`/`removeSession`) set an explicit state, so
+`toggleSchedule` re-sends the same call once after a network error or 5xx.
+Favorites use RainFocus's server-side `toggleSessionInterest`, so they are never
+re-sent after a network error or 5xx: that could undo a request that already
+landed. The one exception is a favorite RainFocus rejected for a missing RF token:
+after the event, when Tier 1 `autoCreateRfAttendee` is on, it creates the user's
+RF record through VEAL (`rf-attendee.js`), reloads `myData`, and retries the
+favorite once, only if RainFocus doesn't already have the wanted state.
 Event-wide overlap policy comes from Tier 1 `allowDoubleBooking`, not a
 guide-local capability flag. For tests and lifecycle verification, see
 [testing](testing.md). Existing

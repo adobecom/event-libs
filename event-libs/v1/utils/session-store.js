@@ -5,7 +5,7 @@ import { fetchSessions } from '../services/sessions/sessions-api.js';
 import { startPolling } from '../services/sessions/poller.js';
 import { startSessionStateTicker } from '../services/sessions/session-state-ticker.js';
 import {
-  fetchAuthToken, fetchMyData, addSession, removeSession, toggleSessionInterest,
+  fetchAuthToken, fetchMyData, addSession, removeSession, toggleSessionInterest, isRetryableRfError,
   DEFAULT_RF_API_URL, STAGE_RF_API_URL, DEFAULT_RF_PROFILE_ID,
 } from '../services/sessions/rainfocus.js';
 import { createRfAttendee } from '../services/sessions/rf-attendee.js';
@@ -417,15 +417,30 @@ export function waitForRfAttendee() {
   return rfAttendeeInFlight?.then(() => {}, () => {});
 }
 
+export const RF_WRITE_RETRY_DELAY_MS = 1000;
+
+// Only for calls that set an explicit state (addSession/removeSession), so a resend can't undo the
+// first request: RF answers a repeated add with 15 and a repeated remove with 931, both success.
+// toggleSessionInterest is a server-side toggle and must never go through this.
+async function withRfWriteRetry(request) {
+  try {
+    return await request();
+  } catch (err) {
+    if (!isRetryableRfError(err)) throw err;
+    await new Promise((resolve) => { setTimeout(resolve, RF_WRITE_RETRY_DELAY_MS); });
+    return request();
+  }
+}
+
 export async function toggleSchedule(session) {
   const isScheduled = scheduled.value.has(session.id);
+  // Fixed before the first attempt so a retry re-sends the same intended state.
+  const write = isScheduled ? removeSession : addSession;
   setPending(session.id, true);
   try {
-    if (isScheduled) {
-      await removeSession(session.rfCode, rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
-    } else {
-      await addSession(session.rfCode, rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
-    }
+    await withRfWriteRetry(
+      () => write(session.rfCode, rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl),
+    );
   } catch (err) {
     setPending(session.id, false);
     throw err;
