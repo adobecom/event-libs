@@ -75,6 +75,22 @@ import {
 import { registerHydrator } from './hydrate/hydrate.js';
 import repeatTemplate from './hydrate/repeat-template.js';
 
+// The files that the imports above depend on. Listing them lets the browser request them all at
+// once instead of finding them one level at a time. Every event page loads these before it paints,
+// so keep the list short; test/unit/libs.test.js checks that it's complete.
+import './utils/constances.js';
+import './deps/block-mediator.min.js';
+import './utils/lana-log.js';
+import './utils/esp-controller.js';
+import './utils/data-utils.js';
+import './utils/dictionary-manager.js';
+import './utils/date-time-helper.js';
+import './utils/tier-1-event-config.js';
+import './hydrate/log.js';
+import './hydrate/image-links.js';
+import './c2/utils/youtube-launch-seed.js';
+import './c2/utils/summit-blocks.js';
+
 // Core exports - always available (synchronous)
 export {
   getEventServiceEnv,

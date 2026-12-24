@@ -9,7 +9,6 @@ import {
   closestSectionWithStyle,
   getVideoProgress as readVideoProgress,
   saveVideoProgress as saveSharedVideoProgress,
-  onElementDetached,
   parseJsonMetadata as parseSharedJsonMetadata,
   findEmbeddableVideos,
   readAuthoredConfig,
@@ -20,6 +19,7 @@ import {
   PLAYBACK_PHASE,
   buildSessionFromMetadata,
 } from '../../utils/video-session.js';
+import { onElementDetached } from '../../utils/element-detached.js';
 import { getNowMs, withServerTime } from '../../../utils/session-state.js';
 import { logError, logWarning } from '../../../utils/lana-log.js';
 import { guardPlayerScroll } from '../../utils/player-scroll-guard.js';

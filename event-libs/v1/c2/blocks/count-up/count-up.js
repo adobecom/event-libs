@@ -1,4 +1,4 @@
-import { onElementDetached } from '../../utils/video-session.js';
+import { onElementDetached } from '../../utils/element-detached.js';
 
 export const DURATION = 1500;
 const NUMBER_RE = /^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/;

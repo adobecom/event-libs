@@ -30,7 +30,6 @@ import {
 import { massageMetadata } from './date-time-helper.js';
 import { logDebug, logWarning, logError } from './lana-log.js';
 import { hydrateBlocks } from '../hydrate/hydrate.js';
-import { initSessionState } from './session-store.js';
 import { initTierOneEventConfig } from './tier-1-event-config.js';
 import { seedYouTubeForLaunch } from '../c2/utils/youtube-launch-seed.js';
 import routeSummitBlocks from '../c2/utils/summit-blocks.js';
@@ -1255,6 +1254,30 @@ export function applyAreaTheme(area = document) {
   }
 }
 
+// Resolves just after the first paint, so what loads next doesn't slow down the main image. The time
+// limit is for tabs that don't paint, such as ones opened in the background.
+function afterFirstPaint() {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 5000);
+    new PerformanceObserver((list, observer) => {
+      if (!list.getEntriesByName('first-contentful-paint').length) return;
+      observer.disconnect();
+      setTimeout(resolve, 600);
+    }).observe({ type: 'paint', buffered: true });
+  });
+}
+
+// Loaded on demand: a static import would add all the session code to every event page.
+async function startSessionState() {
+  try {
+    await afterFirstPaint();
+    const { initSessionState } = await import('./session-store.js');
+    initSessionState();
+  } catch (error) {
+    logError('decorate,session-state', 'session state failed to start', error);
+  }
+}
+
 export function decorateEvent(parent) {
   hydrateBlocks(parent);
 
@@ -1265,12 +1288,11 @@ export function decorateEvent(parent) {
     return;
   }
 
-  // Bootstraps Tier 1 Event Configurator output + shared session state ahead of any
-  // block's own init().
-  const tierOneEventConfig = getMetadata('tier-1-event-config');
-  if (tierOneEventConfig) {
+  // Tier 1 config is ready before any block's own init(). Session state starts later, so a block
+  // that needs it calls initSessionState() itself.
+  if (getMetadata('tier-1-event-config')) {
     initTierOneEventConfig();
-    initSessionState();
+    startSessionState();
   }
   if (!getMetadata('event-id')) return;
 

@@ -2,6 +2,9 @@
 
 [session-store.js](../../event-libs/v1/utils/session-store.js) is a page-level
 signal store, initialized idempotently from `tier-1-event-config` metadata.
+`decorateEvent()` loads and starts it just after the first paint. Blocks that use
+it call `initSessionState()` in their own `init()` instead of waiting for that.
+`getEventApiConfig()` only reads the metadata, so it works before the store starts.
 It fetches the Events catalog, starts the shared MR poller/session-state ticker,
 bridges IMS profile updates, and fetches attendee data through RainFocus.
 Unlike the timing plugin's one-time status fetch, this shared MR service polls

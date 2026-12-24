@@ -13,7 +13,6 @@ import {
   VIDEO_LAYOUT_DECISION_KEY,
   VIDEO_PLAYABLE_KEY,
   getVideoProgress as readVideoProgress,
-  onElementDetached,
   parseJsonMetadata as parseSharedJsonMetadata,
   findEmbeddableVideos,
   readAuthoredConfig,
@@ -22,6 +21,7 @@ import {
   getPlaybackPhase,
   PLAYBACK_PHASE,
 } from '../../utils/video-session.js';
+import { onElementDetached } from '../../utils/element-detached.js';
 import { logError, logWarning } from '../../../utils/lana-log.js';
 import { sessionDaaLh } from '../../../utils/analytics.js';
 

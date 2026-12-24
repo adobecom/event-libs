@@ -97,33 +97,6 @@ export function saveVideoProgress(sessionId, secondsWatched, length = null, scop
   writeJsonToStorage(PROGRESS_STORAGE_KEY, progressBySession, scope);
 }
 
-const detachWatchers = new Set();
-let detachObserver = null;
-export function onElementDetached(element, teardown) {
-  const watcher = { element, teardown };
-  detachWatchers.add(watcher);
-
-  if (!detachObserver) {
-    detachObserver = new MutationObserver(() => {
-      detachWatchers.forEach((w) => {
-        if (w.element.isConnected) return;
-        detachWatchers.delete(w);
-        try {
-          w.teardown();
-        } catch (error) {
-          logError('video-session', 'element-detached teardown failed', error);
-        }
-      });
-      if (detachWatchers.size === 0) {
-        detachObserver.disconnect();
-        detachObserver = null;
-      }
-    });
-    detachObserver.observe(document.body, { childList: true, subtree: true });
-  }
-  return watcher;
-}
-
 export function findEmbeddableVideos(sessionTimes) {
   return (sessionTimes || [])
     .flatMap((entry) => entry?.videos || [])

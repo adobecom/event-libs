@@ -1,6 +1,6 @@
 import { createTag, getEventConfig, LIBS } from '../../../utils/utils.js';
 import fragmentId from '../../utils/fragment-id.js';
-import { onElementDetached } from '../../utils/video-session.js';
+import { onElementDetached } from '../../utils/element-detached.js';
 
 const QUESTION = 'h4, h5, h6';
 

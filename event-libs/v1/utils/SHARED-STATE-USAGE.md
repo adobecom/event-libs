@@ -15,10 +15,12 @@ This doc shows how.
 | `event-libs/v1/features/toast/toast.js` | `showToast(opts)`, `hideToast()` | Any ad-hoc feedback message |
 | `event-libs/v1/features/conflict-modal/conflict-modal.js` | `showConflictModal(opts)`, `hideConflictModal()` | Custom conflict flows outside schedule/favorite |
 
-## Prerequisite: the store has to be bootstrapped
+## Prerequisite: the store has to be started
 
-`initSessionState()` is called automatically from `decorateEvent()`, before any block's own
-`init()` runs — you never call it yourself. It's a no-op unless the page has:
+Call `initSessionState()` at the top of your block's `init()`. It's safe to call more than once:
+only the first call starts anything. `decorateEvent()` also starts the store, but not until just
+after the page's first paint, so don't rely on it having run. The call does nothing (apart from
+logging a warning) unless the page has:
 
 ```html
 <meta name="tier-1-event-config" content='{"rfApiUrl":"...","rfProfileId":"..."}'>
@@ -26,6 +28,8 @@ This doc shows how.
 
 Without that, every signal stays at its default (`sessions.value` is `[]`, `auth.value.isLoggedIn`
 is `null`, etc.) — reads won't throw, but nothing populates.
+
+`getEventApiConfig()` works at any time, because it only reads that metadata.
 
 ## Reading state
 
