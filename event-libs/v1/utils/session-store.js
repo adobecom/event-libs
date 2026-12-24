@@ -17,23 +17,6 @@ import { getSwanMode } from '../features/swan-notifications/swan-config.js';
 import { mountNotificationWidget } from '../features/swan-notifications/notification-widget.js';
 import { logError, logInfo, logWarning } from './lana-log.js';
 
-// The files that the imports above depend on, listed for the same reason as in libs.js: the session
-// catalog can't be requested until all of them have loaded.
-import './server-time-param.js';
-import './session-speakers.js';
-import './session-state.js';
-import '../c2/blocks/sessions-guide/utils/url.js';
-import '../features/icons/federal-icons.js';
-import '../features/swan-notifications/gnav-wait.js';
-import '../features/swan-notifications/notification-display.js';
-import '../features/swan-notifications/notification-panel.js';
-import '../features/swan-notifications/notification-store.js';
-import '../features/swan-notifications/swan-notifications-feds.js';
-import '../features/swan-notifications/swan-notifications-unc.js';
-import '../features/swan-notifications/swan-payload.js';
-import '../features/swan-notifications/unc-client.js';
-import '../services/sessions/mobile-rider.js';
-
 // Preact reads `.value` directly; non-Preact code uses `.subscribe()`/`.peek()`.
 export const sessions = signal([]);
 export const sessionsStatus = signal('idle'); // idle | loading | ready | error
