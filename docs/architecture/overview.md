@@ -54,8 +54,8 @@ session code is added.
 [decorateEvent()](../../event-libs/v1/utils/decorate.js) hydrates marked blocks,
 reads Tier 1 configuration when `tier-1-event-config` exists, then performs
 event-specific template, metadata, theme, RSVP-link, and contextual-content work
-when `event-id` exists. On Tier 1 pages it also loads and starts
-[shared session state](session-state.md) just after the first paint.
+when `event-id` exists. On Tier 1 pages it also loads
+[shared session state](session-state.md) in the background and starts it.
 `eventsDelayedActions()` captures profile data and optionally initializes Meta
 Pixel. `initMiloSiteRedesignOverride()` has its own `override-milo-ace1209: true`
 gate and is intended to be called independently of event-specific decoration.

@@ -1254,23 +1254,10 @@ export function applyAreaTheme(area = document) {
   }
 }
 
-// Resolves just after the first paint, so what loads next doesn't slow down the main image. The time
-// limit is for tabs that don't paint, such as ones opened in the background.
-function afterFirstPaint() {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 5000);
-    new PerformanceObserver((list, observer) => {
-      if (!list.getEntriesByName('first-contentful-paint').length) return;
-      observer.disconnect();
-      setTimeout(resolve, 600);
-    }).observe({ type: 'paint', buffered: true });
-  });
-}
-
-// Loaded on demand: a static import would add all the session code to every event page.
+// Loaded on demand: a static import would add all the session code to every event page. It starts
+// right away, not after the first paint, because live pages need the session catalog early.
 async function startSessionState() {
   try {
-    await afterFirstPaint();
     const { initSessionState } = await import('./session-store.js');
     initSessionState();
   } catch (error) {
@@ -1288,8 +1275,8 @@ export function decorateEvent(parent) {
     return;
   }
 
-  // Tier 1 config is ready before any block's own init(). Session state starts later, so a block
-  // that needs it calls initSessionState() itself.
+  // Tier 1 config is ready before any block's own init(). Session state may not be, so a block that
+  // needs it calls initSessionState() itself.
   if (getMetadata('tier-1-event-config')) {
     initTierOneEventConfig();
     startSessionState();

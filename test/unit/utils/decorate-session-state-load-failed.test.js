@@ -26,10 +26,7 @@ describe('decorateEvent: session code that fails to load', () => {
     setMetadata('event-title', 'Adobe Summit');
     const parent = document.createElement('div');
     parent.innerHTML = '<p>[[event-title]]</p>';
-    const clock = sinon.useFakeTimers({ toFake: ['setTimeout'] });
     decorateEvent(parent);
-    clock.tick(5000);
-    clock.restore();
 
     const failure = () => lanaStub.args.find(([message]) => message.includes('session state failed to start'));
     for (let i = 0; i < 40 && !failure(); i += 1) {

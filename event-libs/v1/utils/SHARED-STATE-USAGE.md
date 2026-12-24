@@ -18,9 +18,9 @@ This doc shows how.
 ## Prerequisite: the store has to be started
 
 Call `initSessionState()` at the top of your block's `init()`. It's safe to call more than once:
-only the first call starts anything. `decorateEvent()` also starts the store, but not until just
-after the page's first paint, so don't rely on it having run. The call does nothing (apart from
-logging a warning) unless the page has:
+only the first call starts anything. `decorateEvent()` also starts the store, but it loads the code
+in the background, so it may not have finished by then. The call does nothing (apart from logging a
+warning) unless the page has:
 
 ```html
 <meta name="tier-1-event-config" content='{"rfApiUrl":"...","rfProfileId":"..."}'>
