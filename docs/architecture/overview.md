@@ -47,9 +47,10 @@ importing the barrel does not perform them automatically.
 
 Everything `libs.js` imports loads on **every** event page before it paints, from
 MAX to the smallest event. Load code that only some pages need with `import()`.
-`libs.js` lists all of its startup files, so the browser requests them together;
-[libs.test.js](../../test/unit/libs.test.js) fails when one is missing or when
-session code is added.
+`libs.js` lists all of its startup files, so the browser requests them together
+instead of finding them one level at a time. `session-store.js` does the same for
+the session code. [libs.test.js](../../test/unit/libs.test.js) fails when a file is
+missing from either list, or when session code is added to startup.
 
 [decorateEvent()](../../event-libs/v1/utils/decorate.js) hydrates marked blocks,
 reads Tier 1 configuration when `tier-1-event-config` exists, then performs
