@@ -36,6 +36,10 @@ callback or load analytics scripts. If Launch or its track method is unavailable
 at registration time, the block logs a warning without retrying. Tracking errors
 are logged without interrupting video playback or chat.
 
+One second after registration, Launch is asked to re-scan the page, but only if the
+iframe still has no `YT.Player`. A second player on the same iframe stops playback
+control and all media analytics.
+
 JavaScript consumers should use `YouTubeChat.mountStream(connectedParent)` to
 build, insert, and register a player. `buildStream()` remains a detached-markup
 builder and does not register analytics on its own. The session-broadcast

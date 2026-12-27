@@ -26,6 +26,7 @@ import { guardPlayerScroll } from '../../utils/player-scroll-guard.js';
 import {
   createYouTubePlayerId, buildYouTubeAnalyticsParams, registerYouTubeTracking,
 } from '../../utils/youtube-analytics.js';
+import { getYouTubePlayer } from '../../utils/youtube-launch-seed.js';
 
 const LOG_SCOPE = 'session-video-player';
 const BLOCK_CSS_URL = new URL('./session-video-player.css', import.meta.url).href;
@@ -275,41 +276,81 @@ function watchMpcPlayback(sessionId, iframe) {
 }
 
 const YOUTUBE_IFRAME_API_URL = 'https://www.youtube.com/iframe_api';
-const YOUTUBE_API_TIMEOUT_MS = 10000;
+const YOUTUBE_API_TIMEOUT_MS = 15000;
+const YOUTUBE_POLL_MS = 100;
+// Launch must load the API itself, or it misses the one-time ready callback and sends no media
+// analytics. Load it ourselves only when Launch hasn't: sooner if Launch isn't on the page.
+const YOUTUBE_API_WAIT_FOR_LAUNCH_MS = 5000;
+const YOUTUBE_API_WAIT_NO_LAUNCH_MS = 3000;
+// Longer than LAUNCH_RESCAN_DELAY_MS, so Launch always gets to attach first.
+const LAUNCH_ATTACH_WAIT_MS = 2000;
 
 let youTubeApiReady = null;
 
+// Milo stubs `_satellite.track` up front, even if an ad blocker stops Launch; only Launch has buildInfo.
+const isLaunchLoaded = () => Boolean(window._satellite?.buildInfo);
+
+function requestYouTubeIframeApi(onError) {
+  const alreadyRequested = [...document.scripts]
+    .some((script) => script.src.includes('youtube.com/iframe_api'));
+  if (alreadyRequested) return;
+  const script = createTag('script', { src: YOUTUBE_IFRAME_API_URL }, '', { parent: document.head });
+  script.addEventListener('error', onError, { once: true });
+}
+
+// Polls rather than using onYouTubeIframeAPIReady: Launch replaces that callback, and also calls it
+// itself before the API exists.
 function ensureYouTubeIframeApi() {
   if (window.YT?.Player) return Promise.resolve();
   if (youTubeApiReady) return youTubeApiReady;
 
   youTubeApiReady = new Promise((resolve, reject) => {
-    const previousHandler = window.onYouTubeIframeAPIReady;
-    const timeoutId = setTimeout(() => {
-
+    const startedAt = Date.now();
+    let requested = false;
+    let pollId = null;
+    const fail = (message) => {
+      clearInterval(pollId);
       youTubeApiReady = null;
-      reject(new Error(`YouTube IFrame API did not load within ${YOUTUBE_API_TIMEOUT_MS}ms`));
-    }, YOUTUBE_API_TIMEOUT_MS);
-
-    window.onYouTubeIframeAPIReady = () => {
-      clearTimeout(timeoutId);
-      previousHandler?.();
-      resolve();
+      reject(new Error(message));
     };
 
-    const alreadyRequested = [...document.scripts]
-      .some((script) => script.src.includes('youtube.com/iframe_api'));
-    if (!alreadyRequested) {
-      const script = createTag('script', { src: YOUTUBE_IFRAME_API_URL }, '', { parent: document.head });
-      script.addEventListener('error', () => {
-        clearTimeout(timeoutId);
-        youTubeApiReady = null;
-        reject(new Error('YouTube IFrame API script failed to load'));
-      }, { once: true });
-    }
+    pollId = setInterval(() => {
+      const waited = Date.now() - startedAt;
+      if (window.YT?.Player) {
+        clearInterval(pollId);
+        resolve();
+      } else if (waited >= YOUTUBE_API_TIMEOUT_MS) {
+        fail(`YouTube IFrame API did not load within ${YOUTUBE_API_TIMEOUT_MS}ms`);
+      } else if (!requested && waited >= (isLaunchLoaded()
+        ? YOUTUBE_API_WAIT_FOR_LAUNCH_MS : YOUTUBE_API_WAIT_NO_LAUNCH_MS)) {
+        requested = true;
+        requestYouTubeIframeApi(() => fail('YouTube IFrame API script failed to load'));
+      }
+    }, YOUTUBE_POLL_MS);
   });
 
   return youTubeApiReady;
+}
+
+// Resolves with Launch's player, or null when Launch isn't going to attach one.
+function waitForLaunchPlayer(iframe) {
+  return new Promise((resolve) => {
+    let completeAt = null;
+    const check = () => {
+      const player = getYouTubePlayer(iframe);
+      if (player || !isLaunchLoaded() || !iframe.isConnected) {
+        resolve(player);
+        return;
+      }
+      if (completeAt === null && document.readyState === 'complete') completeAt = Date.now();
+      if (completeAt !== null && Date.now() - completeAt >= LAUNCH_ATTACH_WAIT_MS) {
+        resolve(null);
+        return;
+      }
+      setTimeout(check, YOUTUBE_POLL_MS);
+    };
+    check();
+  });
 }
 
 function resumeYouTubeVideo(player, sessionId) {
@@ -334,6 +375,8 @@ async function watchYouTubePlayback(sessionId, iframe) {
   }
 
   if (!iframe.id) return;
+  const launchPlayer = await waitForLaunchPlayer(iframe);
+  if (!iframe.isConnected) return;
 
   let progressIntervalId = null;
   const stopProgressPolling = () => {
@@ -352,12 +395,23 @@ async function watchYouTubePlayback(sessionId, iframe) {
 
   onElementDetached(iframe, stopProgressPolling);
 
+  let started = false;
+  const handleReady = (player) => {
+    const duration = player?.getDuration?.();
+    if (started || !duration) return;
+    started = true;
+    resumeYouTubeVideo(player, sessionId);
+    saveVideoProgress(sessionId, getVideoProgress(sessionId)?.secondsWatched ?? 0, duration);
+    notifyProgressChanged(sessionId);
+  };
+
   const handleStateChange = (event) => {
     const { PlayerState } = window.YT;
 
     stopProgressPolling();
 
     if (event.data === PlayerState.PLAYING) {
+      handleReady(event.target);
 
       progressIntervalId = setInterval(
         () => saveCurrentProgress(event.target),
@@ -381,23 +435,30 @@ async function watchYouTubePlayback(sessionId, iframe) {
     }
   };
 
-  try {
-    // eslint-disable-next-line no-new -- the YT.Player manages itself via its event callbacks
+  // A video that is already playing when we connect never repeats its play event.
+  const handleConnected = (player) => {
+    const { PLAYING } = window.YT.PlayerState;
+    if (player?.getPlayerState?.() !== PLAYING) handleReady(player);
+    else if (progressIntervalId == null) handleStateChange({ data: PLAYING, target: player });
+  };
 
-    new window.YT.Player(iframe.id, {
-      events: {
-        onReady: (event) => {
-          resumeYouTubeVideo(event.target, sessionId);
-          const duration = event.target?.getDuration?.();
-          if (duration) {
-            saveVideoProgress(sessionId, getVideoProgress(sessionId)?.secondsWatched ?? 0, duration);
-            notifyProgressChanged(sessionId);
-          }
-        },
-        onStateChange: handleStateChange,
-        onError: (event) => logError(LOG_SCOPE, `youtube player reported error code ${event.data}`),
-      },
-    });
+  const events = {
+    onReady: (event) => handleConnected(event.target),
+    onStateChange: handleStateChange,
+    onError: (event) => logError(LOG_SCOPE, `youtube player reported error code ${event.data}`),
+  };
+
+  try {
+    if (launchPlayer) {
+      Object.entries(events).forEach(([name, handler]) => {
+        launchPlayer.addEventListener(name, handler);
+      });
+      // Its ready event may already have fired.
+      handleConnected(launchPlayer);
+    } else {
+      // eslint-disable-next-line no-new -- the YT.Player manages itself via its event callbacks
+      new window.YT.Player(iframe.id, { events });
+    }
   } catch (error) {
     stopProgressPolling();
     logError(LOG_SCOPE, 'could not attach youtube player', error);
