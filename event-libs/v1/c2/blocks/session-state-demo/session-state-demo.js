@@ -2,7 +2,7 @@ import { createTag } from '../../../utils/utils.js';
 import {
   sessions, sessionsStatus, favorited, scheduled, auth, pendingActions,
   liveStreamActiveIds, sessionStateVersion, sessionGuideRequest, getEventApiConfig,
-  openSessionGuideDetail,
+  openSessionGuideDetail, initSessionState,
 } from '../../../utils/session-store.js';
 import { toggleFavoriteWithFeedback, toggleScheduleWithFeedback } from '../../../services/sessions/action-feedback.js';
 import { deriveSessionState, getNowMs } from '../../../utils/session-state.js';
@@ -19,6 +19,7 @@ function renderRow(parent, label) {
 }
 
 export default async function init(el) {
+  initSessionState();
   el.innerHTML = '';
   createTag('h3', {}, 'Session state demo', { parent: el });
 

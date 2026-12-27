@@ -1,7 +1,7 @@
 import { expect } from '@esm-bundle/chai';
 import { readFile } from '@web/test-runner-commands';
 
-const STATIC_IMPORT = /^(?:import|export)\s(?:[^'";]*\sfrom\s*)?'(\.[^']+)'/gm;
+const STATIC_IMPORT = /^(?:import|export)\s(?:[^'";]*\sfrom\s*)?['"](\.[^'"]+)['"]/gm;
 
 async function readImports(file) {
   const source = await readFile({ path: `../../event-libs/v1/${file}` });

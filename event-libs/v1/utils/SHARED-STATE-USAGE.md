@@ -9,7 +9,7 @@ This doc shows how.
 
 | Module | Exports | Use for |
 |---|---|---|
-| `event-libs/v1/utils/session-store.js` | Signals: `sessions`, `sessionsStatus`, `liveStreamActiveIds`, `favorited`, `scheduled`, `auth`, `pendingActions`. Function: `getEventApiConfig()` | Reading state |
+| `event-libs/v1/utils/session-store.js` | Signals: `sessions`, `sessionsStatus`, `liveStreamActiveIds`, `favorited`, `scheduled`, `auth`, `pendingActions`. Functions: `initSessionState()`, `getEventApiConfig()` | Starting and reading state |
 | `event-libs/v1/services/sessions/action-feedback.js` | `toggleScheduleWithFeedback(session, opts)`, `toggleFavoriteWithFeedback(session, opts)` | Mutating state (recommended — includes the auth gate, conflict detection, and toast feedback) |
 | `event-libs/v1/services/sessions/session-actions.js` | `toggleScheduleAction(session, opts)`, `toggleFavoriteAction(session)`, `SessionActionError` | Lower-level mutations, only if you need custom feedback UI instead of the shared toast/modal |
 | `event-libs/v1/features/toast/toast.js` | `showToast(opts)`, `hideToast()` | Any ad-hoc feedback message |
@@ -60,9 +60,10 @@ do internally.
 
 ```javascript
 import { createTag } from '../../utils/utils.js';
-import { favorited } from '../../utils/session-store.js';
+import { favorited, initSessionState } from '../../utils/session-store.js';
 
 export default async function init(el) {
+  initSessionState();
   const badge = createTag('span', { class: 'favorites-count' }, '', { parent: el });
   favorited.subscribe((ids) => { badge.textContent = ids.size; });
 }
