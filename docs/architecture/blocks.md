@@ -16,7 +16,7 @@ These have separate implementations under `event-libs/v1/blocks/` and
 | Block | Usage and foundation differences |
 | --- | --- |
 | `chrono-box` | Replace scheduled content with Milo fragments. Both use the shared Timing Framework; C1 additionally reapplies page theme rules after swaps. |
-| `grid-column` | Load a fragment from the authored anchor into a grid column. C1 warns but continues for a non-fragment link; C2 refuses links whose URL pathname lacks `/fragments/`, preventing recursive loading of session links. |
+| `grid-column` | Load a fragment from the authored anchor into a grid column. Milo has usually loaded it already, and then the block does nothing. For a link that is still there: C1 warns but continues for a non-fragment link; C2 refuses links whose URL pathname lacks `/fragments/`, preventing recursive loading of session links. |
 | `mobile-rider` | Embed the MR SDK from a configuration table or recognized anchor. C1 supports concurrent-video selection/drawer; C2 supports a session information bar instead. |
 
 ## C1-only blocks (`event-libs/v1/blocks/`)

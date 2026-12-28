@@ -163,6 +163,14 @@ describe('services/sessions/rainfocus', () => {
       expect(lastRequest).to.include('sessionTimeId=st-2');
     });
 
+    it('only removeSession accepts 931 (not scheduled) as success', async () => {
+      stubFetch({ responseCode: '931' });
+      const args = ['st-2', null, 'profile-1', 'https://example.com/rf/'];
+      expect(await removeSession(...args)).to.deep.equal({ responseCode: '931' });
+      const error = await addSession(...args).catch((err) => err);
+      expect(error.responseCode).to.equal('931');
+    });
+
     it('toggleSessionInterest hits toggleSessionInterest with both sessionTimeId and sessionId', async () => {
       stubFetch({ responseCode: '0' });
       await toggleSessionInterest('st-3', 'sess-3', null, 'profile-1', 'https://example.com/rf/');

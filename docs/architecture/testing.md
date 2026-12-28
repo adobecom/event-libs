@@ -40,7 +40,7 @@ All paths below are relative to the Git repository root.
 | --- | --- |
 | Auto-block mapping and event decoration | `test/unit/scripts/decorate.test.js` |
 | Chrono-box fragment/theme/cleanup | `test/unit/blocks/chrono-box/chrono-box.test.js` |
-| Worker scheduling | `test/unit/features/timing-framework/worker.test.js` (imports `worker.js`, not the deployed traditional worker) |
+| Worker scheduling | `test/unit/features/timing-framework/worker.test.js` (imports `worker.js`) and `worker-traditional.test.js` (runs the deployed worker; catch-up and overrun only) |
 | MR timing plugin | `test/unit/features/timing-framework/plugins/mobile-rider/plugin.test.js` |
 | Schedule serialization/Sync | `test/unit/schedule-maker/utils.test.js`, `test/unit/schedule-maker/da-controller.test.js` |
 | Configurator output and libraries | `test/unit/session-guide-configurator/utils.test.js`, `test/unit/tier-1-event-configurator/utils.test.js`, `test/unit/tier-1-event-configurator/da-controller.test.js`, `test/unit/utils/da-sheet-controller.test.js` |

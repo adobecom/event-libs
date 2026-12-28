@@ -5,7 +5,7 @@ import { fetchSessions } from '../services/sessions/sessions-api.js';
 import { startPolling } from '../services/sessions/poller.js';
 import { startSessionStateTicker } from '../services/sessions/session-state-ticker.js';
 import {
-  fetchAuthToken, fetchMyData, addSession, removeSession, toggleSessionInterest,
+  fetchAuthToken, fetchMyData, addSession, removeSession, toggleSessionInterest, isRetryableRfError,
   DEFAULT_RF_API_URL, STAGE_RF_API_URL, DEFAULT_RF_PROFILE_ID,
 } from '../services/sessions/rainfocus.js';
 import { createRfAttendee } from '../services/sessions/rf-attendee.js';
@@ -15,7 +15,7 @@ import {
 } from '../features/swan-notifications/swan-notifications.js';
 import { getSwanMode } from '../features/swan-notifications/swan-config.js';
 import { mountNotificationWidget } from '../features/swan-notifications/notification-widget.js';
-import { logError, logWarning } from './lana-log.js';
+import { logError, logInfo, logWarning } from './lana-log.js';
 
 // Preact reads `.value` directly; non-Preact code uses `.subscribe()`/`.peek()`.
 export const sessions = signal([]);
@@ -50,6 +50,8 @@ let realAuthConfirmed = false;
 let rfAuthToken = null;
 let rfAuthTokenStarted = false;
 let rfAuthTokenSettled = false;
+// RF jwt responseCode when the exchange returned no token; null if it never answered.
+let rfAuthResponseCode = null;
 // Only a successful myData response is authoritative for notification cleanup.
 let scheduleKnown = false;
 // True once the real isRegistered has landed, so loadMyData()'s fallback can't overwrite it.
@@ -92,6 +94,9 @@ function defaultRfApiUrlForEnv() {
   return isProd ? DEFAULT_RF_API_URL : STAGE_RF_API_URL;
 }
 
+// RF jwt code for "no identity linked yet": the user has no token, which isn't a failure.
+const NO_IDENTITY_CODE = '104';
+
 // Fallback only — see resolveRegistrationAndAuth() for the primary path.
 async function exchangeRfAuthToken(clientId) {
   if (rfAuthTokenStarted) return;
@@ -107,9 +112,16 @@ async function exchangeRfAuthToken(clientId) {
       rfAuthStatus.value = 'ready';
     } else {
       // RF 104 means no identity is linked yet, not a failed credential lookup.
-      const lookupFailed = data?.responseCode && !['0', '104'].includes(String(data.responseCode));
+      rfAuthResponseCode = data?.responseCode == null ? null : String(data.responseCode);
+      const lookupFailed = data?.responseCode && !['0', NO_IDENTITY_CODE].includes(rfAuthResponseCode);
       rfAuthStatus.value = lookupFailed ? 'error' : 'missing';
-      logWarning('session-store,rf-auth-token', 'jwt exchange returned no recognizable token field');
+      if (rfAuthResponseCode === NO_IDENTITY_CODE) {
+        logInfo('session-store,rf-auth-token', 'jwt exchange returned no token for this user', { responseCode: rfAuthResponseCode });
+      } else {
+        // Includes 0 (success): without a token, RF may have renamed the field. Top-level key names only — never values, which can hold tokens or personal data.
+        const keys = data && typeof data === 'object' ? Object.keys(data) : [];
+        logWarning('session-store,rf-auth-token', 'jwt exchange returned no recognizable token field', { responseCode: rfAuthResponseCode, keys });
+      }
     }
   } catch (err) {
     rfAuthStatus.value = rfAuthToken ? 'ready' : 'error';
@@ -215,7 +227,8 @@ function maybeLoadMyData() {
   myDataAttempted = true;
   if (!rfAuthToken) {
     // null, not undefined, so isAuthResolved() doesn't spin forever.
-    logWarning('session-store,my-data', 'no RF auth token — skipping myData, falling back for registration status');
+    const log = rfAuthResponseCode === NO_IDENTITY_CODE ? logInfo : logWarning;
+    log('session-store,my-data', 'no RF auth token — skipping myData, falling back for registration status', { responseCode: rfAuthResponseCode });
     if (!realRegistrationKnown) auth.value = { ...auth.value, isRegistered: null };
     return;
   }
@@ -404,15 +417,30 @@ export function waitForRfAttendee() {
   return rfAttendeeInFlight?.then(() => {}, () => {});
 }
 
+export const RF_WRITE_RETRY_DELAY_MS = 1000;
+
+// Only for calls that set an explicit state (addSession/removeSession), so a resend can't undo the
+// first request: RF answers a repeated add with 15 and a repeated remove with 931, both success.
+// toggleSessionInterest is a server-side toggle and must never go through this.
+async function withRfWriteRetry(request) {
+  try {
+    return await request();
+  } catch (err) {
+    if (!isRetryableRfError(err)) throw err;
+    await new Promise((resolve) => { setTimeout(resolve, RF_WRITE_RETRY_DELAY_MS); });
+    return request();
+  }
+}
+
 export async function toggleSchedule(session) {
   const isScheduled = scheduled.value.has(session.id);
+  // Fixed before the first attempt so a retry re-sends the same intended state.
+  const write = isScheduled ? removeSession : addSession;
   setPending(session.id, true);
   try {
-    if (isScheduled) {
-      await removeSession(session.rfCode, rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
-    } else {
-      await addSession(session.rfCode, rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
-    }
+    await withRfWriteRetry(
+      () => write(session.rfCode, rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl),
+    );
   } catch (err) {
     setPending(session.id, false);
     throw err;

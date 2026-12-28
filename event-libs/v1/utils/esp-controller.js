@@ -3,7 +3,7 @@ import { getRsvpPayload } from './data-utils.js';
 import { ENV_MAP, sessionCatalogHost } from './constances.js';
 import { getEventConfig, getEventServiceEnv, waitForImsInstance } from './utils.js';
 import {
-  logError, logWarning, logCritical, logInfo,
+  logError, logWarning, logCritical, logInfo, logDebug,
 } from './lana-log.js';
 
 export const getCaasTags = (() => {
@@ -260,7 +260,7 @@ export async function getEventAttendee(eventId) {
 
     if (!response.ok) {
       if (response.status === 404) {
-        logInfo('esp-controller,get-event-attendee', `No attendee record yet for event ${eventId}`);
+        logDebug('esp-controller,get-event-attendee', `No attendee record yet for event ${eventId}`);
       } else {
         logError('esp-controller,get-event-attendee', `Failed to get attendee for event ${eventId}`, response);
       }
@@ -295,7 +295,7 @@ export async function getAttendee(eventId) {
 
     if (!response.ok) {
       if (response.status === 404) {
-        logInfo('esp-controller,get-attendee', `No attendee record yet for event ${eventId}`);
+        logDebug('esp-controller,get-attendee', `No attendee record yet for event ${eventId}`);
       } else {
         logError('esp-controller,get-attendee', `Failed to get attendee details for event ${eventId}`, response);
       }

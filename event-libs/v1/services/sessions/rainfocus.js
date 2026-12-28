@@ -20,6 +20,9 @@ export const DEFAULT_RF_PROFILE_ID = RF_PROFILE_IDS.max26;
 
 export const RF_WIDGET_ID = 'iot1q1elrXqtAcu5vRDqoZLpoMeHWDfe';
 
+// "Attendee is not scheduled or waitlisted for this session".
+const RF_NOT_SCHEDULED = '931';
+
 const ENDPOINTS = {
   AUTH: 'jwt',
   MY_DATA: 'myData',
@@ -54,12 +57,13 @@ async function rawFetch(rfApiUrl, endpoint, params, { timeoutMs } = {}) {
       resp = await fetch(url, controller ? { signal: controller.signal } : undefined);
     } catch (err) {
       logError('rainfocus', `network error calling ${endpoint}`, err);
+      if (err && typeof err === 'object') err.isNetworkError = true;
       throw err;
     }
     // Status only: the request URL carries the RF auth token.
     if (!resp.ok) {
       logWarning('rainfocus', `${endpoint} request failed with status ${resp.status}`);
-      throw new Error(`RainFocus API request failed with status ${resp.status}`);
+      throw Object.assign(new Error(`RainFocus API request failed with status ${resp.status}`), { status: resp.status });
     }
     return await resp.json();
   } finally {
@@ -90,12 +94,24 @@ function handleWriteResponse(data) {
     case '15': // this exact item is already in schedule — not a failure
       return data;
     case '13': // schedule conflict
-      throw new Error('RainFocus schedule conflict');
+      throw Object.assign(new Error('RainFocus schedule conflict'), { responseCode });
     case '27': // insufficient access to schedule this session — not registered
-      throw new RfAccessError(data?.responseMessage || 'Insufficient access to schedule this session');
+      throw Object.assign(
+        new RfAccessError(data?.responseMessage || 'Insufficient access to schedule this session'),
+        { responseCode },
+      );
     default:
-      throw new Error(`RainFocus API error, responseCode: ${responseCode}`);
+      throw Object.assign(new Error(`RainFocus API error, responseCode: ${responseCode}`), { responseCode });
   }
+}
+
+// Only failures that never got an RF answer: network errors and 5xx. Any responseCode means RF
+// decided, and auth/registration/conflict rejections would just repeat.
+export function isRetryableRfError(err) {
+  if (!err || err instanceof RfAccessError || err instanceof RfAuthRequiredError) return false;
+  if (err.responseCode !== undefined) return false;
+  if (err.status !== undefined) return err.status >= 500;
+  return err.isNetworkError === true;
 }
 
 export async function fetchAuthToken(clientId, rfApiProfileId, rfApiUrl) {
@@ -139,6 +155,8 @@ export async function removeSession(sessionTimeId, rfAuthToken, rfApiProfileId, 
   const data = await rawFetch(rfApiUrl, ENDPOINTS.REMOVE_FROM_SCHEDULE, {
     rfApiProfileId, rfAuthToken, sessionTimeId,
   });
+  // Already off the schedule, e.g. a retry after the first response was lost: the remove is done.
+  if (data?.responseCode === RF_NOT_SCHEDULED) return data;
   return handleWriteResponse(data);
 }
 
@@ -155,7 +173,7 @@ export async function toggleSessionInterest(sessionTimeId, sessionId, rfAuthToke
     rfApiProfileId, rfAuthToken, sessionTimeId, sessionId, rfWidgetId: RF_WIDGET_ID,
   });
   if (!rfAuthToken && data?.responseCode === '103') {
-    throw new RfAuthRequiredError(data.responseMessage);
+    throw Object.assign(new RfAuthRequiredError(data.responseMessage), { responseCode: data.responseCode });
   }
   return handleWriteResponse(data);
 }

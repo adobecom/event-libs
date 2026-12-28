@@ -28,7 +28,7 @@ import {
   shouldForceGuestSignIn,
 } from './utils.js';
 import { massageMetadata } from './date-time-helper.js';
-import { logWarning, logError } from './lana-log.js';
+import { logDebug, logWarning, logError } from './lana-log.js';
 import { hydrateBlocks } from '../hydrate/hydrate.js';
 import { initSessionState } from './session-store.js';
 import { initTierOneEventConfig } from './tier-1-event-config.js';
@@ -499,8 +499,21 @@ function processHashtagLinks(parent) {
   const links = parent.querySelectorAll('a[href*="#"]');
 
   links.forEach((a) => {
+    let url;
     try {
-      const url = new URL(a.href);
+      url = new URL(a.href);
+    } catch (e) {
+      // Usually fine: Milo button markers like `https://#submit#_button-fill`, SVG anchors. But an
+      // event link written that way (`https://#rsvp-form`) never gets its RSVP or template behavior.
+      const href = a.getAttribute('href');
+      const isEventLink = [...Object.keys(regHashCallbacks), '#host-email', '#event-template']
+        .some((key) => href.includes(key));
+      if (isEventLink) logError('decorate,hashtag-link', `Event link is not a valid URL and won't work: ${href}`, e);
+      else logDebug('decorate,hashtag-link', `Skipping link with unparsable href ${href}`);
+      return;
+    }
+
+    try {
       const isPlaceholderLink = url.pathname.startsWith('/events-placeholder');
       if (cmsType === 'SP') {
         processTemplateInLinkText(a);

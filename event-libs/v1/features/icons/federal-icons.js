@@ -77,6 +77,26 @@ function namespaceSvgIds(svg) {
   return svg;
 }
 
+// Leaving the page cancels every pending icon fetch, which isn't a real failure. Safari and Firefox
+// reject those fetches before `pagehide`, so logging waits a little: if the visitor was leaving, the
+// page is gone by then. Each URL logs once.
+const FAILURE_LOG_DELAY_MS = 3000;
+const failureLogTimers = new Map();
+
+window.addEventListener('pagehide', () => {
+  failureLogTimers.forEach((timer) => clearTimeout(timer));
+  // The page may come back from the back/forward cache, where new failures count again.
+  failureLogTimers.clear();
+});
+
+function logFetchFailure(url, err) {
+  if (err?.name === 'AbortError' || failureLogTimers.has(url)) return;
+  failureLogTimers.set(url, setTimeout(() => {
+    logError('federal-icons', `failed to fetch ${url}`, err);
+  }, FAILURE_LOG_DELAY_MS));
+}
+
+// Resolves to null when federal has no such icon; rejects when it couldn't be reached.
 async function fetchSvgFrom(url) {
   try {
     const resp = await fetch(url);
@@ -88,21 +108,34 @@ async function fetchSvgFrom(url) {
     const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     return doc.querySelector('svg');
   } catch (err) {
-    logError('federal-icons', `failed to fetch ${url}`, err);
-    return null;
+    logFetchFailure(url, err);
+    throw err;
   }
 }
+
+const MAX_FETCH_ATTEMPTS = 3;
 
 // Shared shape for all three federal namespaces below: cache (misses too, since federal has
 // no manifest and a miss would otherwise re-fetch every render), fetch, tag, optional
 // per-namespace transform, then a freshly id-namespaced clone per call.
 // The in-flight promise is cached (not the resolved SVG) so concurrent callers — e.g. many
 // cards mounting in the same tick — share one fetch/parse instead of each missing the cache.
+// A fetch that failed (network, cancelled by navigation) isn't a miss: the next render may try
+// again, up to MAX_FETCH_ATTEMPTS per icon so a blocked host isn't requested on every render.
 function createFederalIconFetcher(buildUrl, { transform } = {}) {
   const cache = new Map();
+  const failedAttempts = new Map();
 
   const loadMaster = async (iconName) => {
-    const svg = await fetchSvgFrom(buildUrl(iconName));
+    let svg;
+    try {
+      svg = await fetchSvgFrom(buildUrl(iconName));
+    } catch {
+      const attempts = (failedAttempts.get(iconName) || 0) + 1;
+      failedAttempts.set(iconName, attempts);
+      if (attempts < MAX_FETCH_ATTEMPTS) cache.delete(iconName);
+      return null;
+    }
     if (svg) {
       svg.classList.add('icon-federal', `icon-federal-${iconName}`);
       transform?.(svg);
