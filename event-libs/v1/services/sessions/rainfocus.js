@@ -1,7 +1,8 @@
 import { logError, logWarning } from '../../utils/lana-log.js';
 
-// RainFocus schedule/favorites API. Endpoint/profile id come from tier-1-event-config,
-// falling back to the defaults below.
+// RainFocus schedule/favorites API. Endpoint, profile id and widget id come from
+// tier-1-event-config. The endpoint serves every event, so it has a default; the ids below belong
+// to MAX and only MAX pages may fall back to them (maxDefault).
 
 // Same-origin Adobe.com proxy over RainFocus's API, avoiding CORS and the IP allowlist.
 export const DEFAULT_RF_API_URL = 'https://www.adobe.com/max-api/';
@@ -47,6 +48,7 @@ function buildUrl(rfApiUrl, endpoint, params) {
 
 // timeoutMs aborts a stalled request, including its body download.
 async function rawFetch(rfApiUrl, endpoint, params, { timeoutMs } = {}) {
+  if (!params.rfApiProfileId) throw new Error(`${endpoint} not requested: the event has no RainFocus profile ID`);
   const url = buildUrl(rfApiUrl, endpoint, params);
   // Not AbortSignal.timeout(): it's Safari 16+ and throws on older browsers.
   const controller = timeoutMs ? new AbortController() : null;
@@ -120,9 +122,9 @@ export async function fetchAuthToken(clientId, rfApiProfileId, rfApiUrl) {
 
 // Schedule + favorites in one request. A populated loggedInUser is the registration signal.
 // favoritesKnown is false when RF omitted sessionInterests, so an empty list isn't proof of none.
-export async function fetchMyData(rfAuthToken, rfApiProfileId, rfApiUrl, { timeoutMs } = {}) {
+export async function fetchMyData(rfAuthToken, rfApiProfileId, rfApiUrl, { timeoutMs, rfWidgetId } = {}) {
   const data = await rawFetch(rfApiUrl, ENDPOINTS.MY_DATA, {
-    rfApiProfileId, rfAuthToken, rfWidgetId: RF_WIDGET_ID,
+    rfApiProfileId, rfAuthToken, rfWidgetId,
   }, { timeoutMs });
   return {
     scheduled: data?.mySchedule ?? [],
@@ -168,9 +170,9 @@ export async function dropAndSwapSession(sessionTimeId, dropSessionItems, rfAuth
   return handleWriteResponse(data);
 }
 
-export async function toggleSessionInterest(sessionTimeId, sessionId, rfAuthToken, rfApiProfileId, rfApiUrl) {
+export async function toggleSessionInterest(sessionTimeId, sessionId, rfAuthToken, rfApiProfileId, rfApiUrl, { rfWidgetId } = {}) {
   const data = await rawFetch(rfApiUrl, ENDPOINTS.TOGGLE_FAVORITES, {
-    rfApiProfileId, rfAuthToken, sessionTimeId, sessionId, rfWidgetId: RF_WIDGET_ID,
+    rfApiProfileId, rfAuthToken, sessionTimeId, sessionId, rfWidgetId,
   });
   if (!rfAuthToken && data?.responseCode === '103') {
     throw Object.assign(new RfAuthRequiredError(data.responseMessage), { responseCode: data.responseCode });

@@ -68,7 +68,7 @@ describe('session-store: FEDS preserves cached dismissals until the schedule is 
       throw new Error(`unexpected request: ${url}`);
     };
     setMetadata('swan-notifications', 'feds');
-    setMetadata('tier-1-event-config', JSON.stringify({ eventId: EVENT_ID, rfApiUrl: API_URL }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: EVENT_ID, rfApiUrl: API_URL, rfProfileId: 'test-profile' }));
   });
 
   after(() => {

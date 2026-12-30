@@ -1,3 +1,4 @@
+import '../../../../helpers/max-page.js';
 import { expect } from '@esm-bundle/chai';
 import {
   resolveDrawerTitle, interpolateHeading, filterButtonLabel, searchPlaceholder, DrawerHeader,
@@ -40,6 +41,14 @@ describe('DrawerHeader resolveDrawerTitle', () => {
       .to.equal("See what's happening at MAX");
     expect(resolveDrawerTitle(undefined, { isLoggedIn: false, userFirstName: null, isPost: false }))
       .to.equal("See what's happening at MAX");
+  });
+
+  it('leaves MAX out of the default on another event', () => {
+    const maxUrl = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, '', '/summit/2027/');
+    const title = resolveDrawerTitle({}, { isLoggedIn: false, userFirstName: null, isPost: false });
+    window.history.replaceState(null, '', maxUrl);
+    expect(title).to.equal("See what's happening");
   });
 
   it('falls back to the first-name greeting when logged in and nothing is authored', () => {

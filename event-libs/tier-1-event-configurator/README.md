@@ -133,7 +133,11 @@ One shared DA sheet per content-repo at
     "allowDoubleBooking": true,
     "rfApiUrl": "https://www.adobe.com/max-api/",
     "rfProfileId": "...",
-    "autoCreateRfAttendee": false
+    "rfWidgetId": "...",
+    "autoCreateRfAttendee": false,
+    "homepagePath": "/summit.html",
+    "broadcastPath": "/summit/2027/broadcast.html",
+    "sessionGuidePath": "/summit/2027/sessions.html"
   },
   "updated": "2026-07-22T21:30:00.000Z"
 }
@@ -143,9 +147,11 @@ One shared DA sheet per content-repo at
 
 **`eventServiceEnv`, added 2026-07-24 (bug fix, per Daniel).** Row-level only — never stamped into `config`, since it's an authoring-time detail (which ESP tier this event's data came from), irrelevant to the live page that eventually reads `config`. Captured from the active environment picker selection when a row is created (`Library.js` reads it off `EventEnvContext`), and restored via `setEnv()` whenever that row is reopened for Edit. Fixes a real bug: without this, a full page reload reset the env override to its default (prod), so editing a Dev-authored row after a reload silently refetched its session catalog from Prod instead.
 
-**`config.rfApiUrl`/`config.rfProfileId`, added for [MWPW-200311](https://jira.corp.adobe.com/browse/MWPW-200311).** Nested in `config` like `trackIcons`/`allowDoubleBooking` — one JSON payload, not extra metadata rows. `event-libs/v1/utils/session-store.js` reads both straight off the parsed `tier-1-event-config` metadata, falling back to `DEFAULT_RF_API_URL`/`DEFAULT_RF_PROFILE_ID` (`event-libs/v1/services/sessions/rainfocus.js`) when either is blank. Never carried over on Duplicate — reusing another event's RF profile id would misroute this event's live schedule/favorites calls.
+**`config.rfApiUrl`/`config.rfProfileId`, added for [MWPW-200311](https://jira.corp.adobe.com/browse/MWPW-200311).** Nested in `config` like `trackIcons`/`allowDoubleBooking` — one JSON payload, not extra metadata rows. `event-libs/v1/utils/session-store.js` reads both, and `config.rfWidgetId`, straight off the parsed `tier-1-event-config` metadata. A blank `rfApiUrl` uses the shared stage or production address on every event. A blank profile or widget id uses MAX's only on MAX pages; see "Settings with no default" below. Never carried over on Duplicate — reusing another event's RF profile id would misroute this event's live schedule/favorites calls.
 
 **`config.autoCreateRfAttendee`, added for [MWPW-219162](https://jira.corp.adobe.com/browse/MWPW-219162).** Defaults to `false` and is not carried over on Duplicate. When `true`, a signed-in user with no RainFocus record who favorites after the event gets a record created through VEAL's `rf-create-attendee-seq-generic`, then the favorite is retried (`event-libs/v1/services/sessions/session-actions.js`). The page also needs `event-code` metadata, and VEAL's own `autoCreateAttendee` + `pinRegistered` event flags. Without `event-code`, no request is sent and the user sees the generic error; if VEAL rejects the request with 403 (flags off or event still live), the user sees the existing registered-attendees message.
+
+**Settings with no default (MWPW-221490).** `eventStartDateTime`, `rfProfileId`, `rfWidgetId`, `homepagePath`, `broadcastPath` and `sessionGuidePath` have built-in values for MAX only. On MAX pages (any address with a `max` or `max-new` folder, drafts included), a blank one uses MAX's value. On any other event, the feature that needs it stays off and the page logs which setting is missing (`maxDefault()` in `event-libs/v1/utils/max-defaults.js`). The editor lists the missing ones above the Config JSON (`getMissingSettings()` in `utils.js`).
 
 **`config.overrideTrackIcons` has no default.** Shape: `{ byText: { "override text": {icon,color} } }` — every Override Primary Event Site Track text is mapped explicitly, mirroring `trackIcons`. The `default` event-wide fallback was dropped 2026-08-24: an unmapped text now gets no icon and falls back to `DEFAULT_ICON_COLOR` at render time, the same as an unmapped track. `getOverrideTrackIcon()` (`v1/utils/tier-1-event-config.js`) returns `null` for anything not in `byText`. The map stays nested under `byText` so no author-typed override text can collide with a config key.
 

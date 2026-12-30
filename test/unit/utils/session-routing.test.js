@@ -1,3 +1,4 @@
+import '../helpers/max-page.js';
 import { expect } from '@esm-bundle/chai';
 import attachSessionRouting, { resolveCardAction } from '../../../event-libs/v1/utils/session-routing.js';
 import { sessionGuideRequest } from '../../../event-libs/v1/utils/session-store.js';

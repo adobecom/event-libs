@@ -4,6 +4,7 @@ import {
 } from './session-state.js';
 import { openSessionGuideDetail } from './session-store.js';
 import { getHomepagePath, getBroadcastPath } from './tier-1-event-config.js';
+import { maxDefault } from './max-defaults.js';
 import { MAX_EVENT_PAGES } from './constances.js';
 import { registerStreamIds, subscribe } from '../services/sessions/poller.js';
 
@@ -69,7 +70,8 @@ export function resolveCardAction(dataset, nowMs = getNowMs(), activeStreamIds =
   }
 
   if (state === 'live' && dataset.watchDestination === 'broadcast') {
-    const url = safeUrl(buildWatchUrl(getBroadcastPath() || MAX_EVENT_PAGES.broadcast, undefined, nowMs));
+    const path = getBroadcastPath() || maxDefault('broadcastPath', MAX_EVENT_PAGES.broadcast);
+    const url = safeUrl(buildWatchUrl(path, undefined, nowMs));
     return url ? { type: 'navigate', url } : { type: 'none' };
   }
 

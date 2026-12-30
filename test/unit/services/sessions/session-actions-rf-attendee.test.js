@@ -48,7 +48,7 @@ describe('services/sessions/session-actions: post-event RF attendee creation', (
       return { ok: true, json: async () => ({}) };
     });
     setMetadata('event-code', 'max26');
-    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', autoCreateRfAttendee: true }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfProfileId: 'test-profile', autoCreateRfAttendee: true }));
     BlockMediator.set('imsProfile', { userId: 'user-1', first_name: 'Test', account_type: 'type1' });
     initSessionState();
     await new Promise((resolve) => {

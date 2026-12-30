@@ -34,6 +34,23 @@ export async function copyTextToClipboard(text) {
   }
 }
 
+// Settings that only MAX pages have a built-in value for (maxDefault() in v1/utils/max-defaults.js).
+const EVENT_SETTING_LABELS = {
+  eventStartDateTime: 'Event start',
+  rfProfileId: 'RainFocus profile ID',
+  rfWidgetId: 'RainFocus widget ID',
+  homepagePath: 'Homepage path',
+  broadcastPath: 'Broadcast page path',
+  sessionGuidePath: 'Session guide path',
+};
+
+export function getMissingSettings({ backendEventTitle, config }) {
+  if (/\bmax\b/i.test(backendEventTitle || '')) return [];
+  return Object.keys(EVENT_SETTING_LABELS)
+    .filter((setting) => !config?.[setting])
+    .map((setting) => EVENT_SETTING_LABELS[setting]);
+}
+
 export function isTrackIconEntryComplete(entry) {
   if (!entry) return true;
   return !entry.color || !!entry.icon;

@@ -52,7 +52,7 @@ describe('session-store: toggleSchedule keeps the local SWAN notification store 
     meta.content = 'feds';
     document.head.appendChild(meta);
 
-    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-session-hook' }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-session-hook', rfProfileId: 'test-profile' }));
     BlockMediator.set('imsProfile', { userId: 'test-session-hook-attendee', account_type: 'type1' });
     initSessionState();
     await waitForSessionsReady();

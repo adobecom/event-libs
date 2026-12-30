@@ -46,7 +46,7 @@ describe('session-store: window.events.getRegistrationDetails — primary path',
 
     BlockMediator.set('imsProfile', { first_name: 'Test', account_type: 'type1', userId: 'user-1' });
 
-    setMetadata('tier-1-event-config', JSON.stringify({ rfApiUrl: 'https://mock.example/api' }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfApiUrl: 'https://mock.example/api', rfProfileId: 'test-profile' }));
     initSessionState();
     await waitForSessionsReady();
     await new Promise((resolve) => setTimeout(resolve, 0));

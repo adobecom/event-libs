@@ -59,7 +59,7 @@ export function getAllowDoubleBooking() {
   return !!tierOneEventConfig.allowDoubleBooking;
 }
 
-// Live playback pages, which differ per event. '' when unauthored; caller picks a fallback.
+// Live playback pages, which differ per event. '' when unauthored; callers use maxDefault() then.
 // Authored with or without `.html`; toPagePath matches whichever form the current host serves.
 export function getHomepagePath() {
   return toPagePath(tierOneEventConfig.homepagePath || '');

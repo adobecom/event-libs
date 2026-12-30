@@ -1,3 +1,4 @@
+import '../../helpers/max-page.js';
 import { expect } from '@esm-bundle/chai';
 import {
   calculateSessionTimes, buildNotificationEntry, STAGE_COPY, buildCampaignId, buildStageCampaignRule,
@@ -136,6 +137,18 @@ describe('swan-payload', () => {
     it('links a reminder to the bare homepage when the session has neither a page URL nor an id', () => {
       const entry = buildNotificationEntry({ ...session, id: '', sessionPageUrl: '' }, 'reminder', swanConfig);
       expect(entry.actionUrl).to.equal(new URL(MAX_EVENT_PAGES.homepage, window.location.origin).toString());
+    });
+
+    it('links to the session\'s own page on another event whose config has no paths, never to MAX', () => {
+      const maxUrl = `${window.location.pathname}${window.location.search}`;
+      window.history.replaceState(null, '', '/summit/2027/');
+      const own = new URL(session.sessionPageUrl, window.location.origin).toString();
+      try {
+        expect(buildNotificationEntry(session, 'reminder', swanConfig).actionUrl).to.equal(own);
+        expect(buildNotificationEntry({ ...session, isLivestreamed: true }, 'live', swanConfig).actionUrl).to.equal(own);
+      } finally {
+        window.history.replaceState(null, '', maxUrl);
+      }
     });
 
     it('still links an on-demand session to its own page', () => {

@@ -38,7 +38,7 @@ describe('session-store: myData is skipped when a real IMS profile confirms logg
       return { ok: true, status: 200, json: async () => ({ mySchedule: [], sessionInterests: [] }) };
     };
 
-    setMetadata('tier-1-event-config', JSON.stringify({ rfApiUrl: 'https://mock.example/api' }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfApiUrl: 'https://mock.example/api', rfProfileId: 'test-profile' }));
     initSessionState();
     await waitForSessionsReady();
     await new Promise((resolve) => setTimeout(resolve, 0));

@@ -3,6 +3,7 @@ import {
 } from '../../../../deps/htm-preact.js';
 import { useSessionGuide } from '../store/index.js';
 import { auth } from '../../../../utils/session-store.js';
+import { isMaxPage } from '../../../../utils/max-defaults.js';
 import { isOutsideClick } from '../utils/outside-click.js';
 import { useIsPostEvent } from '../utils/use-post-event.js';
 import { DateTabs } from './DateTabs.js';
@@ -26,7 +27,8 @@ export function interpolateHeading(heading, userFirstName) {
 export function resolveDrawerTitle(headings, { isLoggedIn, userFirstName, isPost }) {
   const loggedIn = !!(isLoggedIn && userFirstName);
   const key = `${loggedIn ? 'loggedIn' : 'loggedOut'}${isPost ? 'PostEvent' : ''}`;
-  const defaultTitle = loggedIn ? `${userFirstName}, see what's happening` : "See what's happening at MAX";
+  const guestTitle = `See what's happening${isMaxPage() ? ' at MAX' : ''}`;
+  const defaultTitle = loggedIn ? `${userFirstName}, see what's happening` : guestTitle;
   return interpolateHeading((headings || {})[key], userFirstName) || defaultTitle;
 }
 

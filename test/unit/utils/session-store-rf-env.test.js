@@ -35,7 +35,7 @@ describe('session-store: RF endpoint default matches milo\'s real page env', () 
     originalFetch = window.fetch;
     window.fetch = async () => new Response(JSON.stringify({ sessions: [], sessionTimes: [], speakers: [] }));
 
-    setMetadata('tier-1-event-config', JSON.stringify({ allowDoubleBooking: true }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfProfileId: 'test-profile' }));
     initSessionState();
     await waitForSessionsReady();
   });

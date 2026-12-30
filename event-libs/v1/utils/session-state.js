@@ -1,4 +1,5 @@
 import { getHomepagePath, getBroadcastPath } from './tier-1-event-config.js';
+import { maxDefault } from './max-defaults.js';
 import { MAX_EVENT_PAGES } from './constances.js';
 import { getServerTimeParam, setServerTimeParam } from './server-time-param.js';
 
@@ -117,16 +118,18 @@ export function withServerTime(url, nowMs = getNowMs()) {
   }
 }
 
-// Root-relative, falls back to MAX's pages for pre-authorable configs. `?watch=<id>` tells the
-// Broadcast page which session to commit to; omitted when session.id is absent (pseudo-sessions).
+// Root-relative; '' when there's nowhere to go, e.g. the event's config has no path for it.
+// `?watch=<id>` tells the Broadcast page which session to commit to; omitted when session.id is
+// absent (pseudo-sessions).
 export function getWatchDestination(session, sessionState, nowMs = getNowMs()) {
   if (sessionState === 'on-demand') return buildWatchUrl(session.sessionPageUrl, undefined, nowMs);
   if (sessionState !== 'live') return '';
   if (session.isLivestreamed) {
-    return buildWatchUrl(getHomepagePath() || MAX_EVENT_PAGES.homepage, undefined, nowMs);
+    const path = getHomepagePath() || maxDefault('homepagePath', MAX_EVENT_PAGES.homepage);
+    return buildWatchUrl(path, undefined, nowMs);
   }
   if (session.isOnline) {
-    const path = getBroadcastPath() || MAX_EVENT_PAGES.broadcast;
+    const path = getBroadcastPath() || maxDefault('broadcastPath', MAX_EVENT_PAGES.broadcast);
     return buildWatchUrl(path, session.id, nowMs);
   }
   return '';

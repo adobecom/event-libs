@@ -25,13 +25,15 @@ describe('session-store: RF config sourced from tier-1-event-config', () => {
 
   before(async () => {
     // Only apiConfig is under test here, not the session catalog — stub the real ESL
-    // fetch (event-id is unset, so it'd otherwise hit the network) with an empty payload.
+    // fetch with an empty payload.
     originalFetch = window.fetch;
     window.fetch = async () => new Response(JSON.stringify({ sessions: [], sessionTimes: [], speakers: [] }));
 
     setMetadata('tier-1-event-config', JSON.stringify({
+      eventId: 'config-event-id',
       rfApiUrl: 'https://example.com/from-tier-1-config/',
       rfProfileId: 'profile-from-tier-1-config',
+      rfWidgetId: 'widget-from-tier-1-config',
       registerUrl: '/from-tier-1-config/register',
       eventStartDateTime: 1798750800000,
       eventEndDateTime: 1798761600000,
@@ -45,10 +47,11 @@ describe('session-store: RF config sourced from tier-1-event-config', () => {
     document.head.querySelector('meta[name="tier-1-event-config"]')?.remove();
   });
 
-  it('reads apiUrl/rfProfileId/registerUrl/eventStartMs/eventEndMs from the tier-1-event-config payload', () => {
+  it('reads the RainFocus, registration and date settings from the tier-1-event-config payload', () => {
     const eventApiConfig = getEventApiConfig();
     expect(eventApiConfig.apiUrl).to.equal('https://example.com/from-tier-1-config/');
     expect(eventApiConfig.rfProfileId).to.equal('profile-from-tier-1-config');
+    expect(eventApiConfig.rfWidgetId).to.equal('widget-from-tier-1-config');
     expect(eventApiConfig.registerUrl).to.equal('/from-tier-1-config/register');
     expect(eventApiConfig.eventStartMs).to.equal(1798750800000);
     expect(eventApiConfig.eventEndMs).to.equal(1798761600000);
@@ -102,6 +105,32 @@ describe('session-store: eventId sourced from tier-1-event-config, page event-id
     });
 
     expect(getEventApiConfig().eventId).to.equal('page-event-id');
+  });
+});
+
+describe('session-store: an event that is not MAX', () => {
+  afterEach(() => {
+    sinon.restore();
+    document.head.querySelector('meta[name="tier-1-event-config"]')?.remove();
+  });
+
+  it('never uses MAX\'s RainFocus IDs', async () => {
+    const { getEventApiConfig } = await import(`../../../event-libs/v1/utils/session-store.js?t=${Math.random()}`);
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'summit-event' }));
+
+    expect(getEventApiConfig()).to.include({ rfProfileId: null, rfWidgetId: null });
+  });
+
+  it('requests no catalog without an event ID and reports an error', async () => {
+    const { initSessionState, sessionsStatus } = await import(`../../../event-libs/v1/utils/session-store.js?t=${Math.random()}`);
+    setMetadata('tier-1-event-config', JSON.stringify({ rfProfileId: 'summit-profile', rfWidgetId: 'summit-widget' }));
+    const fetchStub = sinon.stub(window, 'fetch');
+    const lanaStub = sinon.stub(window.lana, 'log');
+    initSessionState();
+
+    expect(fetchStub.calledWithMatch('session-catalog')).to.equal(false);
+    expect(sessionsStatus.value).to.equal('error');
+    expect(lanaStub.args.map(([message]) => message).join('\n')).to.include('eventId is missing');
   });
 });
 

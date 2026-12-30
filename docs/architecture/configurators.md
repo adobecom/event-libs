@@ -55,8 +55,8 @@ Global configs define event-wide policy and mappings, consumed from the page's
 | `trackIcons`, `overrideTrackIcons.byText` | Track/override-label icon and color mappings read by `getTrackIcon()`/`getOverrideTrackIcon()`. Unmapped entries have no icon; the shared fallback color is `#000000`. |
 | `products` | Exact product-name mappings to `{ icon, pageUrl }`, consumed by product surfaces. |
 | `allowDoubleBooking` | Event-wide overlap policy, default false. `toggleScheduleWithFeedback()` passes `showConflictModal: !getAllowDoubleBooking()`; this is not a guide-local behavior flag. |
-| `rfApiUrl`, `rfProfileId`, `registerUrl` | Shared attendee API and registration-action settings read by `session-store.js`. |
-| `homepagePath`, `broadcastPath` | Event-specific watch destinations read through the Tier 1 singleton/routing helpers. |
+| `rfApiUrl`, `rfProfileId`, `rfWidgetId`, `registerUrl` | Shared attendee API and registration-action settings read by `session-store.js`. |
+| `homepagePath`, `broadcastPath`, `sessionGuidePath` | Event-specific watch destinations, and where Broadcast sends viewers after the event. Read through the Tier 1 singleton/routing helpers. |
 
 The editor discovers tracks, override labels, products, and sessions from
 `getEventSessionCatalog()` and shared `sessions-api.js` extraction helpers.

@@ -36,6 +36,13 @@ describe('services/sessions/rainfocus', () => {
     window.fetch = originalFetch;
   });
 
+  it('sends nothing for an event without a RainFocus profile ID', async () => {
+    stubFetch({});
+    const error = await fetchAuthToken('client-1', null, 'https://example.com/rf/').catch((e) => e);
+    expect(error.message).to.include('no RainFocus profile ID');
+    expect(lastRequest).to.equal(null);
+  });
+
   describe('fetchAuthToken', () => {
     it('builds the jwt request with clientId (the only endpoint that sends it)', async () => {
       stubFetch({ token: 'abc' });
@@ -90,7 +97,7 @@ describe('services/sessions/rainfocus', () => {
       stubFetch({
         mySchedule: ['session-1', 'session-3'], sessionInterests: ['session-2'], loggedInUser: { firstName: 'Test' },
       });
-      const result = await fetchMyData('auth-token', 'profile-1', 'https://example.com/rf/');
+      const result = await fetchMyData('auth-token', 'profile-1', 'https://example.com/rf/', { rfWidgetId: 'widget-1' });
       expect(result).to.deep.equal({
         scheduled: ['session-1', 'session-3'], favorited: ['session-2'], favoritesKnown: true, loggedInUser: { firstName: 'Test' },
       });
@@ -98,7 +105,7 @@ describe('services/sessions/rainfocus', () => {
       expect(url.origin + url.pathname).to.equal('https://example.com/rf/myData');
       expect(url.searchParams.get('rfApiProfileId')).to.equal('profile-1');
       expect(url.searchParams.get('rfAuthToken')).to.equal('auth-token');
-      expect(url.searchParams.get('rfWidgetId')).to.equal('iot1q1elrXqtAcu5vRDqoZLpoMeHWDfe');
+      expect(url.searchParams.get('rfWidgetId')).to.equal('widget-1');
       expect(url.searchParams.has('clientId')).to.be.false;
     });
 
@@ -173,19 +180,19 @@ describe('services/sessions/rainfocus', () => {
 
     it('toggleSessionInterest hits toggleSessionInterest with both sessionTimeId and sessionId', async () => {
       stubFetch({ responseCode: '0' });
-      await toggleSessionInterest('st-3', 'sess-3', null, 'profile-1', 'https://example.com/rf/');
+      await toggleSessionInterest('st-3', 'sess-3', null, 'profile-1', 'https://example.com/rf/', { rfWidgetId: 'widget-1' });
       const url = new URL(lastRequest);
       expect(url.pathname).to.include('toggleSessionInterest');
       expect(url.searchParams.get('sessionTimeId')).to.equal('st-3');
       expect(url.searchParams.get('sessionId')).to.equal('sess-3');
-      expect(url.searchParams.get('rfWidgetId')).to.equal('iot1q1elrXqtAcu5vRDqoZLpoMeHWDfe');
+      expect(url.searchParams.get('rfWidgetId')).to.equal('widget-1');
     });
 
     it('includes the favorites widget when toggling by sessionId without a sessionTimeId', async () => {
       stubFetch({ responseCode: '0' });
-      await toggleSessionInterest('', 'sess-3', 'auth-token', 'profile-1', 'https://example.com/rf/');
+      await toggleSessionInterest('', 'sess-3', 'auth-token', 'profile-1', 'https://example.com/rf/', { rfWidgetId: 'widget-1' });
       const url = new URL(lastRequest);
-      expect(url.searchParams.get('rfWidgetId')).to.equal('iot1q1elrXqtAcu5vRDqoZLpoMeHWDfe');
+      expect(url.searchParams.get('rfWidgetId')).to.equal('widget-1');
       expect(url.searchParams.get('sessionId')).to.equal('sess-3');
       expect(url.searchParams.get('rfAuthToken')).to.equal('auth-token');
       expect(url.searchParams.get('rfApiProfileId')).to.equal('profile-1');

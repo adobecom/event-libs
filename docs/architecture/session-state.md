@@ -18,6 +18,12 @@ poll waits for it, and from the end on every registrant stops with no requests.
 At the end the poller also publishes every tracked stream as inactive, so a stream
 that was live at the cutoff doesn't stay "live" on an open page.
 Without those bounds it polls as before.
+Without a valid config or an event ID, the store requests nothing and sets
+`sessionsStatus` to `error`, so the guide and Broadcast say so instead of staying blank.
+MAX's built-in values (RainFocus IDs, event pages, start date) replace missing settings
+on MAX pages only. Read them through `maxDefault()` in
+[max-defaults.js](../../event-libs/v1/utils/max-defaults.js), which logs
+the missing setting on any other event.
 See [configurators](configurators.md) for authoring the Global metadata.
 
 ## Separate scheduling pipelines
