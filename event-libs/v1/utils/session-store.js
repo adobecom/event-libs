@@ -243,7 +243,9 @@ export const SESSIONS_OFFLINE_RETRY_MS = 30000;
 async function loadSessions(attempt = 0) {
   if (attempt === 0) sessionsStatus.value = 'loading';
   try {
-    const fetched = await fetchSessions(eventApiConfig.eventId);
+    // On the last try, an older catalog that the browser still has is better than an error.
+    const useSavedCopy = attempt === SESSIONS_RETRY_DELAYS_MS.length;
+    const fetched = await fetchSessions(eventApiConfig.eventId, { useSavedCopy });
     // Batched so components reading both `sessions` and `sessionsStatus` re-render once.
     batch(() => {
       sessions.value = fetched;

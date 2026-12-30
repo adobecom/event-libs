@@ -4,6 +4,9 @@
 signal store, initialized idempotently from `tier-1-event-config` metadata.
 It fetches the Events catalog, starts the shared MR poller/session-state ticker,
 bridges IMS profile updates, and fetches attendee data through RainFocus.
+The catalog request sends no headers to the CDN, so it needs no CORS preflight, and
+it checks for a newer catalog on every page load. It retries twice; the last try
+accepts the copy the browser already has.
 Unlike the timing plugin's one-time status fetch, this shared MR service polls
 ([poller.js](../../event-libs/v1/services/sessions/poller.js)): every 30s, backing
 off with jitter up to 5 minutes (or `Retry-After`) after 403/429/5xx/network

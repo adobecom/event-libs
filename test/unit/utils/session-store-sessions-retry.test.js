@@ -37,6 +37,7 @@ describe('session-store: session-catalog retry (MWPW-213410)', () => {
   let originalFetch;
   let catalogCalls;
   let failNext;
+  const cacheModes = [];
   let lanaLogStub;
   const statuses = [];
 
@@ -46,9 +47,10 @@ describe('session-store: session-catalog retry (MWPW-213410)', () => {
     originalFetch = window.fetch;
     catalogCalls = 0;
     failNext = 2;
-    window.fetch = async (url) => {
+    window.fetch = async (url, options) => {
       if (!String(url).includes('/event-retry/session-catalog')) return { ok: true, status: 200, json: async () => ({}) };
       catalogCalls += 1;
+      cacheModes.push(options.cache);
       if (failNext > 0) {
         failNext -= 1;
         throw new TypeError('Load failed');
@@ -85,6 +87,10 @@ describe('session-store: session-catalog retry (MWPW-213410)', () => {
     await waitFor(() => sessionsStatus.value === 'ready');
     expect(catalogCalls).to.equal(3);
     expect(sessions.value.map((s) => s.id)).to.deep.equal(['s-1']);
+  });
+
+  it('checks for a newer catalog each time, and accepts the browser\'s own copy on the last try', () => {
+    expect(cacheModes).to.deep.equal(['no-cache', 'no-cache', 'force-cache']);
   });
 
   it('never reports error while a retry can still succeed', () => {

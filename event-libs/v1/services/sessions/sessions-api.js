@@ -451,8 +451,8 @@ export const SESSION_CATALOG_TIMEOUT_MS = 10000;
 export const SESSION_CATALOG_DOWNLOAD_TIMEOUT_MS = 20000;
 
 // Failures log warnings; session-store retries and logs the final error.
-async function fetchEslSessions(eventId) {
-  const options = await getSessionCatalogRequestOptions();
+async function fetchEslSessions(eventId, requestOptions) {
+  const options = await getSessionCatalogRequestOptions(requestOptions);
   // Not AbortSignal.timeout(): it's Safari 16+ and throws on older browsers.
   const controller = new AbortController();
   let timeoutMessage = null;
@@ -498,7 +498,7 @@ async function fetchEslSessions(eventId) {
   }
 }
 
-export async function fetchSessions(eventId) {
-  const rawSessions = await fetchEslSessions(eventId);
+export async function fetchSessions(eventId, requestOptions) {
+  const rawSessions = await fetchEslSessions(eventId, requestOptions);
   return normalizeSessions(rawSessions);
 }

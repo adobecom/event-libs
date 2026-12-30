@@ -232,11 +232,12 @@ export async function listAllEvents({ fromDate } = {}) {
 // no CDN use the origin, which requires the API key.
 // `no-cache` checks for a newer catalog on every page load; an unchanged one isn't downloaded again.
 // The response has no caching rule, so browsers could otherwise reuse an old one for a day or more.
-export async function getSessionCatalogRequestOptions() {
+// `useSavedCopy` accepts the browser's own copy at any age, for when the service can't be reached.
+export async function getSessionCatalogRequestOptions({ useSavedCopy = false } = {}) {
   const options = hasSessionCatalogCdn(getEventServiceEnv().name)
     ? { method: 'GET' }
     : await constructRequestOptions('GET', null, false, true);
-  return { ...options, cache: 'no-cache' };
+  return { ...options, cache: useSavedCopy ? 'force-cache' : 'no-cache' };
 }
 
 // Raw session-catalog fetch (public, CDN-fronted). Returns sessions and
