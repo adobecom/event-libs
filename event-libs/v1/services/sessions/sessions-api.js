@@ -2,7 +2,7 @@ import { constructRequestOptions } from '../../utils/esp-controller.js';
 import {
   getEventServiceEnv, getEventConfig, normalizeMultilineText, htmlToPlainText,
 } from '../../utils/utils.js';
-import { ADOBE_PROD_HOST, sessionCatalogHost } from '../../utils/constances.js';
+import { ADOBE_PROD_HOSTS, sessionCatalogHost } from '../../utils/constances.js';
 import { logWarning } from '../../utils/lana-log.js';
 import { sortSessionSpeakers } from '../../utils/session-speakers.js';
 
@@ -15,7 +15,7 @@ export function sessionPageUrlForEnv(
   if (!url || isProd) return url || '';
   try {
     const parsed = new URL(url);
-    if (parsed.hostname !== ADOBE_PROD_HOST) return url;
+    if (!ADOBE_PROD_HOSTS.includes(parsed.hostname)) return url;
     return `${currentOrigin}${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return url;

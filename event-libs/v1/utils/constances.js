@@ -11,10 +11,10 @@ export const SUSI_OPTIONS = {
 };
 export const SERIES_404_MAP_PATH = '/events/default/series-404-map.json';
 
-// Session page URLs come out of the session catalog on this host regardless of tier, so
-// pages served elsewhere (stage, local, a Helix preview branch) rewrite them to their own
-// origin instead (see sessionPageUrlForEnv).
-export const ADOBE_PROD_HOST = 'www.adobe.com';
+// Session page URLs come out of the session catalog on these hosts (business.adobe.com for Summit)
+// regardless of tier, so pages served elsewhere (stage, local, a Helix preview branch) rewrite them
+// to their own origin instead (see sessionPageUrlForEnv).
+export const ADOBE_PROD_HOSTS = ['www.adobe.com', 'business.adobe.com'];
 
 // adobe.com's CDN serves pages at `.html` (301s extensionless paths there), while aem.page/
 // aem.live only serve extensionless paths and 404 on `.html`. Mirrors Milo's `useDotHtml` /
