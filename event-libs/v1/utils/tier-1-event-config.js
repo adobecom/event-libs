@@ -1,6 +1,6 @@
 import { getMetadata } from './utils.js';
 import { logError, logWarning } from './lana-log.js';
-import { FALLBACK_LOCALES, toPagePath } from './constances.js';
+import { toPagePath } from './constances.js';
 
 // Reads the `tier-1-event-config` metadata once during decorateEvent, before any block's
 // init(), so every block on the page can read it.
@@ -33,10 +33,9 @@ export function initTierOneEventConfig() {
   }
 }
 
-// MAX pages live under /max, /max-new and so on, with or without a locale before it.
+// MAX pages live under a `max` or `max-new` folder, which can sit in a locale or drafts folder.
 export function isMaxPage() {
-  const [first = '', second = ''] = window.location.pathname.split('/').filter(Boolean);
-  return /^max(?=[-.]|$)/.test(first in FALLBACK_LOCALES ? second : first);
+  return /\/max(-new)?(\/|\.html$|$)/.test(window.location.pathname);
 }
 
 const loggedMissingSettings = new Set();

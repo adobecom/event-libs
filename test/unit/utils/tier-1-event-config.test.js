@@ -36,7 +36,10 @@ describe('maxDefault', () => {
     window.history.replaceState(null, '', original);
   });
 
-  ['/max', '/max.html', '/max-new', '/max/2026/broadcast.html', '/jp/max/2026/sessions'].forEach((path) => {
+  [
+    '/max', '/max.html', '/max-new', '/max-new.html', '/max/2026/broadcast.html', '/jp/max/2026/sessions',
+    '/events/drafts/max/2026/sessions/test-session.html', '/drafts/esp-stage/max/2026/sessions',
+  ].forEach((path) => {
     it(`gives MAX's value on ${path}`, () => {
       window.history.replaceState(null, '', path);
       expect(maxDefault('broadcastPath', '/max/broadcast')).to.equal('/max/broadcast');

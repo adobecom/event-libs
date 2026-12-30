@@ -37,7 +37,7 @@ describe('getWatchDestination — unauthored event pages on another event', () =
   const original = `${window.location.pathname}${window.location.search}`;
   afterEach(() => window.history.replaceState(null, '', original));
 
-  ['/summit/2027/sessions/some-session.html', '/de/summit/', '/events/a-meetup', '/summit/max-your-roi'].forEach((path) => {
+  ['/summit/2027/sessions/some-session.html', '/de/summit/', '/events/a-meetup', '/summit/max-your-roi', '/uk/max-london.html'].forEach((path) => {
     it(`has nowhere to go on ${path}, instead of a MAX page`, () => {
       window.history.replaceState(null, '', path);
       expect(getWatchDestination(session({ isLivestreamed: true }), 'live')).to.equal('');
