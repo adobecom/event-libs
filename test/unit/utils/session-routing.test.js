@@ -277,6 +277,11 @@ describe('event-card session routing', () => {
     // (open the Session Guide) rather than the exact navigate target — that exact
     // URL-per-state behavior is already covered by the resolveCardAction unit tests.
     const realNow = Date.now();
+    // Those cases really navigate, which can take the page away before the results are sent.
+    const stayOnPage = (e) => e.preventDefault();
+
+    before(() => window.navigation.addEventListener('navigate', stayOnPage));
+    after(() => window.navigation.removeEventListener('navigate', stayOnPage));
 
     beforeEach(() => {
       document.body.innerHTML = '';
