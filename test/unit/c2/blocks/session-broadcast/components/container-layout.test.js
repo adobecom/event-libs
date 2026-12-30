@@ -94,4 +94,13 @@ describe('Broadcast container layout', () => {
       expect(doc.documentElement.scrollWidth).to.equal(width);
     });
   });
+
+  [[375, 18], [768, 18], [1279, 18], [1280, 24], [1920, 24]].forEach(([width, size]) => {
+    it(`shows both section titles at ${size}px on a ${width}px screen`, async () => {
+      const doc = await loadFrame(width);
+      const sizes = [...doc.querySelectorAll('.sg-section-title')]
+        .map((title) => frame.contentWindow.getComputedStyle(title).fontSize);
+      expect(sizes).to.deep.equal([`${size}px`, `${size}px`]);
+    });
+  });
 });
