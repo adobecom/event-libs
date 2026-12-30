@@ -1,6 +1,13 @@
 import { getEventServiceEnv } from './utils.js';
 
 const PII_KEY_PATTERN = /email|name|phone|address|token|password|dob|birthdate/i;
+const LOGGER_CHECK_MS = 500;
+const LOGGER_CHECK_LIMIT = 60;
+const MAX_WAITING_LOGS = 50;
+
+// Event-libs runs before the site calls Milo's loadLana(), so early messages wait here.
+const waitingLogs = [];
+let loggerCheck = null;
 
 function redactPii(key, value) {
   if (key && PII_KEY_PATTERN.test(key)) return '[REDACTED]';
@@ -31,6 +38,27 @@ function getClientContext() {
   }
 }
 
+function stopLoggerCheck() {
+  clearInterval(loggerCheck);
+  loggerCheck = null;
+}
+
+function sendWaitingLogs() {
+  if (!window.lana?.log) return;
+  stopLoggerCheck();
+  waitingLogs.splice(0).forEach((args) => window.lana.log(...args));
+}
+
+function waitForLogger() {
+  if (loggerCheck) return;
+  let checksLeft = LOGGER_CHECK_LIMIT;
+  loggerCheck = setInterval(() => {
+    checksLeft -= 1;
+    if (checksLeft <= 0) stopLoggerCheck();
+    sendWaitingLogs();
+  }, LOGGER_CHECK_MS);
+}
+
 function send(severity, scope, message, data) {
   const suffix = data === undefined ? '' : `: ${serializeLogData(data)}`;
   const context = ['warning', 'error', 'critical'].includes(severity)
@@ -39,7 +67,11 @@ function send(severity, scope, message, data) {
   const options = { tags: scope, severity };
   if (severity === 'critical') options.sampleRate = 100;
   else if (severity === 'error') options.sampleRate = 10;
-  window.lana?.log(`[${scope}] ${message}${suffix}${context}`, options);
+  if (waitingLogs.length < MAX_WAITING_LOGS) {
+    waitingLogs.push([`[${scope}] ${message}${suffix}${context}`, options]);
+  }
+  sendWaitingLogs();
+  if (waitingLogs.length) waitForLogger();
 }
 
 export function logDebug(scope, message, data) {
