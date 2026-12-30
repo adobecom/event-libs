@@ -52,6 +52,14 @@ describe('Description "More" Clamp', () => {
     expect(body.querySelectorAll(':scope > ul').length).to.equal(1);
   });
 
+  it('keeps paragraphs, lists and links of an authored description, and nothing else', () => {
+    const allowed = '<p>Tips &amp; <strong>tricks</strong></p><ul><li>One</li></ul><p><a href="https://www.adobe.com/max">MAX</a></p>';
+    setMetadata('event-details', `${allowed}<button type="button">Press</button><p onclick="void 0">Last</p>`);
+    const body = renderDescriptionClamp().querySelector('.session-description-text');
+    expect(body.innerHTML).to.include(allowed);
+    expect(body.innerHTML).to.not.include('<button').and.not.include('onclick');
+  });
+
   it('starts collapsed and the toggle flips expanded state + label', () => {
     setMetadata('event-details', 'Long description text.');
     const el = renderDescriptionClamp();

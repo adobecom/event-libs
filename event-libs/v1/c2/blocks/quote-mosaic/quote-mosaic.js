@@ -26,7 +26,7 @@ function buildQuote(cell) {
     figure.append(quote);
   }
   const cite = [...(cell?.querySelectorAll('p') || [])].map((p) => p.textContent.trim()).filter(Boolean).join(' ');
-  if (cite) figure.append(createTag('figcaption', { class: 'quote-mosaic-cite' }, cite));
+  if (cite) figure.append(createTag('figcaption', { class: 'quote-mosaic-cite' }, [cite]));
   return figure;
 }
 

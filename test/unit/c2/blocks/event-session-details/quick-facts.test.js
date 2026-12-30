@@ -61,6 +61,12 @@ describe('Quick Facts', () => {
     expect(labels).to.not.include('AI Focus:');
   });
 
+  it('shows values as text, exactly as written', () => {
+    setAttrs([attr('Audience', [{ value: 'a', label: 'R&D "makers"' }, { value: 'b', label: 'Use <b>' }])]);
+    expect(renderQuickFacts().querySelector('.session-quick-fact-value').textContent)
+      .to.equal('R&D "makers", Use <b>');
+  });
+
   it('returns null when no quick-fact attributes are present', () => {
     setAttrs([attr('Primary Event Site Track', [{ value: 'x', label: 'X' }])]);
     expect(renderQuickFacts()).to.be.null;

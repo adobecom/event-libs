@@ -10,11 +10,12 @@ import { hasHtmlMarkup, htmlToPlainText } from '../../../../utils/utils.js';
 // Links are forced to open in a new tab. The detail view is a drawer overlay, so following a
 // legal link in place would silently discard the visitor's place in the guide — and `noopener
 // noreferrer` is the security-correct pairing for a target we don't control. Matches how this
-// component already renders its session-resource links.
-export function sanitizedRichText(raw) {
+// component already renders its session-resource links. Session pages aren't an overlay, so they
+// turn this off with `linksInNewTab: false`.
+export function sanitizedRichText(raw, { linksInNewTab = true } = {}) {
   if (!raw) return '';
   const clean = HtmlSanitizer.SanitizeHtml(String(raw));
-  if (!clean.includes('<a')) return clean;
+  if (!linksInNewTab || !clean.includes('<a')) return clean;
 
   const doc = new DOMParser().parseFromString(`<body>${clean}</body>`, 'text/html');
   doc.body.querySelectorAll('a[href]').forEach((anchor) => {

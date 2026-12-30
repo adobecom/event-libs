@@ -55,6 +55,14 @@ describe('Disclaimer / CC / Legal slots', () => {
       expect(el.textContent).to.equal('test legal');
     });
 
+    it('keeps bold text and links, and nothing else', () => {
+      const allowed = '<b>See the <a href="https://www.adobe.com/legal/terms.html">Terms of Use</a></b>';
+      setAttrs([attr('Legal Disclaimer', `${allowed}<button type="button">Press</button>`)]);
+      const el = renderLegalDisclaimer();
+      expect(el.innerHTML).to.include(allowed);
+      expect(el.innerHTML).to.not.include('<button');
+    });
+
     it('returns null when absent', () => {
       setAttrs([]);
       expect(renderLegalDisclaimer()).to.be.null;

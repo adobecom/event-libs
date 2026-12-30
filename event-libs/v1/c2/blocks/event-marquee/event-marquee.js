@@ -65,13 +65,13 @@ function hasAsset(mediaCol) {
 }
 
 function buildVideoTitle(title) {
-  return createTag('p', { class: 'event-marquee-video-title' }, title);
+  return createTag('p', { class: 'event-marquee-video-title' }, [title]);
 }
 
 function buildCountdown(targetMs, label) {
   const wrapper = createTag('div', { class: 'event-marquee-countdown' });
   const initial = formatCountdown(targetMs, getNowMs());
-  createTag('p', { class: 'event-marquee-countdown-label' }, label, { parent: wrapper });
+  createTag('p', { class: 'event-marquee-countdown-label' }, [label], { parent: wrapper });
   const clock = createTag('p', { class: 'event-marquee-countdown-clock' }, initial.display, { parent: wrapper });
 
   let intervalId = null;

@@ -808,9 +808,15 @@ describe('session-video-playlist', () => {
       addConfigRow(playlist, 'minimum-sessions', '2');
       sessions.value = [
         catalogSession({ id: 'a', title: 'Session A' }),
-        catalogSession({ id: 'b', title: 'Session B' }),
+        catalogSession({ id: 'b', title: 'Session B & <b>' }),
       ];
       await initAndPlay(playlist);
+    });
+
+    it('shows session titles as text, exactly as written', () => {
+      const titles = [...playlist.querySelectorAll('.session-video-playlist-row-title')]
+        .map((title) => title.textContent);
+      expect(titles).to.include.members(['Session A', 'Session B & <b>']);
     });
 
     it('renders one row per qualifying session plus the current one', () => {

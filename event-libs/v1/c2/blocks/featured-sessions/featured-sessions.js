@@ -100,7 +100,7 @@ function buildAuthoredCard(entry, cta) {
   const ctaP = createTag('p', {}, '', { parent: textRoot });
   const ctaHref = safeUrl(entry.url);
   if (ctaHref) {
-    const ctaLink = createTag('a', { href: ctaHref }, cta?.prior || DEFAULT_CTA_TEXT.prior, { parent: ctaP });
+    const ctaLink = createTag('a', { href: ctaHref }, [cta?.prior || DEFAULT_CTA_TEXT.prior], { parent: ctaP });
     ctaLink.dataset.ctaPrior = cta?.prior || DEFAULT_CTA_TEXT.prior;
     ctaLink.dataset.ctaDuring = cta?.during || DEFAULT_CTA_TEXT.during;
     ctaLink.dataset.ctaAfter = cta?.after || DEFAULT_CTA_TEXT.after;

@@ -85,10 +85,10 @@ function buildTextNodes(contentWrapper) {
   const title = titleEl?.textContent.trim() || '';
 
   if (title) {
-    nodes.push(createTag('p', { class: 'card-title' }, title));
+    nodes.push(createTag('p', { class: 'card-title' }, [title]));
   }
   if (descEl?.textContent.trim()) {
-    nodes.push(createTag('p', { class: 'card-description' }, descEl.textContent.trim()));
+    nodes.push(createTag('p', { class: 'card-description' }, [descEl.textContent.trim()]));
   }
   return { nodes, ctaP, title };
 }
@@ -101,7 +101,7 @@ function buildBody(contentWrapper) {
     const cardCta = createTag('a', {
       class: 'card-cta',
       href: cta.href,
-    }, cta.textContent.trim());
+    }, [cta.textContent.trim()]);
     Object.assign(cardCta.dataset, cta.dataset);
     const daaLl = cta.hasAttribute('daa-ll')
       ? cta.getAttribute('daa-ll')

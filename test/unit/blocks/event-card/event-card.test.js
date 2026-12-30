@@ -34,6 +34,20 @@ describe('event-card', () => {
     expect(el.querySelector('.card-cta').textContent).to.equal('Learn more');
   });
 
+  it('shows the title, description and CTA as text, exactly as written', async () => {
+    document.body.innerHTML = await readFile({ path: './mocks/media-standard.html' });
+    const el = document.querySelector('.event-card');
+    const [title, description, cta] = el.querySelectorAll('p');
+    title.textContent = 'Sáenz & Co: use <b>';
+    description.textContent = '"Quotes" and <i>';
+    cta.firstElementChild.textContent = 'Watch <b>';
+    await init(el);
+
+    expect(el.querySelector('.card-title').textContent).to.equal('Sáenz & Co: use <b>');
+    expect(el.querySelector('.card-description').textContent).to.equal('"Quotes" and <i>');
+    expect(el.querySelector('.card-cta').textContent).to.equal('Watch <b>');
+  });
+
   it('insets the title, description and CTA 16px from both card edges', async () => {
     document.body.innerHTML = await readFile({ path: './mocks/media-standard.html' });
     const el = document.querySelector('.event-card');

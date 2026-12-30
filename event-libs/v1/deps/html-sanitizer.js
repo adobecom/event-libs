@@ -51,6 +51,10 @@ const HtmlSanitizer = new (function handSanitizer() {
     'GOOGLE-SHEETS-HTML-ORIGIN': true,
   }; // tags that will be converted to DIVs
 
+  // Tags whose contents aren't text for the reader. Any other unknown tag is dropped but keeps its
+  // contents, so a stray <word> in the copy can't hide what comes after it.
+  const dropContentTags = ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME', 'OBJECT', 'TITLE', 'TEXTAREA', 'SELECT', 'SVG', 'MATH'];
+
   const attributeWL = {
     align: true,
     alt: true,
@@ -84,7 +88,7 @@ const HtmlSanitizer = new (function handSanitizer() {
     width: true,
   };
 
-  const schemaWL = ['http:', 'https:', 'data:', 'm-files:', 'file:', 'ftp:', 'mailto:', 'pw:']; // which "protocols" are allowed in "href", "src" etc
+  const schemaWL = ['http:', 'https:', 'data:', 'm-files:', 'file:', 'ftp:', 'mailto:', 'tel:', 'pw:']; // which "protocols" are allowed in "href", "src" etc
 
   const uriAttributes = {
     href: true,
@@ -158,10 +162,15 @@ const HtmlSanitizer = new (function handSanitizer() {
         // remove useless empty spans (lots of those when pasting from MS Outlook)
         if ((newNode.tagName === 'SPAN' || newNode.tagName === 'B' || newNode.tagName === 'I' || newNode.tagName === 'U')
           && newNode.innerHTML.trim() === '') {
-          return doc.createDocumentFragment();
+          return doc.createTextNode(newNode.textContent); // keeps the space between two words
         }
       } else {
         newNode = doc.createDocumentFragment();
+        if (node.nodeType === Node.ELEMENT_NODE && !dropContentTags.includes(String(node.tagName).toUpperCase())) {
+          for (let i = 0; i < node.childNodes.length; i += 1) {
+            newNode.appendChild(makeSanitizedCopy(node.childNodes[i]));
+          }
+        }
       }
       return newNode;
     }
@@ -169,7 +178,7 @@ const HtmlSanitizer = new (function handSanitizer() {
     const resultElement = makeSanitizedCopy(doc.body);
 
     return resultElement.innerHTML
-      .replace(/<br[^>]*>(\S)/g, '<br>\n$1')
+      .replace(/<br>(\S)/g, '<br>\n$1')
       .replace(/div><div/g, 'div>\n<div'); // replace is just for cleaner code
   };
 

@@ -73,7 +73,7 @@ export default async function init(el) {
     const item = createTag('li', { class: 'session-resource' });
     if (i >= VISIBLE_LIMIT) item.classList.add('is-overflow');
     const label = ctaLabel(href);
-    item.append(createTag('span', { class: 'session-resource-name' }, name));
+    item.append(createTag('span', { class: 'session-resource-name' }, [name]));
     const isDownload = label === 'Download';
     const cta = createTag('a', {
       class: 'session-resource-cta',
