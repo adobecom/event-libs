@@ -179,5 +179,13 @@ describe('lana-log', () => {
       expect(calls).to.have.length(50);
       expect(calls[49].msg).to.equal('[scope] message 49');
     });
+
+    it('sends a new message even when 50 are still waiting', () => {
+      for (let i = 0; i < 50; i += 1) logDebug('scope', `message ${i}`);
+      window.lana = logger;
+      logCritical('scope', 'late');
+      expect(calls).to.have.length(51);
+      expect(calls[50].msg).to.include('[scope] late');
+    });
   });
 });

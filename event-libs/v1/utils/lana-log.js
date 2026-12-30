@@ -67,11 +67,14 @@ function send(severity, scope, message, data) {
   const options = { tags: scope, severity };
   if (severity === 'critical') options.sampleRate = 100;
   else if (severity === 'error') options.sampleRate = 10;
-  if (waitingLogs.length < MAX_WAITING_LOGS) {
-    waitingLogs.push([`[${scope}] ${message}${suffix}${context}`, options]);
-  }
+  const args = [`[${scope}] ${message}${suffix}${context}`, options];
   sendWaitingLogs();
-  if (waitingLogs.length) waitForLogger();
+  if (window.lana?.log) {
+    window.lana.log(...args);
+    return;
+  }
+  if (waitingLogs.length < MAX_WAITING_LOGS) waitingLogs.push(args);
+  waitForLogger();
 }
 
 export function logDebug(scope, message, data) {
