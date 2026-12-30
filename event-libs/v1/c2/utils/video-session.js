@@ -8,6 +8,10 @@ import {
 } from '../../services/sessions/poller.js';
 import { logError } from '../../utils/lana-log.js';
 
+// Moved to its own file. Keep this for one release: a block that the browser saved before the release
+// still imports it from here.
+export { onElementDetached } from './element-detached.js';
+
 export const VIDEO_LAYOUT_DECISION_KEY = 'videoLayoutDecision';
 
 export const VIDEO_PLAYABLE_KEY = 'videoPlayable';
