@@ -108,6 +108,10 @@ const SESSION_CATALOG_CDN_MAP = {
   prod: 'https://events-platform-prod-cdn.aws122.adobeitc.com',
 };
 
+export function hasSessionCatalogCdn(envName) {
+  return !!SESSION_CATALOG_CDN_MAP[envName];
+}
+
 // Host for session-catalog fetches; CDN where available, else origin ESP.
 export function sessionCatalogHost(envName) {
   return SESSION_CATALOG_CDN_MAP[envName] || ENV_MAP[envName].serviceApiEndpoints.esp;

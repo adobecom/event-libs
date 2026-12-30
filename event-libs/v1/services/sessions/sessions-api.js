@@ -1,4 +1,4 @@
-import { constructRequestOptions } from '../../utils/esp-controller.js';
+import { getSessionCatalogRequestOptions } from '../../utils/esp-controller.js';
 import {
   getEventServiceEnv, getEventConfig, normalizeMultilineText, htmlToPlainText,
 } from '../../utils/utils.js';
@@ -446,13 +446,13 @@ export function mapEslPayloadToRawSessions(payload) {
   return mapped;
 }
 
-// Response must start within 10s (a stall); the ~220 KB body then gets 20s (slow 3G takes ~11s).
+// Response must start within 10s (a stall); the ~250 KB body then gets 20s (slow 3G takes ~13s).
 export const SESSION_CATALOG_TIMEOUT_MS = 10000;
 export const SESSION_CATALOG_DOWNLOAD_TIMEOUT_MS = 20000;
 
 // Failures log warnings; session-store retries and logs the final error.
 async function fetchEslSessions(eventId) {
-  const options = await constructRequestOptions('GET', null, false, true);
+  const options = await getSessionCatalogRequestOptions();
   // Not AbortSignal.timeout(): it's Safari 16+ and throws on older browsers.
   const controller = new AbortController();
   let timeoutMessage = null;

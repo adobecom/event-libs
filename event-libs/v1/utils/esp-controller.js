@@ -1,6 +1,6 @@
 import { LIBS } from './utils.js';
 import { getRsvpPayload } from './data-utils.js';
-import { ENV_MAP, sessionCatalogHost } from './constances.js';
+import { ENV_MAP, hasSessionCatalogCdn, sessionCatalogHost } from './constances.js';
 import { getEventConfig, getEventServiceEnv, waitForImsInstance } from './utils.js';
 import {
   logError, logWarning, logCritical, logInfo, logDebug,
@@ -228,11 +228,22 @@ export async function listAllEvents({ fromDate } = {}) {
   return promise;
 }
 
+// The CDN needs no headers, and without them the browser skips the CORS preflight. Environments with
+// no CDN use the origin, which requires the API key.
+// `no-cache` checks for a newer catalog on every page load; an unchanged one isn't downloaded again.
+// The response has no caching rule, so browsers could otherwise reuse an old one for a day or more.
+export async function getSessionCatalogRequestOptions() {
+  const options = hasSessionCatalogCdn(getEventServiceEnv().name)
+    ? { method: 'GET' }
+    : await constructRequestOptions('GET', null, false, true);
+  return { ...options, cache: 'no-cache' };
+}
+
 // Raw session-catalog fetch (public, CDN-fronted). Returns sessions and
 // sessionTimes separately. Prefer sessions-api.js's fetchSessions() for mapped data.
 export async function getEventSessionCatalog(eventId) {
   const eventServiceEnv = getEventServiceEnv();
-  const options = await constructRequestOptions('GET', null, false, true);
+  const options = await getSessionCatalogRequestOptions();
 
   try {
     const response = await fetch(`${sessionCatalogHost(eventServiceEnv.name)}/v1/events/${eventId}/session-catalog`, options);

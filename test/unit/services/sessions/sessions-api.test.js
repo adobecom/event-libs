@@ -1492,8 +1492,16 @@ describe('fetchSessions CDN routing (MWPW-206486)', () => {
     const [, options] = fetchStub.firstCall.args;
     expect(options.signal).to.be.instanceOf(AbortSignal);
     expect(options.signal.aborted).to.equal(false);
+  });
+
+  it('sends a request that needs no CORS preflight and checks for a newer catalog', async () => {
+    setEventServiceEnvOverride('prod');
+    const fetchStub = stubEmptyCatalog();
+    await fetchSessions('event-1');
+    const [, options] = fetchStub.firstCall.args;
     expect(options.method).to.equal('GET');
-    expect(options.headers.get('x-api-key')).to.equal('acom_event_service');
+    expect(options.headers).to.equal(undefined);
+    expect(options.cache).to.equal('no-cache');
   });
 
   it('still loads where AbortSignal.timeout is unsupported (Safari < 16)', async () => {
