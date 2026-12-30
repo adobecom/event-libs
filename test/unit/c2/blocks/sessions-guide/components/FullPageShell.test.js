@@ -181,3 +181,22 @@ describe('FullPageShell/layout', () => {
     });
   });
 });
+
+describe('FullPageShell/loading', () => {
+  let frame;
+
+  afterEach(() => frame?.remove());
+
+  it('fills the screen while sessions load, so the cards do not push the footer down', async () => {
+    frame = document.createElement('iframe');
+    frame.style.cssText = 'border:0;width:1280px;height:600px';
+    frame.srcdoc = `<link rel="stylesheet" href="${window.location.origin}/event-libs/v1/c2/blocks/sessions-guide/sessions-guide.css">
+      <div class="sg-full-page"><div class="sg-full-page__body" aria-busy="true">Loading</div></div>`;
+    await new Promise((resolve) => { frame.onload = resolve; document.body.append(frame); });
+    const body = frame.contentDocument.querySelector('.sg-full-page__body');
+    expect(body.getBoundingClientRect().height).to.be.at.least(600);
+
+    body.setAttribute('aria-busy', 'false');
+    expect(body.getBoundingClientRect().height).to.be.below(600);
+  });
+});

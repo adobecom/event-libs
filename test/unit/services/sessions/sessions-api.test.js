@@ -1492,8 +1492,16 @@ describe('fetchSessions CDN routing (MWPW-206486)', () => {
     const [, options] = fetchStub.firstCall.args;
     expect(options.signal).to.be.instanceOf(AbortSignal);
     expect(options.signal.aborted).to.equal(false);
+  });
+
+  it('sends a request that needs no CORS preflight and checks for a newer catalog', async () => {
+    setEventServiceEnvOverride('prod');
+    const fetchStub = stubEmptyCatalog();
+    await fetchSessions('event-1');
+    const [, options] = fetchStub.firstCall.args;
     expect(options.method).to.equal('GET');
-    expect(options.headers.get('x-api-key')).to.equal('acom_event_service');
+    expect(options.headers).to.equal(undefined);
+    expect(options.cache).to.equal('no-cache');
   });
 
   it('still loads where AbortSignal.timeout is unsupported (Safari < 16)', async () => {
@@ -1586,9 +1594,10 @@ describe('fetchSessions CDN routing (MWPW-206486)', () => {
     const error = await pending;
     expect(error.name).to.equal('TimeoutError');
     expect(error.message).to.include('download timed out after 20s for event event-1');
-    expect(lanaLogStub.calledOnce).to.equal(true);
-    expect(lanaLogStub.firstCall.args[0]).to.include('[sessions-api] session catalog download timed out after 20s');
-    expect(lanaLogStub.firstCall.args[1]).to.include({ tags: 'sessions-api', severity: 'warning' });
+    const warnings = lanaLogStub.args.filter(([, options]) => options.severity === 'warning');
+    expect(warnings).to.have.lengthOf(1);
+    expect(warnings[0][0]).to.include('[sessions-api] session catalog download timed out after 20s');
+    expect(warnings[0][1]).to.include({ tags: 'sessions-api' });
   });
 
   it('still reports a real network error as one, not as a timeout', async () => {

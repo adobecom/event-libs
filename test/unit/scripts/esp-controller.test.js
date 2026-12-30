@@ -1017,19 +1017,26 @@ describe('Adobe Event Service API', () => {
       expect(result.status).to.equal(404);
     });
 
-    it('should not send an Authorization header even with an override token set', async () => {
-      api.setEspAuthToken('da-token');
-      try {
-        const fetchStub = sandbox.stub(window, 'fetch').resolves({
-          json: () => ({ sessions: [] }),
-          ok: true,
-        });
-        await api.getEventSessionCatalog('event-1');
-        const [, options] = fetchStub.firstCall.args;
-        expect(options.headers.has('Authorization')).to.be.false;
-      } finally {
-        api.setEspAuthToken(null);
-      }
+    ['prod', 'stage', 'dev', 'local', 'dev02', 'stage02'].forEach((env) => {
+      const hasCdn = ['prod', 'stage', 'dev'].includes(env);
+      it(`sends ${hasCdn ? 'no headers' : 'the API key'} on ${env}, never the token, and checks for a newer catalog`, async () => {
+        api.setEspAuthToken('da-token');
+        setEventServiceEnvOverride(env);
+        try {
+          const fetchStub = sandbox.stub(window, 'fetch').resolves({ json: () => ({ sessions: [] }), ok: true });
+          await api.getEventSessionCatalog('event-1');
+          const [, options] = fetchStub.firstCall.args;
+          expect(options.cache).to.equal('no-cache');
+          if (hasCdn) expect(options.headers).to.equal(undefined);
+          else {
+            expect(options.headers.get('x-api-key')).to.equal('acom_event_service');
+            expect(options.headers.has('Authorization')).to.be.false;
+          }
+        } finally {
+          api.setEspAuthToken(null);
+          setEventServiceEnvOverride(null);
+        }
+      });
     });
 
     describe('CDN routing (MWPW-206486)', () => {

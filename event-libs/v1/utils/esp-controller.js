@@ -232,9 +232,11 @@ export async function listAllEvents({ fromDate } = {}) {
 // sessionTimes separately. Prefer sessions-api.js's fetchSessions() for mapped data.
 export async function getEventSessionCatalog(eventId) {
   const eventServiceEnv = getEventServiceEnv();
-  const options = await constructRequestOptions('GET', null, false, true);
 
   try {
+    // On demand: only the configurators call this, and that file imports this one.
+    const { getSessionCatalogRequestOptions } = await import('../services/sessions/session-catalog-request.js');
+    const options = await getSessionCatalogRequestOptions();
     const response = await fetch(`${sessionCatalogHost(eventServiceEnv.name)}/v1/events/${eventId}/session-catalog`, options);
     const data = await response.json();
 

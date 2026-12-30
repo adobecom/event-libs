@@ -1,4 +1,4 @@
-import { constructRequestOptions } from '../../utils/esp-controller.js';
+import { getSessionCatalogRequestOptions, readSavedCatalog, readCatalog } from './session-catalog-request.js';
 import {
   getEventServiceEnv, getEventConfig, normalizeMultilineText, htmlToPlainText,
 } from '../../utils/utils.js';
@@ -446,13 +446,20 @@ export function mapEslPayloadToRawSessions(payload) {
   return mapped;
 }
 
-// Response must start within 10s (a stall); the ~220 KB body then gets 20s (slow 3G takes ~11s).
+// Response must start within 10s (a stall); the ~250 KB body then gets 20s (slow 3G takes ~13s).
 export const SESSION_CATALOG_TIMEOUT_MS = 10000;
 export const SESSION_CATALOG_DOWNLOAD_TIMEOUT_MS = 20000;
 
 // Failures log warnings; session-store retries and logs the final error.
-async function fetchEslSessions(eventId) {
-  const options = await constructRequestOptions('GET', null, false, true);
+async function fetchEslSessions(eventId, { useSavedCopy = false } = {}) {
+  const url = `${sessionCatalogHost(getEventServiceEnv().name)}/v1/events/${eventId}/session-catalog`;
+  const saved = useSavedCopy ? await readSavedCatalog(url) : null;
+  if (saved) {
+    logWarning('sessions-api', `session catalog unavailable, using the saved copy for event ${eventId}`);
+    return mapEslPayloadToRawSessions(saved);
+  }
+
+  const options = await getSessionCatalogRequestOptions();
   // Not AbortSignal.timeout(): it's Safari 16+ and throws on older browsers.
   const controller = new AbortController();
   let timeoutMessage = null;
@@ -470,10 +477,7 @@ async function fetchEslSessions(eventId) {
   try {
     let res;
     try {
-      res = await fetch(`${sessionCatalogHost(getEventServiceEnv().name)}/v1/events/${eventId}/session-catalog`, {
-        ...options,
-        signal: controller.signal,
-      });
+      res = await fetch(url, { ...options, signal: controller.signal });
     } catch (err) {
       if (timeoutMessage) throw timedOut();
       logWarning('sessions-api', `network error fetching session catalog for event ${eventId}`, err);
@@ -485,20 +489,18 @@ async function fetchEslSessions(eventId) {
       logWarning('sessions-api', `session catalog fetch failed for event ${eventId}`, res);
       throw new Error(`ESL sessions fetch failed for event ${eventId}: ${res.status}`);
     }
-    let payload;
     try {
-      payload = await res.json();
+      return await readCatalog(url, res, mapEslPayloadToRawSessions);
     } catch (err) {
       if (timeoutMessage) throw timedOut();
       throw err;
     }
-    return mapEslPayloadToRawSessions(payload);
   } finally {
     clearTimeout(timer);
   }
 }
 
-export async function fetchSessions(eventId) {
-  const rawSessions = await fetchEslSessions(eventId);
+export async function fetchSessions(eventId, options) {
+  const rawSessions = await fetchEslSessions(eventId, options);
   return normalizeSessions(rawSessions);
 }
