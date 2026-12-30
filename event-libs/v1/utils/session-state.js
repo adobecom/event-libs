@@ -22,6 +22,7 @@ export function getNowMs() {
   return SERVER_TIME_ORIGIN + (Date.now() - PAGE_LOAD_MS);
 }
 
+// QA only: `?avoidStreamEndFlag=true` ignores the stream switch, so MR sessions follow the schedule.
 export function shouldAvoidStreamEnd() {
   return new URLSearchParams(window.location.search).get('avoidStreamEndFlag') === 'true';
 }
@@ -53,7 +54,7 @@ export function deriveSessionState(session, liveStreamActiveIds, nowMs) {
   const start = Date.parse(session.startTimeUtc);
   const end = Date.parse(session.endTimeUtc);
 
-  if (session.mrStreamId) {
+  if (session.mrStreamId && !shouldAvoidStreamEnd()) {
     // Inactive in the poll = on-demand regardless of time.
     if (!liveStreamActiveIds.has(session.mrStreamId)) {
       return nowMs < start ? 'upcoming' : 'on-demand';
@@ -68,9 +69,9 @@ export function deriveSessionState(session, liveStreamActiveIds, nowMs) {
 
 // Only MR sessions past their start time and active in the MR API.
 export function isInLiveNow(session, liveStreamActiveIds, nowMs) {
-  if (!session.mrStreamId) return false;
-  const start = Date.parse(session.startTimeUtc);
-  return nowMs >= start && liveStreamActiveIds.has(session.mrStreamId);
+  if (!session.mrStreamId || !(nowMs >= Date.parse(session.startTimeUtc))) return false;
+  if (shouldAvoidStreamEnd()) return nowMs <= Date.parse(session.endTimeUtc);
+  return liveStreamActiveIds.has(session.mrStreamId);
 }
 
 // Every session on-demand, or the authored eventEndMs has passed (either is independently sufficient).
@@ -89,8 +90,10 @@ export function isBroadcastEligible(session) {
 
 export function buildWatchUrl(path, sessionId, nowMs = getNowMs()) {
   if (!path) return '';
+  // Testing parameters carry over, so the next page shows the session in the same state.
   const serverTime = getServerTimeParam();
-  if (!sessionId && !serverTime) return path;
+  const avoidStreamEnd = shouldAvoidStreamEnd();
+  if (!sessionId && !serverTime && !avoidStreamEnd) return path;
 
   const hashIndex = path.indexOf('#');
   const hash = hashIndex < 0 ? '' : path.slice(hashIndex);
@@ -100,6 +103,7 @@ export function buildWatchUrl(path, sessionId, nowMs = getNowMs()) {
   const params = new URLSearchParams(queryIndex < 0 ? '' : href.slice(queryIndex + 1));
   if (sessionId) params.set('watch', sessionId);
   if (serverTime) setServerTimeParam(params, String(nowMs));
+  if (avoidStreamEnd) params.set('avoidStreamEndFlag', 'true');
   return `${base}?${params}${hash}`;
 }
 

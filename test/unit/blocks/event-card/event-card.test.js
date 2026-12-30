@@ -214,9 +214,9 @@ describe('event-card', () => {
 
       await clock.tickAsync(1001);
       expect(cta.textContent).to.equal('Watch on demand');
-      expect(cta.href).to.equal(el.dataset.sessionUrl);
-      expect(resolveCardAction(el.dataset))
-        .to.deep.equal({ type: 'navigate', url: el.dataset.sessionUrl });
+      const url = `${el.dataset.sessionUrl}?avoidStreamEndFlag=true`;
+      expect(cta.href).to.equal(url);
+      expect(resolveCardAction(el.dataset)).to.deep.equal({ type: 'navigate', url });
       expect(fetchStub.called).to.be.false;
     } finally {
       clock.restore();

@@ -139,9 +139,9 @@ describe('event-card session routing', () => {
           .to.deep.equal({ type: 'session-guide', sessionId: 'sess-1' });
       });
 
-      it('routes to on-demand after the slot despite an active MR stream', () => {
+      it('routes to on-demand after the slot despite an active MR stream, keeping the flag', () => {
         expect(resolveCardAction(dataset, NOW + 2 * HOUR, new Set(['mr-1'])))
-          .to.deep.equal({ type: 'navigate', url: dataset.sessionUrl });
+          .to.deep.equal({ type: 'navigate', url: `${dataset.sessionUrl}?avoidStreamEndFlag=true` });
       });
 
       it('does not bypass MR status when the flag is false', () => {
