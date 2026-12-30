@@ -16,6 +16,16 @@ They're never merged into one fallback chain — a track icon and a product icon
 never share a name, and checking both for every lookup would just double the
 404s for names that only live in one namespace.
 
+## Which site the icons load from
+
+| Page | Icons load from |
+|---|---|
+| `www`, `business`, `blog`, `milo` or `news.adobe.com`, their stage sites, graybox | The page's own site |
+| Preview, live and local pages | `main--federal--adobecom.aem.page` or `.aem.live` |
+| Anywhere else | `www.adobe.com` |
+
+This is the same rule as Milo's `getFederatedContentRoot()`.
+
 ## Track/override icons (generic namespace)
 
 Use the shared resolver: federal (generic) → Milo's local sprite → nothing else.

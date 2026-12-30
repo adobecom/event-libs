@@ -2,6 +2,16 @@ import { logError, logWarning } from '../../utils/lana-log.js';
 
 // Adobe's federal icon CDN, reimplemented here since this module also runs without Milo loaded.
 const PROD_ROOT = 'https://www.adobe.com';
+// Sites that serve the federal files themselves. Asking www.adobe.com from them can fail: its reply
+// names only the site that asked first, and browsers reuse that reply for the others.
+// Same list as Milo's getFederatedContentRoot().
+const OWN_ROOT_ORIGINS = [
+  PROD_ROOT,
+  'https://business.adobe.com',
+  'https://blog.adobe.com',
+  'https://milo.adobe.com',
+  'https://news.adobe.com',
+];
 
 let federalRootOverride = null;
 
@@ -11,13 +21,18 @@ export function setFederalRootOverride(root) {
 }
 
 // Mirrors Milo's getFederatedContentRoot() without requiring Milo to be loaded.
-function resolveFederalRoot() {
-  if (federalRootOverride) return federalRootOverride;
-  const { hostname, origin } = window.location;
+export function federalRootForOrigin(origin) {
+  const { hostname } = new URL(origin);
   if (hostname.includes('.hlx.') || hostname.includes('.aem.') || hostname.includes('local')) {
     return `https://main--federal--adobecom.aem.${origin.endsWith('.live') ? 'live' : 'page'}`;
   }
-  return PROD_ROOT;
+  const hasOwnRoot = OWN_ROOT_ORIGINS.includes(origin.replace('.stage', ''))
+    || /[.-]graybox\.adobe\.com$/.test(hostname);
+  return hasOwnRoot ? origin : PROD_ROOT;
+}
+
+function resolveFederalRoot() {
+  return federalRootOverride || federalRootForOrigin(window.location.origin);
 }
 
 // Rewrites cloned SVG ids and <style> classes per instance, since inlined icons share one

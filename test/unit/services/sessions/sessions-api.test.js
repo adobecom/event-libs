@@ -1339,6 +1339,13 @@ describe('services/sessions/sessions-api', () => {
         .to.equal(`${previewOrigin}/max/2026/sessions/acom-test-1003-1`);
     });
 
+    it('keeps Summit links from business.adobe.com on the current environment too', () => {
+      const summitUrl = 'https://business.adobe.com/summit/2027/sessions/test-s100';
+      expect(sessionPageUrlForEnv(summitUrl, false, 'https://business.stage.adobe.com'))
+        .to.equal('https://business.stage.adobe.com/summit/2027/sessions/test-s100');
+      expect(sessionPageUrlForEnv(summitUrl, true)).to.equal(summitUrl);
+    });
+
     it('defaults the origin to the current page when not overridden', () => {
       expect(sessionPageUrlForEnv(PROD_URL, false))
         .to.equal(`${window.location.origin}/max/2026/sessions/acom-test-1003-1`);
