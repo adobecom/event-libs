@@ -22,6 +22,9 @@ import {
 import { PLAYBACK_PHASE } from '../../../../../event-libs/v1/c2/utils/video-session.js';
 import { normalizeSessions } from '../../../../../event-libs/v1/services/sessions/sessions-api.js';
 import BlockMediator from '../../../../../event-libs/v1/deps/block-mediator.min.js';
+import useOwnStorage from '../../../helpers/storage.js';
+
+useOwnStorage();
 
 const PROGRESS_STORAGE_KEY = 'session-video-playlist:progress';
 const AUTOPLAY_STORAGE_KEY = 'session-video-playlist:play-all';

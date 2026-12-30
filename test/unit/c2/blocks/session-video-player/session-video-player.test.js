@@ -9,6 +9,9 @@ import init, {
 import BlockMediator from '../../../../../event-libs/v1/deps/block-mediator.min.js';
 import { YouTubeChat } from '../../../../../event-libs/v1/c2/blocks/event-youtube/event-youtube.js';
 import { registerYouTubeTracking } from '../../../../../event-libs/v1/c2/utils/youtube-analytics.js';
+import useOwnStorage from '../../../helpers/storage.js';
+
+useOwnStorage();
 
 const PROGRESS_STORAGE_KEY = 'session-video-playlist:progress';
 const DECISION_KEY = 'videoLayoutDecision';
