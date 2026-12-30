@@ -1,4 +1,5 @@
 import { expect } from '@esm-bundle/chai';
+import sinon from 'sinon';
 import { setMetadata } from '../../../../../event-libs/v1/utils/utils.js';
 import { renderFavorite } from '../../../../../event-libs/v1/c2/blocks/event-session-details/favorite.js';
 import { favorited, sessions, auth } from '../../../../../event-libs/v1/utils/session-store.js';
@@ -13,6 +14,8 @@ describe('session-details favorite', () => {
     auth.value = { isLoggedIn: null, isRegistered: undefined, userFirstName: null };
     toasts.value = [];
   });
+
+  afterEach(() => sinon.restore());
 
   it('returns null without a session id', () => {
     expect(renderFavorite()).to.be.null;
@@ -55,5 +58,25 @@ describe('session-details favorite', () => {
     renderFavorite().click();
     await new Promise((r) => { setTimeout(r); });
     expect(toasts.value[0]?.message).to.match(/register or sign in/i);
+  });
+
+  it('renders when the catalog lists the session without its RainFocus ID, and uses the ID once it arrives', async () => {
+    const requests = [];
+    sinon.stub(window, 'fetch').callsFake(async (url) => {
+      requests.push(String(url));
+      // Pending catalog, so only the sessions set below apply.
+      if (String(url).includes('session-catalog')) await new Promise(() => {});
+      return new Response('{"responseCode":"0"}');
+    });
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfProfileId: 'test-profile' }));
+    setMetadata('session-id', 'sid');
+    sessions.value = [{ id: 'sid' }];
+    const btn = renderFavorite();
+
+    auth.value = { isLoggedIn: true, isRegistered: true, userFirstName: null };
+    sessions.value = [{ id: 'sid', rfSessionId: 'RF-SESSION-1' }];
+    btn.click();
+    await new Promise((r) => { setTimeout(r); });
+    expect(requests.find((url) => url.includes('toggleSessionInterest'))).to.include('RF-SESSION-1');
   });
 });
