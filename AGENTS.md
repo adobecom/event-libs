@@ -78,7 +78,7 @@ of duplicating them here or creating a second manual.
 ```sh
 npm run event-libs    # AEM dev server, port 3868
 npm run da-apps       # DA apps static server, port 3000
-npm run lint         # JS + classic block/style CSS
+npm run lint         # JS + C1 and C2 block/style CSS
 npm test             # All unit tests with coverage, port 2000
 ```
 
@@ -88,8 +88,7 @@ For code changes, start with the smallest relevant test selection:
 npx wtr test/unit/features/timing-framework/worker.test.js --node-resolve --port=2000
 ```
 
-`npm run lint:css` excludes C2 CSS; lint changed C2 styles explicitly with
-`npx stylelint event-libs/v1/c2/blocks/<name>/<name>.css`.
+CI runs the unit tests and `npm run lint` on every PR.
 Mock external services/SDKs in unit tests. Do not equate mocked Preact or player
 tests with browser verification. See [testing](docs/architecture/testing.md).
 Documentation-only changes need link/content checks, not the browser suite.

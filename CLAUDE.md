@@ -179,10 +179,6 @@ Complementary tools — they catch different things:
   Playwright. Catches computed contrast and focus visibility, which static review can't settle.
   The unit suite also scans leaf components via `test/unit/helpers/a11y.js`.
 
-⚠️ `npm run lint:css` only globs `event-libs/v1/blocks/**/*.css` and `event-libs/v1/styles/*.css`
-— it does **not** cover `event-libs/v1/c2/blocks/`. Lint C2 block CSS directly:
-`npx stylelint event-libs/v1/c2/blocks/<name>/<name>.css`.
-
 ### Linting
 
 Run before every commit:
@@ -191,6 +187,8 @@ Run before every commit:
 npm run lint:fix   # auto-fix JS (Airbnb) and CSS (Stylelint)
 npm run lint       # verify clean — required before PR
 ```
+
+It covers JS plus C1 and C2 CSS, and CI runs it on every PR.
 
 ### Jira wrap-up
 

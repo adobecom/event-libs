@@ -48,9 +48,6 @@ and the `role="presentation"`-invalid-on-`<video>` note were kept as-is — all 
 **Repo-specific additions**
 - A **verification step** (Step 5): lint + the affected block's unit tests. a11y fixes change DOM
   structure, which routinely breaks WTR assertions, so this is not optional here.
-- The **`lint:css` gap**: `npm run lint:css` only globs `event-libs/v1/blocks/**/*.css` and
-  `event-libs/v1/styles/*.css` — it does **not** cover `event-libs/v1/c2/blocks/`. C2 CSS must be
-  linted directly with `npx stylelint <path>`.
 - Lint baseline is **clean** in this repo, so any new error is yours. (Unity's skill said to diff
   against pre-existing lint debt.)
 - A **Repo layout** section covering both block families, because they don't share styling

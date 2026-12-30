@@ -13,7 +13,6 @@
 | Check | Command | Result |
 |---|---|---|
 | Lint | `npm run lint` | {pass / fail — output} |
-| Lint (C2 CSS — not covered by `lint:css`) | `npx stylelint {PATH}` | {pass / fail / n-a} |
 | Unit tests | `npx wtr {TEST_PATH} --node-resolve --port=2000` | {N passed, N failed} |
 
 Tests updated because they asserted the old markup: {list, or none}
