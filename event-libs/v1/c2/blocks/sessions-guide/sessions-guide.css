@@ -2401,13 +2401,17 @@
 
   /* Full page (Figma 8463:87660): wider side gutter than the widget's drawer, and a shorter
      top padding (xl, not 2xl) — this frame covers desktop only, big desktop (1920) is separate. */
+  .sg-full-page {
+    --sg-page-gutter: 156px;
+  }
+
   .sg-full-page__header-wrap .sg-header {
     padding-top: var(--s2a-spacing-xl);
   }
 
   .sg-full-page .sg-header-title-row,
   .sg-full-page .sg-header-controls {
-    padding: 0 156px;
+    padding: 0 var(--sg-page-gutter);
   }
 
   /* ── Date Tabs ─────────────────────────────────────────────── */
@@ -2585,7 +2589,7 @@
   /* Wider left gutter than the widget's drawer. Right stays at the base 20px so the card
      track still bleeds to the true edge (see .sg-carousel__track's -20px margin). */
   .sg-full-page .sg-carousel-section {
-    padding-left: 156px;
+    padding-left: var(--sg-page-gutter);
   }
 
   .sg-section-title {
@@ -2612,8 +2616,8 @@
      My Favorites tab bar shares it so the tabs line up with the header (MWPW-210088). */
   .sg-full-page .sg-upcoming-title,
   .sg-full-page .sg-my-sessions-tab-bar {
-    padding-left: 156px;
-    padding-right: 156px;
+    padding-left: var(--sg-page-gutter);
+    padding-right: var(--sg-page-gutter);
   }
 
   /* ── Carousel ──────────────────────────────────────────────── */
@@ -2646,7 +2650,7 @@
 
   /* Align with the header's search button (gutter minus the section's 20px right padding). */
   .sg-full-page .sg-carousel__nav {
-    right: calc(156px - 20px);
+    right: calc(var(--sg-page-gutter) - 20px);
   }
 
   /* Time inline with the title hides; it moves to the left gutter. */
@@ -2934,7 +2938,7 @@
   /* Full page (Figma 8463:87648): wider left gutter than the widget's drawer, matching
      .sg-full-page .sg-upcoming-title; right stays 0 so the carousel still runs to the edge. */
   .sg-full-page .sg-time-row {
-    padding-left: 156px;
+    padding-left: var(--sg-page-gutter);
   }
 
   .sg-time-row:last-child { border-bottom: none; }
@@ -3457,31 +3461,12 @@
   }
 }
 
-/* Large desktop (Figma 8463-87634): even wider content gutter than the 1280px tier's 156px.
+/* Large desktop (Figma 8463-87634): 160px. The global navigation stops growing at 1984px and stays
+   centered, so wider screens add the same space here to keep the content aligned with it.
    Live card stays 1156px at this size too — no override needed. */
 @media (min-width: 1920px) {
-  .sg-full-page .sg-header-title-row,
-  .sg-full-page .sg-header-controls {
-    padding: 0 160px;
-  }
-
-  /* Right stays at the base 20px — see the 1280px tier's identical comment. */
-  .sg-full-page .sg-carousel-section {
-    padding-left: 160px;
-  }
-
-  .sg-full-page .sg-carousel__nav {
-    right: calc(160px - 20px);
-  }
-
-  .sg-full-page .sg-upcoming-title,
-  .sg-full-page .sg-my-sessions-tab-bar {
-    padding-left: 160px;
-    padding-right: 160px;
-  }
-
-  .sg-full-page .sg-time-row {
-    padding-left: 160px;
+  .sg-full-page {
+    --sg-page-gutter: calc(160px + max(0px, (100vw - 1984px) / 2));
   }
 }
 
