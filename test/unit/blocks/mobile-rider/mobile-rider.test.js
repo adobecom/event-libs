@@ -986,6 +986,18 @@ function runMobileRiderSuite(modulePath, variantLabel) {
       expect(el.querySelector('.mobile-rider-info-bar-category-label').textContent).to.equal('Education');
     });
 
+    it('shows the authored title and link label as text, exactly as written', async () => {
+      document.body.innerHTML = sessionInfoBarHtml({
+        aboutEnabled: 'true', title: 'Keynote &amp; &lt;b&gt;', viewAllDetailsLabel: 'All &lt;i&gt;',
+      });
+      const el = document.querySelector('.mobile-rider');
+      riderInstance = init(el);
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
+
+      expect(el.querySelector('.mobile-rider-info-bar-title').textContent).to.equal('Keynote & <b>');
+      expect(el.querySelector('.mobile-rider-info-bar-more').textContent).to.equal('All <i>');
+    });
+
     it('renders nothing when show-info-bar is false, even with category/description authored', async () => {
       document.body.innerHTML = sessionInfoBarHtml({
         aboutEnabled: 'false', category: 'Education', description: 'Lorem ipsum',

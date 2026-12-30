@@ -58,6 +58,13 @@ describe('Featured Products', () => {
     expect(names).to.deep.equal(['Photoshop', 'Illustrator', 'Fresco']);
   });
 
+  it('shows product names as text, exactly as written', async () => {
+    setProducts(['Fonts & <b> "Type"']);
+    const el = block();
+    await init(el);
+    expect(el.querySelector('.featured-product-name').textContent).to.equal('Fonts & <b> "Type"');
+  });
+
   it('renders a product with a pageUrl as a new-tab link with an arrow', async () => {
     setProducts(['Photoshop']);
     const el = block();

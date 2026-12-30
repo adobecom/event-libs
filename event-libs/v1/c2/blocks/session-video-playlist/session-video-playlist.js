@@ -474,7 +474,7 @@ function buildRow(item, { onSelect, hideProgressBar = false }) {
   }
 
   const meta = createTag('div', { class: 'session-video-playlist-row-meta' }, '', { parent: content });
-  createTag('span', { class: 'session-video-playlist-row-title' }, item.title, { parent: meta });
+  createTag('span', { class: 'session-video-playlist-row-title' }, [item.title || ''], { parent: meta });
 
   if (!hideProgressBar) {
     const progress = createTag('div', { class: 'session-video-playlist-row-progress' }, '', { parent: meta });
@@ -763,10 +763,10 @@ export default async function init(el) {
     const nextSession = displayRows.find((row) => row.id !== sessionId);
     const upNext = createTag('div', { class: 'session-video-playlist-up-next' }, '', { parent: header });
     createTag('span', { class: 'session-video-playlist-up-next-label' }, 'Up next', { parent: upNext });
-    createTag('span', { class: 'session-video-playlist-up-next-title' }, nextSession?.title || '', { parent: upNext });
+    createTag('span', { class: 'session-video-playlist-up-next-title' }, [nextSession?.title || ''], { parent: upNext });
 
     const title = resolvePlaylistTitle(pageCustomAttributes, cfg['playlist-title']);
-    createTag('h3', { class: 'session-video-playlist-title' }, title, { parent: header });
+    createTag('h3', { class: 'session-video-playlist-title' }, [title], { parent: header });
 
     const toggle = createTag('button', {
       type: 'button',

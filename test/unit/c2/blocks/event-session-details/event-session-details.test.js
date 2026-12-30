@@ -32,6 +32,15 @@ describe('Session Details', () => {
     expect(el.querySelector('.session-title').textContent).to.equal('My Session');
   });
 
+  it('shows the title as text, exactly as written', async () => {
+    const title = 'Sáenz & Co: use <b> and "quotes"';
+    setMetadata('title', title);
+    const el = block();
+    await init(el);
+    expect(el.querySelector('.session-title').textContent).to.equal(title);
+    expect(el.querySelector('.session-title').children.length).to.equal(0);
+  });
+
   it('renders no track tags in the eyebrow even when the session carries Track attributes', async () => {
     setMetadata('custom-attributes', JSON.stringify([
       {

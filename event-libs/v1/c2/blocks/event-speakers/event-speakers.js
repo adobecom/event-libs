@@ -57,9 +57,9 @@ export default async function init(el) {
     const item = createTag('li', { class: 'speaker' });
     if (i >= VISIBLE_LIMIT) item.classList.add('is-overflow');
     const info = createTag('div', { class: 'speaker-info' });
-    info.append(createTag('span', { class: 'speaker-name' }, fullName(s)));
+    info.append(createTag('span', { class: 'speaker-name' }, [fullName(s)]));
     const role = roleLine(s);
-    if (role) info.append(createTag('span', { class: 'speaker-role' }, role));
+    if (role) info.append(createTag('span', { class: 'speaker-role' }, [role]));
     item.append(renderAvatar(s), info);
     list.append(item);
   });

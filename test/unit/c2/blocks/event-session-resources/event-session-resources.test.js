@@ -58,6 +58,14 @@ describe('Session Resources', () => {
     expect(cta.getAttribute('target')).to.equal('_blank');
   });
 
+  it('shows the resource name as text, exactly as written', async () => {
+    const description = 'Slides & "notes" <b>';
+    setMaterials([{ description, fileURL: 'https://x/slides.pdf', published: true }]);
+    const el = block();
+    await init(el);
+    expect(el.querySelector('.session-resource-name').textContent).to.equal(description);
+  });
+
   it('prefers fileTypeName over fileName, which is often not reader-friendly', async () => {
     setMaterials([{
       fileTypeName: 'Session slides',

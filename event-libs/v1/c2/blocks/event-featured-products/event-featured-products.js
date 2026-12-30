@@ -75,7 +75,7 @@ export default async function init(el) {
       tile.append(iconSlot);
       paintProductIcon(iconSlot, cfg.icon);
     }
-    tile.append(createTag('span', { class: 'featured-product-name' }, name));
+    tile.append(createTag('span', { class: 'featured-product-name' }, [name]));
     if (cfg?.pageUrl) {
       const arrow = createTag('span', { class: 'featured-product-arrow' });
       arrow.innerHTML = ARROW_ICON;

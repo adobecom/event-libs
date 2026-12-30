@@ -39,7 +39,7 @@ function buildCategoryBadge(track, count = 0) {
     class: 'sg-category-badge__icon-color',
     style: entry.color ? `color:${entry.color}` : '',
   }, '', { parent: badge });
-  createTag('span', { class: 'sg-category-badge__label' }, track, { parent: badge });
+  createTag('span', { class: 'sg-category-badge__label' }, [track], { parent: badge });
   if (count > 0) createTag('span', { class: 'sg-category-badge__count' }, `+${count}`, { parent: badge });
 
   (async () => {

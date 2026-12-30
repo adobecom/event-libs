@@ -66,6 +66,14 @@ describe('Speakers', () => {
     expect(rows[0].querySelector('.speaker-role').textContent).to.equal('Chair and CEO, Adobe');
   });
 
+  it('shows names and roles as text, exactly as written', async () => {
+    setSpeakers([{ firstName: 'Dacia <b>', lastName: 'Sáenz', title: 'R&D "Lead"', company: 'A <i> B' }]);
+    const el = block();
+    await init(el);
+    expect(el.querySelector('.speaker-name').textContent).to.equal('Dacia <b> Sáenz');
+    expect(el.querySelector('.speaker-role').textContent).to.equal('R&D "Lead", A <i> B');
+  });
+
   it('uses the nested photo.imageUrl + altText for the avatar', async () => {
     setSpeakers([{ firstName: 'Shantanu', lastName: 'Narayen', photo: { imageUrl: 'https://x/a.jpg', altText: 'headshot' } }]);
     const el = block();

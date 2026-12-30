@@ -82,7 +82,7 @@ function buildPills(pillsRow) {
       role: 'tab',
       'aria-selected': i === 0 ? 'true' : 'false',
       tabindex: i === 0 ? '0' : '-1',
-    }, label);
+    }, [label]);
     if (i === 0) pill.classList.add('is-active');
     pillsContainer.append(pill);
   });

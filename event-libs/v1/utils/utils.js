@@ -119,6 +119,8 @@ export function getImageSource(photo) {
   return imageUrl;
 }
 
+// A string is parsed as HTML. Pass text from session data or metadata in an array ([text]) instead,
+// which adds it as plain text.
 export function createTag(tag, attributes, html, options = {}) {
   const el = document.createElement(tag);
   if (html) {

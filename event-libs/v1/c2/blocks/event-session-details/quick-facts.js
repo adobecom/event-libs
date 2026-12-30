@@ -25,7 +25,7 @@ export function renderQuickFacts(doc = document) {
     const row = createTag('div', { class: 'session-quick-fact' });
     row.append(
       createTag('dt', { class: 'session-quick-fact-label' }, `${label}:`),
-      createTag('dd', { class: 'session-quick-fact-value' }, values.join(', ')),
+      createTag('dd', { class: 'session-quick-fact-value' }, [values.join(', ')]),
     );
     el.append(row);
   });

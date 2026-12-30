@@ -28,7 +28,7 @@ export default async function init(el) {
   el.append(eyebrow);
 
   const title = getMetadata('title') || getMetadata('en-title');
-  if (title) el.append(createTag('h1', { class: 'session-title' }, title));
+  if (title) el.append(createTag('h1', { class: 'session-title' }, [title]));
 
   const gdpr = renderGdprCopy();
   if (gdpr) el.append(gdpr);

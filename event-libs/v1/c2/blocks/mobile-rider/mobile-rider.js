@@ -45,7 +45,7 @@ function buildCategoryBadge(track) {
   const iconColor = createTag('span', {
     class: 'mobile-rider-info-bar-category-icon-color',
   }, '', { parent: badge });
-  createTag('span', { class: 'mobile-rider-info-bar-category-label' }, track, { parent: badge });
+  createTag('span', { class: 'mobile-rider-info-bar-category-label' }, [track], { parent: badge });
 
   (async () => {
     try {
@@ -242,7 +242,7 @@ class MobileRider {
     }, '', { parent: this.root });
     // Header row: title with the caret immediately after it (not pushed to the far edge).
     const header = createTag('div', { class: 'mobile-rider-info-bar-header' }, '', { parent: bar });
-    const titleEl = createTag('h3', { class: 'mobile-rider-info-bar-title' }, cfg['session-title'] || '', { parent: header });
+    const titleEl = createTag('h3', { class: 'mobile-rider-info-bar-title' }, [cfg['session-title'] || ''], { parent: header });
     const paintTitle = (session) => {
       titleEl.textContent = session?.title || cfg['session-title'] || '';
     };
@@ -304,7 +304,7 @@ class MobileRider {
         type: 'button',
         class: 'mobile-rider-info-bar-more',
         'daa-ll': 'View-All-Details',
-      }, viewAllDetailsLabel, { parent: bar });
+      }, [viewAllDetailsLabel], { parent: bar });
       more.addEventListener('click', () => openSessionGuideDetail(sessionId));
     }
 

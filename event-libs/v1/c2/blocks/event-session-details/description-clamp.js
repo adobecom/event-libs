@@ -1,6 +1,7 @@
 import {
   createTag, getMetadata, normalizeMultilineText, hasHtmlMarkup,
 } from '../../../utils/utils.js';
+import { sanitizedRichText } from '../sessions-guide/utils/rich-text.js';
 
 const CHEVRON_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5" viewBox="0 0 8 5" fill="none" aria-hidden="true"><path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -10,7 +11,7 @@ let instances = 0;
 // plain text keeps its line breaks via `pre-line`.
 function createDescriptionBody(raw, id) {
   if (hasHtmlMarkup(raw)) {
-    return createTag('div', { class: 'session-description-text is-rich-text', id }, raw);
+    return createTag('div', { class: 'session-description-text is-rich-text', id }, sanitizedRichText(raw, { linksInNewTab: false }));
   }
   const body = createTag('p', { class: 'session-description-text is-plain-text', id });
   body.textContent = normalizeMultilineText(raw);
