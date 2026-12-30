@@ -53,6 +53,18 @@ contextual-content work when `event-id` exists.
 Pixel. `initMiloSiteRedesignOverride()` has its own `override-milo-ace1209: true`
 gate and is intended to be called independently of event-specific decoration.
 
+## Files from two releases can mix
+
+Browsers keep event-libs files for two hours (`max-age=7200`). Right after a release, a
+visitor can have an old copy of a file that every page loads, such as `constances.js` or
+`tier-1-event-config.js`, and a new copy of a block. If the block imports a name that the
+old copy doesn't export, the browser stops loading it and the block never appears.
+
+- Put a new shared function in a new file, not in one that pages already load. Files that
+  are always loaded: `libs.js` and everything it imports.
+- When removing or renaming an export, keep the old name for one release.
+- Don't release during a live event.
+
 ## Link auto-blocks and hydration
 
 `processAutoBlockLinks(parent)` in

@@ -89,8 +89,8 @@ describe('session-store: session-catalog retry (MWPW-213410)', () => {
     expect(sessions.value.map((s) => s.id)).to.deep.equal(['s-1']);
   });
 
-  it('checks for a newer catalog each time, and accepts the browser\'s own copy on the last try', () => {
-    expect(cacheModes).to.deep.equal(['no-cache', 'no-cache', 'force-cache']);
+  it('checks for a newer catalog on every try', () => {
+    expect(cacheModes).to.deep.equal(['no-cache', 'no-cache', 'no-cache']);
   });
 
   it('never reports error while a retry can still succeed', () => {
