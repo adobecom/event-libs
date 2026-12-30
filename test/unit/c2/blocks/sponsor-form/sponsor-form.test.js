@@ -156,8 +156,10 @@ describe('C2 sponsor-form', () => {
     const LEAD_OK = () => new Response('{"eventhost":"HOSTKEY"}', { status: 200 });
     // Never answers, but rejects when aborted, as a real request does.
     const hang = (url, { signal }) => new Promise((resolve, reject) => {
-      signal.addEventListener('abort', () => reject(signal.reason));
+      signal?.addEventListener('abort', () => reject(signal.reason));
     });
+    // Answers right away, but its body never arrives.
+    const stall = async (url, options) => ({ ok: true, json: () => hang(url, options) });
     const optIn = () => {
       live.returns(true);
       fill(el, valid);
@@ -182,8 +184,22 @@ describe('C2 sponsor-form', () => {
       expect(el.querySelector('.sponsor-form-status').hidden).to.be.true;
     }));
 
-    it('shows the error and allows another try when the lead request hangs, without subscribing', async () => {
-      const fetchStub = sinon.stub(window, 'fetch').callsFake(hang);
+    it('sends the lead once when the visitor clicks again while the next page loads, and allows it after going back', async () => {
+      const fetchStub = sinon.stub(window, 'fetch').callsFake(async () => LEAD_OK());
+      optIn();
+      const button = el.querySelector('button[type="submit"]');
+      button.click();
+      await clock.tickAsync(100);
+      expect(navigate.calledOnce).to.be.true;
+      button.click();
+      await clock.tickAsync(100);
+      expect(fetchStub.args.filter(([url]) => url === 'https://lead.example/sponsorsummit')).to.have.length(1);
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      expect(button.disabled).to.be.false;
+    });
+
+    [['hangs', hang], ['answers but never finishes', stall]].forEach(([what, answer]) => it(`shows the error and allows another try when the lead request ${what}, without subscribing`, async () => {
+      const fetchStub = sinon.stub(window, 'fetch').callsFake(answer);
       optIn();
       const button = el.querySelector('button[type="submit"]');
       button.click();
@@ -194,7 +210,7 @@ describe('C2 sponsor-form', () => {
       expect(el.querySelector('.sponsor-form-status').hidden).to.be.false;
       expect(navigate.called).to.be.false;
       expect(fetchStub.callCount).to.equal(1);
-    });
+    }));
   });
 
   it('a filled honeypot (bot) submits nothing', async () => {

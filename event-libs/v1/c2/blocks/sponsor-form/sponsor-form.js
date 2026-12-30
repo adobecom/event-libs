@@ -235,10 +235,13 @@ export default function init(el) {
     } catch (e) {
       status.textContent = config.error || DEFAULT_ERROR;
       status.hidden = false;
-      logError('sponsor-form', 'Lead submission failed', e);
-    } finally {
       submit.disabled = false;
+      logError('sponsor-form', 'Lead submission failed', e);
     }
+  });
+  // The button stays disabled while the next page loads, so a second click can't send the lead twice.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) submit.disabled = false;
   });
   ['input', 'change'].forEach((type) => form.addEventListener(type, () => {
     if (form.dataset.tried) showErrors(form);
