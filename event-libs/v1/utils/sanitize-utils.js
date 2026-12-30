@@ -21,10 +21,9 @@ export function parseRsvpFieldLimit(raw) {
   return undefined;
 }
 
-// Uses the browser's HTML parser so malformed/nested tags are handled correctly.
+// Uses the browser's HTML parser so malformed/nested tags are handled correctly, in a separate
+// document so nothing in the value loads or runs.
 export function stripTags(value) {
   if (!value) return value;
-  const div = document.createElement('div');
-  div.innerHTML = value;
-  return div.textContent ?? '';
+  return new DOMParser().parseFromString(`<body>${value}`, 'text/html').body.textContent;
 }

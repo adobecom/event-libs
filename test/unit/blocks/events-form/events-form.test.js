@@ -2184,6 +2184,18 @@ describe('stripTags', () => {
   it('strips nested tags and event handler attributes', () => {
     expect(stripTags('<a href="x"><img onerror="y">text</a>')).to.equal('text');
   });
+
+  it('keeps spaces, line breaks and special characters', () => {
+    expect(stripTags('  first line\n  R&D <3 "quotes"  ')).to.equal('  first line\n  R&D <3 "quotes"  ');
+  });
+
+  it('does not load or run anything in the value', async () => {
+    window.stripTagsRan = false;
+    stripTags('<img src="data:," onerror="window.stripTagsRan = true">text');
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    expect(window.stripTagsRan).to.be.false;
+    delete window.stripTagsRan;
+  });
 });
 
 // MWPW-210982: consent markup is built from DOM nodes and text, never re-parsed HTML strings.
