@@ -123,7 +123,7 @@ all plugin channels; the current initializer has no general worker-disposal API.
 | --- | --- |
 | `timing=<epoch-ms>` | Position at the supplied time and stop subsequent timer polling. |
 | `servertime=<epoch-ms>` | Start an offset clock at that time and continue advancing/polling. |
-| `avoidStreamEndFlag=true` | Ignore MR overrun/stream-end rules and use timing for those transitions; MR players skip their stream-end listener. |
+| `avoidStreamEndFlag=true` | Ignore MR overrun/stream-end rules and use timing for those transitions; MR players skip their stream-end listener. The Session Guide, Broadcast and homepage cards treat MR sessions as live only during their scheduled time, whatever the stream status says. |
 
 `timing` takes precedence over `servertime`. The legacy camelCase `serverTime` is
 still read when `servertime` is absent, but forwarded links (Broadcast, MPC player
