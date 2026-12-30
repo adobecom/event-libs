@@ -27,7 +27,7 @@ export function federalRootForOrigin(origin) {
     return `https://main--federal--adobecom.aem.${origin.endsWith('.live') ? 'live' : 'page'}`;
   }
   const hasOwnRoot = OWN_ROOT_ORIGINS.includes(origin.replace('.stage', ''))
-    || hostname.endsWith('graybox.adobe.com');
+    || /[.-]graybox\.adobe\.com$/.test(hostname);
   return hasOwnRoot ? origin : PROD_ROOT;
 }
 

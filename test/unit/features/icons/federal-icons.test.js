@@ -63,6 +63,7 @@ describe('federal-icons — federalRootForOrigin', () => {
     ['https://business.stage.adobe.com', 'https://business.stage.adobe.com'],
     ['https://www.adobe.com', 'https://www.adobe.com'],
     ['https://test.business-graybox.adobe.com', 'https://test.business-graybox.adobe.com'],
+    ['https://test.graybox.adobe.com', 'https://test.graybox.adobe.com'],
     ['https://main--da-bacom-events--adobecom.aem.page', 'https://main--federal--adobecom.aem.page'],
     ['https://main--da-events--adobecom.aem.live', 'https://main--federal--adobecom.aem.live'],
     ['http://localhost:3868', 'https://main--federal--adobecom.aem.page'],
