@@ -1,4 +1,5 @@
 import { expect } from '@esm-bundle/chai';
+import sinon from 'sinon';
 
 import {
   logDebug, logInfo, logWarning, logError, logCritical,
@@ -125,5 +126,66 @@ describe('lana-log', () => {
     logInfo('scope', 'b');
     logWarning('scope', 'c');
     calls.forEach((call) => expect(call.options).to.not.have.property('sampleRate'));
+  });
+
+  describe('before the logger loads', () => {
+    let clock;
+    let logger;
+
+    beforeEach(() => {
+      logger = window.lana;
+      delete window.lana;
+      clock = sinon.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    });
+
+    afterEach(() => {
+      window.lana = logger;
+      clock.restore();
+    });
+
+    it('keeps a message and sends it once the logger is there, exactly once', () => {
+      logError('scope', 'early');
+      clock.tick(2000);
+      window.lana = logger;
+      clock.tick(500);
+      expect(calls.map((c) => c.msg.split(' |')[0])).to.deep.equal(['[scope] early']);
+      expect(calls[0].options).to.deep.equal({ tags: 'scope', severity: 'error', sampleRate: 10 });
+      clock.tick(60000);
+      expect(calls).to.have.length(1);
+    });
+
+    it('sends early messages before a later one, without waiting for the next check', () => {
+      logWarning('scope', 'first');
+      logWarning('scope', 'second');
+      window.lana = logger;
+      logWarning('scope', 'third');
+      clock.tick(60000);
+      expect(calls.map((c) => c.msg.split(' |')[0])).to.deep.equal(['[scope] first', '[scope] second', '[scope] third']);
+    });
+
+    it('stops checking after 30 seconds, and still sends the message if another one is logged later', () => {
+      logInfo('scope', 'early');
+      clock.tick(30000);
+      expect(clock.countTimers()).to.equal(0);
+      window.lana = logger;
+      logInfo('scope', 'later');
+      expect(calls.map((c) => c.msg)).to.deep.equal(['[scope] early', '[scope] later']);
+    });
+
+    it('keeps only the first 50 messages', () => {
+      for (let i = 0; i < 60; i += 1) logDebug('scope', `message ${i}`);
+      window.lana = logger;
+      clock.tick(500);
+      expect(calls).to.have.length(50);
+      expect(calls[49].msg).to.equal('[scope] message 49');
+    });
+
+    it('sends a new message even when 50 are still waiting', () => {
+      for (let i = 0; i < 50; i += 1) logDebug('scope', `message ${i}`);
+      window.lana = logger;
+      logCritical('scope', 'late');
+      expect(calls).to.have.length(51);
+      expect(calls[50].msg).to.include('[scope] late');
+    });
   });
 });
