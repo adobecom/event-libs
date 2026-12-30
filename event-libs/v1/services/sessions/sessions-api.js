@@ -489,14 +489,12 @@ async function fetchEslSessions(eventId, { useSavedCopy = false } = {}) {
       logWarning('sessions-api', `session catalog fetch failed for event ${eventId}`, res);
       throw new Error(`ESL sessions fetch failed for event ${eventId}: ${res.status}`);
     }
-    let payload;
     try {
-      payload = await readCatalog(url, res);
+      return await readCatalog(url, res, mapEslPayloadToRawSessions);
     } catch (err) {
       if (timeoutMessage) throw timedOut();
       throw err;
     }
-    return mapEslPayloadToRawSessions(payload);
   } finally {
     clearTimeout(timer);
   }

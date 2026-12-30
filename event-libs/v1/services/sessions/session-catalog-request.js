@@ -26,9 +26,10 @@ async function saveCatalog(url, response) {
   if (!modified || saved?.headers.get('last-modified') !== modified) await cache.put(url, response);
 }
 
-// Reads the response and saves a copy, but only if it has sessions: a broken answer must not replace a
-// good copy. Storage can be full, blocked or missing; the page works without a saved copy.
-export async function readCatalog(url, response) {
+// Returns the sessions that `toSessions` finds in the response, and saves a copy only if there are any:
+// a broken answer must not replace a good copy. Storage can be full, blocked or missing; the page works
+// without a saved copy.
+export async function readCatalog(url, response, toSessions) {
   const notSaved = (error) => logDebug('sessions-api', 'could not save the session catalog', error);
   let copy;
   try {
@@ -36,9 +37,9 @@ export async function readCatalog(url, response) {
   } catch (error) {
     notSaved(error);
   }
-  const catalog = await response.json();
-  if (copy && catalog?.sessions?.length) saveCatalog(url, copy).catch(notSaved);
-  return catalog;
+  const sessions = toSessions(await response.json());
+  if (copy && sessions.length) saveCatalog(url, copy).catch(notSaved);
+  return sessions;
 }
 
 export async function readSavedCatalog(url) {

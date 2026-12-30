@@ -72,7 +72,8 @@ describe('session-store: saved session catalog', () => {
   it('never replaces it with a broken answer', async () => {
     const headers = { 'last-modified': 'Wed, 09 Dec 2026 10:00:00 GMT' };
     const cutOff = JSON.stringify(catalog('Third')).slice(0, -20);
-    for (const body of ['<html></html>', 'null', '{}', '{"sessions":[]}', cutOff]) {
+    const noFormat = '{"sessions":[{"sessionId":"s-1"}]}';
+    for (const body of ['<html></html>', 'null', '{}', '{"sessions":[]}', '{"sessions":[null]}', noFormat, cutOff]) {
       answer = () => new Response(body, { headers });
       // eslint-disable-next-line no-await-in-loop
       await fetchSessions('event-saved').catch(() => {});
