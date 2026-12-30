@@ -69,7 +69,7 @@ export function deriveSessionState(session, liveStreamActiveIds, nowMs) {
 
 // Only MR sessions past their start time and active in the MR API.
 export function isInLiveNow(session, liveStreamActiveIds, nowMs) {
-  if (!session.mrStreamId || nowMs < Date.parse(session.startTimeUtc)) return false;
+  if (!session.mrStreamId || !(nowMs >= Date.parse(session.startTimeUtc))) return false;
   if (shouldAvoidStreamEnd()) return nowMs <= Date.parse(session.endTimeUtc);
   return liveStreamActiveIds.has(session.mrStreamId);
 }
@@ -90,8 +90,10 @@ export function isBroadcastEligible(session) {
 
 export function buildWatchUrl(path, sessionId, nowMs = getNowMs()) {
   if (!path) return '';
+  // Testing parameters carry over, so the next page shows the session in the same state.
   const serverTime = getServerTimeParam();
-  if (!sessionId && !serverTime) return path;
+  const avoidStreamEnd = shouldAvoidStreamEnd();
+  if (!sessionId && !serverTime && !avoidStreamEnd) return path;
 
   const hashIndex = path.indexOf('#');
   const hash = hashIndex < 0 ? '' : path.slice(hashIndex);
@@ -101,6 +103,7 @@ export function buildWatchUrl(path, sessionId, nowMs = getNowMs()) {
   const params = new URLSearchParams(queryIndex < 0 ? '' : href.slice(queryIndex + 1));
   if (sessionId) params.set('watch', sessionId);
   if (serverTime) setServerTimeParam(params, String(nowMs));
+  if (avoidStreamEnd) params.set('avoidStreamEndFlag', 'true');
   return `${base}?${params}${hash}`;
 }
 

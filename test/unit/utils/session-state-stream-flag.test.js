@@ -1,5 +1,5 @@
 import { expect } from '@esm-bundle/chai';
-import { deriveSessionState, isInLiveNow } from '../../../event-libs/v1/utils/session-state.js';
+import { buildWatchUrl, deriveSessionState, isInLiveNow } from '../../../event-libs/v1/utils/session-state.js';
 import {
   liveSessions, onDemandSessions, upcomingSessions,
 } from '../../../event-libs/v1/c2/blocks/sessions-guide/utils/session-filters.js';
@@ -25,6 +25,13 @@ describe('MobileRider sessions with the QA stream flag', () => {
     expect(deriveSessionState(session, ON, AFTER)).to.equal('live');
     expect(isInLiveNow(session, OFF, DURING)).to.be.false;
     expect(isInLiveNow(session, ON, AFTER)).to.be.true;
+  });
+
+  it('keeps the flag in Watch links, so the next page shows the same state', () => {
+    expect(buildWatchUrl('/broadcast', 's-1')).to.equal('/broadcast?watch=s-1');
+    window.history.replaceState(null, '', '/sessions?avoidStreamEndFlag=true');
+    expect(buildWatchUrl('/broadcast', 's-1')).to.equal('/broadcast?watch=s-1&avoidStreamEndFlag=true');
+    expect(buildWatchUrl('/home#video')).to.equal('/home?avoidStreamEndFlag=true#video');
   });
 
   [['on', ON], ['off', OFF]].forEach(([label, streams]) => {
