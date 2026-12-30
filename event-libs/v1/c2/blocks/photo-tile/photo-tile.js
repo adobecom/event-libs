@@ -1,5 +1,5 @@
 import loadMiloC2Block from '../../utils/milo-c2-block.js';
-import { onElementDetached } from '../../utils/video-session.js';
+import { onElementDetached } from '../../utils/element-detached.js';
 
 const STACKED_VARIANTS = ['media-natural', 'media-portrait', 'featured', 'featured-stacked'];
 

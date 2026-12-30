@@ -1,5 +1,5 @@
 import { createTag } from '../../../utils/utils.js';
-import { onElementDetached } from '../../utils/video-session.js';
+import { onElementDetached } from '../../utils/element-detached.js';
 
 export const TRAVEL = 364;
 export const COLUMN_MOTION = [[0, -1], [-TRAVEL, 1], [0.3 * TRAVEL, -1]];

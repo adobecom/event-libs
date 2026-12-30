@@ -69,9 +69,9 @@ Pretty-printed multi-line JSON can be corrupted by DA's metadata-cell joining.
 Saving the library alone does not alter page metadata.
 
 [tier-1-event-config.js](../../event-libs/v1/utils/tier-1-event-config.js) provides
-the page-level singleton; `decorateEvent()` initializes it and `session-store.js`
-ahead of blocks when metadata is present. Blocks also call the idempotent
-initializers where needed. These consumers are already wired in current code,
+the page-level singleton; `decorateEvent()` initializes it ahead of blocks when
+metadata is present, and loads `session-store.js` in the background. Blocks also
+call the idempotent initializers where needed. These consumers are already wired in current code,
 despite older README/handoff text calling the consuming-side work still open.
 Event-ID mismatch warnings are authoring diagnostics, not validation that blocks
 execution: keep copied Global and component configs matched to the page's event.

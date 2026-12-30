@@ -30,7 +30,6 @@ import {
 import { massageMetadata } from './date-time-helper.js';
 import { logDebug, logWarning, logError } from './lana-log.js';
 import { hydrateBlocks } from '../hydrate/hydrate.js';
-import { initSessionState } from './session-store.js';
 import { initTierOneEventConfig } from './tier-1-event-config.js';
 import { seedYouTubeForLaunch } from '../c2/utils/youtube-launch-seed.js';
 import routeSummitBlocks from '../c2/utils/summit-blocks.js';
@@ -1255,6 +1254,17 @@ export function applyAreaTheme(area = document) {
   }
 }
 
+// Loaded on demand: a static import would add all the session code to every event page. It starts
+// right away, not after the first paint, because live pages need the session catalog early.
+async function startSessionState() {
+  try {
+    const { initSessionState } = await import('./session-store.js');
+    initSessionState();
+  } catch (error) {
+    logError('decorate,session-state', 'session state failed to start', error);
+  }
+}
+
 export function decorateEvent(parent) {
   hydrateBlocks(parent);
 
@@ -1265,12 +1275,11 @@ export function decorateEvent(parent) {
     return;
   }
 
-  // Bootstraps Tier 1 Event Configurator output + shared session state ahead of any
-  // block's own init().
-  const tierOneEventConfig = getMetadata('tier-1-event-config');
-  if (tierOneEventConfig) {
+  // Tier 1 config is ready before any block's own init(). Session state may not be, so a block that
+  // needs it calls initSessionState() itself.
+  if (getMetadata('tier-1-event-config')) {
     initTierOneEventConfig();
-    initSessionState();
+    startSessionState();
   }
   if (!getMetadata('event-id')) return;
 

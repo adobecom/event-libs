@@ -45,6 +45,7 @@ if (isPreviewOrDevHost || getEventServiceEnv()?.name !== 'prod') {
 
 let initialized = false;
 let eventApiConfig = null;
+let invalidConfigLogged = false;
 let myDataAttempted = false;
 let realAuthConfirmed = false;
 let rfAuthToken = null;
@@ -288,10 +289,6 @@ async function loadSessions(attempt = 0) {
   }
 }
 
-export function getEventApiConfig() {
-  return eventApiConfig;
-}
-
 // Lets any block open Session Guide straight to a detail view. No-ops if not mounted on the page.
 export function openSessionGuideDetail(sessionId) {
   sessionGuideRequest.value = { sessionId };
@@ -309,24 +306,17 @@ function parseTierOneEventConfig() {
   try {
     return JSON.parse(raw);
   } catch (err) {
-    logError('session-store,tier-1-event-config', 'invalid tier-1-event-config JSON', err);
+    // Once per page: the live-status poller asks for the config again on every poll.
+    if (!invalidConfigLogged) logError('session-store,tier-1-event-config', 'invalid tier-1-event-config JSON', err);
+    invalidConfigLogged = true;
     return null;
   }
 }
 
-// Idempotent; no-ops after the first success and when the metadata is absent.
-export function initSessionState() {
-  if (initialized) return;
+function readEventApiConfig() {
   const tierOneConfig = parseTierOneEventConfig();
-  if (!tierOneConfig) {
-    // eslint-disable-next-line no-console
-    console.warn('[session-store] initialization skipped: tier-1-event-config metadata is missing or invalid');
-    logWarning('session-store,init', 'initialization skipped: tier-1-event-config metadata is missing or invalid');
-    return;
-  }
-  initialized = true;
-
-  eventApiConfig = {
+  if (!tierOneConfig) return null;
+  return {
     apiUrl: tierOneConfig.rfApiUrl || defaultRfApiUrlForEnv(),
     // The config's own eventId is the source of truth; page metadata is only a fallback.
     eventId: tierOneConfig.eventId || getMetadata('event-id'),
@@ -337,6 +327,25 @@ export function initSessionState() {
     autoCreateRfAttendee: tierOneConfig.autoCreateRfAttendee === true,
     mrEnv: deriveMrEnv(),
   };
+}
+
+// Reads the page's config on first use, so callers don't depend on initSessionState() having run.
+// Must not write to signals: the Session Guide calls it inside a computed, where that throws.
+export function getEventApiConfig() {
+  if (!eventApiConfig) eventApiConfig = readEventApiConfig();
+  return eventApiConfig;
+}
+
+// Idempotent; no-ops after the first success and when the metadata is absent.
+export function initSessionState() {
+  if (initialized) return;
+  if (!getEventApiConfig()) {
+    // eslint-disable-next-line no-console
+    console.warn('[session-store] initialization skipped: tier-1-event-config metadata is missing or invalid');
+    logWarning('session-store,init', 'initialization skipped: tier-1-event-config metadata is missing or invalid');
+    return;
+  }
+  initialized = true;
 
   if (!eventApiConfig.eventId) {
     // eslint-disable-next-line no-console

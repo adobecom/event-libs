@@ -9,16 +9,18 @@ This doc shows how.
 
 | Module | Exports | Use for |
 |---|---|---|
-| `event-libs/v1/utils/session-store.js` | Signals: `sessions`, `sessionsStatus`, `liveStreamActiveIds`, `favorited`, `scheduled`, `auth`, `pendingActions`. Function: `getEventApiConfig()` | Reading state |
+| `event-libs/v1/utils/session-store.js` | Signals: `sessions`, `sessionsStatus`, `liveStreamActiveIds`, `favorited`, `scheduled`, `auth`, `pendingActions`. Functions: `initSessionState()`, `getEventApiConfig()` | Starting and reading state |
 | `event-libs/v1/services/sessions/action-feedback.js` | `toggleScheduleWithFeedback(session, opts)`, `toggleFavoriteWithFeedback(session, opts)` | Mutating state (recommended — includes the auth gate, conflict detection, and toast feedback) |
 | `event-libs/v1/services/sessions/session-actions.js` | `toggleScheduleAction(session, opts)`, `toggleFavoriteAction(session)`, `SessionActionError` | Lower-level mutations, only if you need custom feedback UI instead of the shared toast/modal |
 | `event-libs/v1/features/toast/toast.js` | `showToast(opts)`, `hideToast()` | Any ad-hoc feedback message |
 | `event-libs/v1/features/conflict-modal/conflict-modal.js` | `showConflictModal(opts)`, `hideConflictModal()` | Custom conflict flows outside schedule/favorite |
 
-## Prerequisite: the store has to be bootstrapped
+## Prerequisite: the store has to be started
 
-`initSessionState()` is called automatically from `decorateEvent()`, before any block's own
-`init()` runs — you never call it yourself. It's a no-op unless the page has:
+Call `initSessionState()` at the top of your block's `init()`. It's safe to call more than once:
+only the first call starts anything. `decorateEvent()` also starts the store, but it loads the code
+in the background, so it may not have finished by then. The call does nothing (apart from logging a
+warning) unless the page has:
 
 ```html
 <meta name="tier-1-event-config" content='{"rfApiUrl":"...","rfProfileId":"..."}'>
@@ -26,6 +28,8 @@ This doc shows how.
 
 Without that, every signal stays at its default (`sessions.value` is `[]`, `auth.value.isLoggedIn`
 is `null`, etc.) — reads won't throw, but nothing populates.
+
+`getEventApiConfig()` works at any time, because it only reads that metadata.
 
 ## Reading state
 
@@ -56,9 +60,10 @@ do internally.
 
 ```javascript
 import { createTag } from '../../utils/utils.js';
-import { favorited } from '../../utils/session-store.js';
+import { favorited, initSessionState } from '../../utils/session-store.js';
 
 export default async function init(el) {
+  initSessionState();
   const badge = createTag('span', { class: 'favorites-count' }, '', { parent: el });
   favorited.subscribe((ids) => { badge.textContent = ids.size; });
 }

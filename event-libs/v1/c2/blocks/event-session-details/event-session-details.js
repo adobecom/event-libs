@@ -7,7 +7,7 @@ import { renderQuickFacts } from './quick-facts.js';
 import { renderShare } from './share.js';
 import { renderFavorite } from './favorite.js';
 import { mountSessionState, readStatusLabels } from './session-state-view.js';
-import { onElementDetached } from '../../utils/video-session.js';
+import { onElementDetached } from '../../utils/element-detached.js';
 
 export default async function init(el) {
   const background = readBackgroundConfig(el);

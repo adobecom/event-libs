@@ -8,6 +8,10 @@ import {
 } from '../../services/sessions/poller.js';
 import { logError } from '../../utils/lana-log.js';
 
+// Moved to its own file. Keep this for one release: a block that the browser saved before the release
+// still imports it from here.
+export { onElementDetached } from './element-detached.js';
+
 export const VIDEO_LAYOUT_DECISION_KEY = 'videoLayoutDecision';
 
 export const VIDEO_PLAYABLE_KEY = 'videoPlayable';
@@ -95,33 +99,6 @@ export function saveVideoProgress(sessionId, secondsWatched, length = null, scop
     completed: Boolean(resolvedLength && secondsWatched >= resolvedLength),
   };
   writeJsonToStorage(PROGRESS_STORAGE_KEY, progressBySession, scope);
-}
-
-const detachWatchers = new Set();
-let detachObserver = null;
-export function onElementDetached(element, teardown) {
-  const watcher = { element, teardown };
-  detachWatchers.add(watcher);
-
-  if (!detachObserver) {
-    detachObserver = new MutationObserver(() => {
-      detachWatchers.forEach((w) => {
-        if (w.element.isConnected) return;
-        detachWatchers.delete(w);
-        try {
-          w.teardown();
-        } catch (error) {
-          logError('video-session', 'element-detached teardown failed', error);
-        }
-      });
-      if (detachWatchers.size === 0) {
-        detachObserver.disconnect();
-        detachObserver = null;
-      }
-    });
-    detachObserver.observe(document.body, { childList: true, subtree: true });
-  }
-  return watcher;
 }
 
 export function findEmbeddableVideos(sessionTimes) {
