@@ -68,7 +68,7 @@ describe('session-details favorite', () => {
       if (String(url).includes('session-catalog')) await new Promise(() => {});
       return new Response('{"responseCode":"0"}');
     });
-    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event' }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfProfileId: 'test-profile' }));
     setMetadata('session-id', 'sid');
     sessions.value = [{ id: 'sid' }];
     const btn = renderFavorite();
