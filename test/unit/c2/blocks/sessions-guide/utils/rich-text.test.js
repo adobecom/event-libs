@@ -39,6 +39,22 @@ describe('sessions-guide/utils/rich-text', () => {
       expect(window.pwned).to.be.undefined;
     });
 
+    it('drops an unknown tag but keeps the words in and after it', () => {
+      expect(sanitizedRichText('<p>Use the <sp-button> component, then publish.</p>')).to.equal('<p>Use the  component, then publish.</p>');
+      expect(sanitizedRichText('<p>Was <del>10:00</del>, now <ins>11:00</ins></p>')).to.equal('<p>Was 10:00, now 11:00</p>');
+      expect(sanitizedRichText('<section><p>Legal.</p></section>')).to.equal('<p>Legal.</p>');
+    });
+
+    it('drops the contents of tags that hold no text for the reader', () => {
+      const out = sanitizedRichText('<p>Legal.</p><style>p { color: red; }</style><svg><title>Icon</title></svg><custom-tag><script>window.pwned = true;</script></custom-tag>');
+      expect(out).to.equal('<p>Legal.</p>');
+    });
+
+    it('keeps the space in an empty bold tag, and phone links', () => {
+      expect(sanitizedRichText('<p>Read the<b> </b>terms</p>')).to.equal('<p>Read the terms</p>');
+      expect(sanitizedRichText('<a href="tel:+18005551234">Call</a>')).to.include('href="tel:+18005551234"');
+    });
+
     it('strips inline event handlers', () => {
       const out = sanitizedRichText('<p onclick="window.pwned = true">Legal.</p>');
       expect(out).to.include('Legal.');
