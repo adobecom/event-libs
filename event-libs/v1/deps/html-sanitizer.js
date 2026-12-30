@@ -166,7 +166,7 @@ const HtmlSanitizer = new (function handSanitizer() {
         }
       } else {
         newNode = doc.createDocumentFragment();
-        if (node.nodeType === Node.ELEMENT_NODE && !dropContentTags.includes(node.tagName.toUpperCase())) {
+        if (node.nodeType === Node.ELEMENT_NODE && !dropContentTags.includes(String(node.tagName).toUpperCase())) {
           for (let i = 0; i < node.childNodes.length; i += 1) {
             newNode.appendChild(makeSanitizedCopy(node.childNodes[i]));
           }
@@ -178,7 +178,7 @@ const HtmlSanitizer = new (function handSanitizer() {
     const resultElement = makeSanitizedCopy(doc.body);
 
     return resultElement.innerHTML
-      .replace(/<br[^>]*>(\S)/g, '<br>\n$1')
+      .replace(/<br>(\S)/g, '<br>\n$1')
       .replace(/div><div/g, 'div>\n<div'); // replace is just for cleaner code
   };
 

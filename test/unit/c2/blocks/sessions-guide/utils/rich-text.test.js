@@ -55,6 +55,10 @@ describe('sessions-guide/utils/rich-text', () => {
       expect(sanitizedRichText('<a href="tel:+18005551234">Call</a>')).to.include('href="tel:+18005551234"');
     });
 
+    it('drops a form whose field is named like a DOM property, without throwing', () => {
+      expect(sanitizedRichText('<p>Legal.</p><form><input name="tagName"></form>')).to.include('<p>Legal.</p>');
+    });
+
     it('strips inline event handlers', () => {
       const out = sanitizedRichText('<p onclick="window.pwned = true">Legal.</p>');
       expect(out).to.include('Legal.');
