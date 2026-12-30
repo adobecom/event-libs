@@ -46,6 +46,8 @@ const OPT_IN = { name: 'promo_email', legend: 'Would you like to receive email u
 const HONEYPOT = 'htitle';
 const SUBSCRIBE_URL = 'https://www.adobe.com/api2/subscribe_v1';
 const DEFAULT_ERROR = 'There was a problem submitting your data. Please try again later.';
+const LEAD_TIMEOUT_MS = 30000;
+const SUBSCRIBE_TIMEOUT_MS = 5000;
 
 export const env = {
   navigate: (url) => window.location.assign(url),
@@ -147,14 +149,26 @@ export function payloadOf(form, eventHost) {
   };
 }
 
+async function withTimeout(timeoutMs, request) {
+  // Not AbortSignal.timeout(): it's Safari 16+ and throws on older browsers.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error(`No answer after ${timeoutMs}ms`)), timeoutMs);
+  try {
+    return await request(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function subscribe(email, config, consent) {
   if (!config.subscription) return;
   try {
-    const response = await fetch(SUBSCRIBE_URL, {
+    const response = await withTimeout(SUBSCRIBE_TIMEOUT_MS, (signal) => fetch(SUBSCRIBE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
       body: JSON.stringify({ email, sname: config.subscription, consent_notice: consent?.innerHTML || '', current_url: window.location.href }),
-    });
+      signal,
+    }));
     if (!response.ok) logError('sponsor-form', 'Subscription request failed', response);
   } catch (e) {
     logError('sponsor-form', 'Subscription request failed', e);
@@ -162,9 +176,11 @@ async function subscribe(email, config, consent) {
 }
 
 async function sendLead(payload, config) {
-  const res = await fetch(config.endpoint, { method: 'POST', body: new URLSearchParams(payload) });
-  const data = await res.json();
-  return res.ok && data.eventhost === config['event-host'];
+  return withTimeout(LEAD_TIMEOUT_MS, async (signal) => {
+    const res = await fetch(config.endpoint, { method: 'POST', body: new URLSearchParams(payload), signal });
+    const data = await res.json();
+    return res.ok && data.eventhost === config['event-host'];
+  });
 }
 
 export default function init(el) {
@@ -212,19 +228,20 @@ export default function init(el) {
         return;
       }
       const payload = payloadOf(form, config['event-host']);
+      if (!await sendLead(payload, config)) throw new Error('unexpected response');
+      // After the lead, so a slow or failing newsletter request can't lose it.
       if (payload.promo_email === 'Yes') await subscribe(payload.email, config, config.consent ? form.querySelector('.sponsor-form-consent') : null);
-      if (await sendLead(payload, config)) {
-        env.navigate(config.redirect);
-        return;
-      }
-      throw new Error('unexpected response');
+      env.navigate(config.redirect);
     } catch (e) {
       status.textContent = config.error || DEFAULT_ERROR;
       status.hidden = false;
-      logError('sponsor-form', 'Lead submission failed', e);
-    } finally {
       submit.disabled = false;
+      logError('sponsor-form', 'Lead submission failed', e);
     }
+  });
+  // The button stays disabled while the next page loads, so a second click can't send the lead twice.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) submit.disabled = false;
   });
   ['input', 'change'].forEach((type) => form.addEventListener(type, () => {
     if (form.dataset.tried) showErrors(form);

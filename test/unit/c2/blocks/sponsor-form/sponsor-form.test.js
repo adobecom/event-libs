@@ -116,22 +116,22 @@ describe('C2 sponsor-form', () => {
     expect(el.querySelector('.sponsor-form-status').hidden).to.be.false;
   });
 
-  it('live: subscribes on opt-in, then posts the lead as the source does and redirects', async () => {
+  it('live: posts the lead as the source does, then subscribes on opt-in and redirects', async () => {
     live.returns(true);
     const fetchStub = sinon.stub(window, 'fetch');
-    fetchStub.onFirstCall().resolves(new Response('{"successful":true}', { status: 200 }));
-    fetchStub.onSecondCall().resolves(new Response('{"eventhost":"HOSTKEY"}', { status: 200 }));
+    fetchStub.onFirstCall().resolves(new Response('{"eventhost":"HOSTKEY"}', { status: 200 }));
+    fetchStub.onSecondCall().resolves(new Response('{"successful":true}', { status: 200 }));
     fill(el, { ...valid, company_type: 'Agency' });
     fill(el, { area_of_expertise: 'Design' });
     el.querySelector('[name="promo_email"][value="Yes"]').checked = true;
     await submit(el);
     await new Promise((r) => { setTimeout(r, 0); });
-    expect(fetchStub.firstCall.args[0]).to.equal('https://www.adobe.com/api2/subscribe_v1');
-    const sub = JSON.parse(fetchStub.firstCall.args[1].body);
+    expect(fetchStub.secondCall.args[0]).to.equal('https://www.adobe.com/api2/subscribe_v1');
+    const sub = JSON.parse(fetchStub.secondCall.args[1].body);
     expect(sub).to.include({ email: 'jane@example.com', sname: 'promolist' });
     expect(sub.consent_notice).to.contain('Adobe family');
-    expect(fetchStub.secondCall.args[0]).to.equal('https://lead.example/sponsorsummit');
-    const lead = Object.fromEntries(fetchStub.secondCall.args[1].body);
+    expect(fetchStub.firstCall.args[0]).to.equal('https://lead.example/sponsorsummit');
+    const lead = Object.fromEntries(fetchStub.firstCall.args[1].body);
     expect(lead).to.deep.equal({
       eventhost: 'HOSTKEY', first_name: 'Jane', last_name: 'Doe', title: 'CMO', email: 'jane@example.com', phone: '555 0100',
       company: 'Example', company_type: 'Agency', area_of_expertise: 'Design', how_did_you_hear_about_event: 'Summit website',
@@ -150,6 +150,67 @@ describe('C2 sponsor-form', () => {
     expect(fetchStub.callCount).to.equal(1);
     expect(navigate.called).to.be.false;
     expect(el.querySelector('.sponsor-form-status').hidden).to.be.false;
+  });
+
+  describe('live: slow or failing requests', () => {
+    const LEAD_OK = () => new Response('{"eventhost":"HOSTKEY"}', { status: 200 });
+    // Never answers, but rejects when aborted, as a real request does.
+    const hang = (url, { signal }) => new Promise((resolve, reject) => {
+      signal?.addEventListener('abort', () => reject(signal.reason));
+    });
+    // Answers right away, but its body never arrives.
+    const stall = async (url, options) => ({ ok: true, json: () => hang(url, options) });
+    const optIn = () => {
+      live.returns(true);
+      fill(el, valid);
+      el.querySelector('[name="promo_email"][value="Yes"]').checked = true;
+    };
+    let clock;
+
+    beforeEach(() => { clock = sinon.useFakeTimers(); });
+
+    [
+      ['hangs', hang],
+      ['fails', () => Promise.reject(new TypeError('Failed to fetch'))],
+      ['is rejected', async () => new Response('', { status: 500 })],
+    ].forEach(([what, answer]) => it(`sends the lead and redirects when the newsletter request ${what}`, async () => {
+      const fetchStub = sinon.stub(window, 'fetch').callsFake((url, options) => (
+        url === 'https://lead.example/sponsorsummit' ? Promise.resolve(LEAD_OK()) : answer(url, options)));
+      optIn();
+      el.querySelector('button[type="submit"]').click();
+      await clock.tickAsync(5000);
+      expect(fetchStub.args.map(([url]) => url)).to.deep.equal(['https://lead.example/sponsorsummit', 'https://www.adobe.com/api2/subscribe_v1']);
+      expect(navigate.calledOnceWith('/drafts/summit/become-a-sponsor/thank-you')).to.be.true;
+      expect(el.querySelector('.sponsor-form-status').hidden).to.be.true;
+    }));
+
+    it('sends the lead once when the visitor clicks again while the next page loads, and allows it after going back', async () => {
+      const fetchStub = sinon.stub(window, 'fetch').callsFake(async () => LEAD_OK());
+      optIn();
+      const button = el.querySelector('button[type="submit"]');
+      button.click();
+      await clock.tickAsync(100);
+      expect(navigate.calledOnce).to.be.true;
+      button.click();
+      await clock.tickAsync(100);
+      expect(fetchStub.args.filter(([url]) => url === 'https://lead.example/sponsorsummit')).to.have.length(1);
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      expect(button.disabled).to.be.false;
+    });
+
+    [['hangs', hang], ['answers but never finishes', stall]].forEach(([what, answer]) => it(`shows the error and allows another try when the lead request ${what}, without subscribing`, async () => {
+      const fetchStub = sinon.stub(window, 'fetch').callsFake(answer);
+      optIn();
+      const button = el.querySelector('button[type="submit"]');
+      button.click();
+      await clock.tickAsync(29000);
+      expect(button.disabled).to.be.true;
+      await clock.tickAsync(1000);
+      expect(button.disabled).to.be.false;
+      expect(el.querySelector('.sponsor-form-status').hidden).to.be.false;
+      expect(navigate.called).to.be.false;
+      expect(fetchStub.callCount).to.equal(1);
+    }));
   });
 
   it('a filled honeypot (bot) submits nothing', async () => {
