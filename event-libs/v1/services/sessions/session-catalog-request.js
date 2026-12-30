@@ -17,25 +17,38 @@ export async function getSessionCatalogRequestOptions() {
 // Our own copy of the last catalog, for when the service is down. The browser's copy isn't enough: it
 // drops it when a request times out or the service answers with an error.
 const SAVED_CATALOGS = 'event-libs-session-catalog';
+export const SAVED_CATALOG_TIMEOUT_MS = 3000;
 
-// Call it before reading the response's body. Storage can be full, blocked or missing; the page works
-// without a saved copy.
-export async function saveCatalog(url, response) {
+async function saveCatalog(url, response) {
+  const modified = response.headers.get('last-modified');
+  const cache = await caches.open(SAVED_CATALOGS);
+  const saved = await cache.match(url, { ignoreVary: true });
+  if (!modified || saved?.headers.get('last-modified') !== modified) await cache.put(url, response);
+}
+
+// Reads the response and saves a copy, but only if it has sessions: a broken answer must not replace a
+// good copy. Storage can be full, blocked or missing; the page works without a saved copy.
+export async function readCatalog(url, response) {
+  const notSaved = (error) => logDebug('sessions-api', 'could not save the session catalog', error);
+  let copy;
   try {
-    const copy = response.clone();
-    const modified = copy.headers.get('last-modified');
-    const cache = await caches.open(SAVED_CATALOGS);
-    const saved = await cache.match(url, { ignoreVary: true });
-    if (!modified || saved?.headers.get('last-modified') !== modified) await cache.put(url, copy);
+    copy = response.clone();
   } catch (error) {
-    logDebug('sessions-api', 'could not save the session catalog', error);
+    notSaved(error);
   }
+  const catalog = await response.json();
+  if (copy && catalog?.sessions?.length) saveCatalog(url, copy).catch(notSaved);
+  return catalog;
 }
 
 export async function readSavedCatalog(url) {
-  try {
+  const read = async () => {
     const cache = await caches.open(SAVED_CATALOGS);
-    return await (await cache.match(url, { ignoreVary: true }))?.json() ?? null;
+    return (await cache.match(url, { ignoreVary: true }))?.json();
+  };
+  const giveUp = new Promise((resolve) => { setTimeout(resolve, SAVED_CATALOG_TIMEOUT_MS); });
+  try {
+    return await Promise.race([read(), giveUp]) ?? null;
   } catch (error) {
     logDebug('sessions-api', 'could not read the saved session catalog', error);
     return null;

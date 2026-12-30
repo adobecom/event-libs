@@ -2,7 +2,7 @@ import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
 import { setMetadata } from '../../../event-libs/v1/utils/utils.js';
 import { fetchSessions } from '../../../event-libs/v1/services/sessions/sessions-api.js';
-import { readSavedCatalog } from '../../../event-libs/v1/services/sessions/session-catalog-request.js';
+import { readSavedCatalog, SAVED_CATALOG_TIMEOUT_MS } from '../../../event-libs/v1/services/sessions/session-catalog-request.js';
 
 // Fresh module instance per file: session-store.js keeps module-level state.
 const {
@@ -22,8 +22,8 @@ const catalog = (title) => ({
 });
 
 // Real time, because the storage calls don't advance with fake timers.
-async function waitFor(predicate) {
-  for (let i = 0; i < 60 && !(await predicate()); i += 1) {
+async function waitFor(predicate, tries = 60) {
+  for (let i = 0; i < tries && !(await predicate()); i += 1) {
     // eslint-disable-next-line no-await-in-loop
     await new Promise((resolve) => { const id = setInterval(() => { clearInterval(id); resolve(); }, 50); });
   }
@@ -67,6 +67,33 @@ describe('session-store: saved session catalog', () => {
     await fetchSessions('event-saved');
     await waitFor(async () => (await savedTitle()) === 'Second');
     expect(await savedTitle()).to.equal('Second');
+  });
+
+  it('never replaces it with a broken answer', async () => {
+    const headers = { 'last-modified': 'Wed, 09 Dec 2026 10:00:00 GMT' };
+    const cutOff = JSON.stringify(catalog('Third')).slice(0, -20);
+    for (const body of ['<html></html>', 'null', '{}', '{"sessions":[]}', cutOff]) {
+      answer = () => new Response(body, { headers });
+      // eslint-disable-next-line no-await-in-loop
+      await fetchSessions('event-saved').catch(() => {});
+      // eslint-disable-next-line no-await-in-loop
+      await waitFor(async () => (await savedTitle()) !== 'Second', 4);
+      // eslint-disable-next-line no-await-in-loop
+      expect(await savedTitle(), body).to.equal('Second');
+    }
+  });
+
+  it('gives up on storage that never answers', async () => {
+    const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const open = sinon.stub(caches, 'open').returns(new Promise(() => {}));
+    try {
+      const saved = readSavedCatalog(catalogUrl);
+      clock.tick(SAVED_CATALOG_TIMEOUT_MS);
+      expect(await saved).to.equal(null);
+    } finally {
+      open.restore();
+      clock.restore();
+    }
   });
 
   it('shows it when the service keeps answering with an error', async () => {

@@ -1,4 +1,4 @@
-import { getSessionCatalogRequestOptions, readSavedCatalog, saveCatalog } from './session-catalog-request.js';
+import { getSessionCatalogRequestOptions, readSavedCatalog, readCatalog } from './session-catalog-request.js';
 import {
   getEventServiceEnv, getEventConfig, normalizeMultilineText, htmlToPlainText,
 } from '../../utils/utils.js';
@@ -489,10 +489,9 @@ async function fetchEslSessions(eventId, { useSavedCopy = false } = {}) {
       logWarning('sessions-api', `session catalog fetch failed for event ${eventId}`, res);
       throw new Error(`ESL sessions fetch failed for event ${eventId}: ${res.status}`);
     }
-    saveCatalog(url, res);
     let payload;
     try {
-      payload = await res.json();
+      payload = await readCatalog(url, res);
     } catch (err) {
       if (timeoutMessage) throw timedOut();
       throw err;
