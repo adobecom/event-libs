@@ -221,17 +221,16 @@ change to the test).
 
 **Fix:** confirm the scoping with Kat.
 
-## 10. Broadcast URL is a hardcoded fallback
+## 10. Broadcast URL is a hardcoded fallback on MAX pages
 
-**Files:** `session-state-view.js` (`BROADCAST_URL`)
+**Files:** `session-state-view.js` (`MAX_BROADCAST_URL`)
 
-**Impact:** the live "Watch now" destination resolves through `getWatchDestination()`,
-which currently returns a generic path; `BROADCAST_URL`
-(`https://www.adobe.com/max/2026/broadcast.html`) is the fallback when it yields nothing.
-A hardcoded event URL in a shared library will go stale.
+**Impact:** the live "Watch now" destination comes from `getWatchDestination()`, then from the event
+config's `broadcastPath`. On MAX pages, `MAX_BROADCAST_URL`
+(`https://www.adobe.com/max/2026/broadcast.html`) stands in when both are empty, and will go stale
+after MAX 2026. On any other event the button is left out.
 
-**Fix:** Daniel is sourcing the real URL from config inside `getWatchDestination()`; remove
-the fallback once that lands.
+**Fix:** remove the constant once MAX's config authors `broadcastPath`.
 
 ## 11. Authored backgrounds can create contrast failures
 

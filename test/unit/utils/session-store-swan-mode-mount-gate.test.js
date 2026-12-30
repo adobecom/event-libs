@@ -72,7 +72,7 @@ describe('session-store: mountNotificationWidget is only ever attempted in feds 
 
   it('never mounts the bell in unc mode, even with a real placeholder and gnav-notifications=on present', async () => {
     setMeta('swan-notifications', 'unc');
-    setMetadata('tier-1-event-config', JSON.stringify({}));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event' }));
     initSessionState();
     await loginAndSettle();
     expect(mountPoint.querySelector('.swan-notif')).to.equal(null);

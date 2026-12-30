@@ -46,7 +46,7 @@ describe('session-state-demo block', () => {
   before(async () => {
     const realFetch = window.fetch;
     window.fetch = async () => new Response(JSON.stringify({ sessions: [], sessionTimes: [], speakers: [] }));
-    setMetadata('tier-1-event-config', JSON.stringify({ rfApiUrl: 'https://mock.example/api' }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfApiUrl: 'https://mock.example/api', rfProfileId: 'test-profile' }));
     initSessionState();
     await waitForSessionsReady();
     window.fetch = realFetch;

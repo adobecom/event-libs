@@ -6,7 +6,7 @@ import { startPolling } from '../services/sessions/poller.js';
 import { startSessionStateTicker } from '../services/sessions/session-state-ticker.js';
 import {
   fetchAuthToken, fetchMyData, addSession, removeSession, toggleSessionInterest, isRetryableRfError,
-  DEFAULT_RF_API_URL, STAGE_RF_API_URL, DEFAULT_RF_PROFILE_ID,
+  DEFAULT_RF_API_URL, STAGE_RF_API_URL, DEFAULT_RF_PROFILE_ID, RF_WIDGET_ID,
 } from '../services/sessions/rainfocus.js';
 import { createRfAttendee } from '../services/sessions/rf-attendee.js';
 import { mountToast } from '../features/toast/toast.js';
@@ -15,6 +15,7 @@ import {
 } from '../features/swan-notifications/swan-notifications.js';
 import { getSwanMode } from '../features/swan-notifications/swan-config.js';
 import { mountNotificationWidget } from '../features/swan-notifications/notification-widget.js';
+import { maxDefault } from './tier-1-event-config.js';
 import { logError, logInfo, logWarning } from './lana-log.js';
 
 // Preact reads `.value` directly; non-Preact code uses `.subscribe()`/`.peek()`.
@@ -193,7 +194,8 @@ function mapToSessionIds(entries, idField, matchField) {
 // catalog), or null on failure. requireFavorites rejects a response that omitted sessionInterests.
 async function loadMyData(token = rfAuthToken, { timeoutMs, requireFavorites = false } = {}) {
   try {
-    const data = await fetchMyData(token, eventApiConfig.rfProfileId, eventApiConfig.apiUrl, { timeoutMs });
+    const { rfProfileId, rfWidgetId, apiUrl } = eventApiConfig;
+    const data = await fetchMyData(token, rfProfileId, apiUrl, { timeoutMs, rfWidgetId });
     if (requireFavorites && !data.favoritesKnown) {
       logWarning('session-store,my-data', 'myData response has no sessionInterests; favorite state unknown');
       return null;
@@ -320,7 +322,8 @@ function readEventApiConfig() {
     apiUrl: tierOneConfig.rfApiUrl || defaultRfApiUrlForEnv(),
     // The config's own eventId is the source of truth; page metadata is only a fallback.
     eventId: tierOneConfig.eventId || getMetadata('event-id'),
-    rfProfileId: tierOneConfig.rfProfileId || DEFAULT_RF_PROFILE_ID,
+    rfProfileId: tierOneConfig.rfProfileId || maxDefault('rfProfileId', DEFAULT_RF_PROFILE_ID),
+    rfWidgetId: tierOneConfig.rfWidgetId || maxDefault('rfWidgetId', RF_WIDGET_ID),
     registerUrl: tierOneConfig.registerUrl || '/register',
     eventStartMs: tierOneConfig.eventStartDateTime || null,
     eventEndMs: tierOneConfig.eventEndDateTime || null,
@@ -336,27 +339,29 @@ export function getEventApiConfig() {
   return eventApiConfig;
 }
 
-// Idempotent; no-ops after the first success and when the metadata is absent.
+// Idempotent after the first success. Without a config or an event ID there's nothing to request, so
+// the status goes straight to 'error' and the guide and Broadcast say so instead of staying blank.
 export function initSessionState() {
   if (initialized) return;
   if (!getEventApiConfig()) {
     // eslint-disable-next-line no-console
     console.warn('[session-store] initialization skipped: tier-1-event-config metadata is missing or invalid');
     logWarning('session-store,init', 'initialization skipped: tier-1-event-config metadata is missing or invalid');
+    sessionsStatus.value = 'error';
     return;
   }
   initialized = true;
-
-  if (!eventApiConfig.eventId) {
-    // eslint-disable-next-line no-console
-    console.warn('[session-store] no event ID found; the session catalog request will not have a valid event key');
-  }
 
   mountToast();
   useEventsApiForAuth = !!window.events?.getRegistrationDetails;
   syncAuth();
   BlockMediator.subscribe('imsProfile', syncAuth);
-  loadSessions();
+  if (eventApiConfig.eventId) {
+    loadSessions();
+  } else {
+    logError('session-store,init', 'no session catalog request: eventId is missing from the event\'s config and there is no event-id metadata');
+    sessionsStatus.value = 'error';
+  }
   if (useEventsApiForAuth) resolveRegistrationAndAuth();
 }
 
@@ -470,7 +475,8 @@ export async function toggleFavorite(session) {
   setPending(session.id, true);
   try {
     // Favoriting keys on rfSessionId, not rfCode — sessionTimeId is left empty.
-    await toggleSessionInterest('', session.rfSessionId, rfAuthToken, eventApiConfig.rfProfileId, eventApiConfig.apiUrl);
+    const { rfProfileId, rfWidgetId, apiUrl } = eventApiConfig;
+    await toggleSessionInterest('', session.rfSessionId, rfAuthToken, rfProfileId, apiUrl, { rfWidgetId });
   } catch (err) {
     setPending(session.id, false);
     throw err;

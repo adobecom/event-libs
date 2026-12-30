@@ -22,9 +22,32 @@ describe('sessions-guide', () => {
     document.body.innerHTML = body;
     document.head.innerHTML = '';
     el = document.querySelector('.sessions-guide');
-    // Without Tier 1 metadata nothing loads the catalog, so set a loaded one here.
+    // The catalog loads once per page, so set a loaded one for every test.
     sessions.value = [];
     sessionsStatus.value = 'ready';
+  });
+
+  // These two come first: session state starts once per page, and the other tests use it loaded.
+  it('says that sessions failed to load when the page has no Tier 1 config', async () => {
+    await init(el);
+    expect(el.querySelector('.sg-error').textContent).to.equal('Failed to load sessions.');
+  });
+
+  it('starts session state itself instead of waiting for decorateEvent', async () => {
+    const fetchStub = sinon.stub(window, 'fetch').callsFake(async () => (
+      new Response(JSON.stringify({ sessions: [], sessionTimes: [], speakers: [] }))
+    ));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'guide-event' }));
+
+    await init(el);
+    expect(sessionsStatus.value).to.equal('loading');
+
+    await new Promise((resolve) => {
+      const unsubscribe = sessionsStatus.subscribe((status) => {
+        if (status === 'ready') setTimeout(() => { unsubscribe(); resolve(); });
+      });
+    });
+    fetchStub.restore();
   });
 
   it('renders .sg-app into the block', async () => {
@@ -51,23 +74,5 @@ describe('sessions-guide', () => {
   it('has no WCAG 2.1 AA violations once rendered', async () => {
     await init(el);
     await expectAccessible(el);
-  });
-
-  // Last: session state starts once per page.
-  it('starts session state itself instead of waiting for decorateEvent', async () => {
-    const fetchStub = sinon.stub(window, 'fetch').callsFake(async () => (
-      new Response(JSON.stringify({ sessions: [], sessionTimes: [], speakers: [] }))
-    ));
-    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'guide-event' }));
-
-    await init(el);
-    expect(sessionsStatus.value).to.equal('loading');
-
-    await new Promise((resolve) => {
-      const unsubscribe = sessionsStatus.subscribe((status) => {
-        if (status === 'ready') setTimeout(() => { unsubscribe(); resolve(); });
-      });
-    });
-    fetchStub.restore();
   });
 });

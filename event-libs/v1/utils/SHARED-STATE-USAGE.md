@@ -19,15 +19,20 @@ This doc shows how.
 
 Call `initSessionState()` at the top of your block's `init()`. It's safe to call more than once:
 only the first call starts anything. `decorateEvent()` also starts the store, but it loads the code
-in the background, so it may not have finished by then. The call does nothing (apart from logging a
-warning) unless the page has:
+in the background, so it may not have finished by then. The call only starts the store when the page
+has:
 
 ```html
-<meta name="tier-1-event-config" content='{"rfApiUrl":"...","rfProfileId":"..."}'>
+<meta name="tier-1-event-config" content='{"eventId":"...","rfProfileId":"...","rfWidgetId":"..."}'>
 ```
 
-Without that, every signal stays at its default (`sessions.value` is `[]`, `auth.value.isLoggedIn`
-is `null`, etc.) — reads won't throw, but nothing populates.
+Without that, it logs a warning and sets `sessionsStatus` to `error`. Every other signal stays at
+its default (`sessions.value` is `[]`, `auth.value.isLoggedIn` is `null`, etc.) — reads won't throw,
+but nothing populates. A config without an event ID, on a page without `event-id` metadata, gets the
+same `error` status, and the catalog isn't requested.
+
+`rfProfileId` and `rfWidgetId` fall back to MAX's values on MAX pages only. On any other event,
+nothing is sent to RainFocus without the profile ID.
 
 `getEventApiConfig()` works at any time, because it only reads that metadata.
 

@@ -7,7 +7,7 @@ import { useDA } from '../context/DAContext.js';
 import {
   copyTextToClipboard, extractDistinctPrimaryTracks, extractDistinctAllTracks,
   extractDistinctOverrideTexts, extractDistinctProducts,
-  isTrackIconEntryComplete, getDisplayTitle, stringifyConfig, copyHomepageConfigLink,
+  isTrackIconEntryComplete, getDisplayTitle, getMissingSettings, stringifyConfig, copyHomepageConfigLink,
 } from '../utils.js';
 import {
   CONFIG_TYPES, HOMEPAGE_FIELD_BY_TYPE, isHomepageConfigType,
@@ -139,6 +139,8 @@ export default function ConfigEditor() {
   };
 
   if (!activeConfig) return null;
+
+  const missingSettings = isHomepage ? [] : getMissingSettings(activeConfig);
 
   return html`
     <div class="tec-page tec-editor">
@@ -275,8 +277,10 @@ export default function ConfigEditor() {
             Lets this event's Tier 1 pages make live RainFocus schedule/favorites calls.
             Part of the Config JSON below — one payload, pasted once into the page's
             <code>tier-1-event-config</code> metadata. The profile id isn't a secret
-            (RainFocus restricts access by IP allowlist on their side), but it is specific to
-            this event — leave blank and the page falls back to the site's default event.
+            (RainFocus restricts access by IP allowlist on their side), but it and the widget
+            id are specific to this event. MAX pages have built-in values; on any other event,
+            scheduling and favorites don't work without them. Leave the API URL blank to use
+            the default, which picks stage or production by itself.
           </p>
           <label class="tec-editor__field-label" for="tec-rf-api-url">RainFocus API URL</label>
           <input
@@ -295,6 +299,15 @@ export default function ConfigEditor() {
             placeholder="this event's RainFocus profile id"
             value=${activeConfig.config.rfProfileId || ''}
             onInput=${(e) => updateConfigField('rfProfileId', e.target.value)}
+          />
+          <label class="tec-editor__field-label" for="tec-rf-widget-id">RainFocus widget ID</label>
+          <input
+            id="tec-rf-widget-id"
+            type="text"
+            class="tec-field tec-editor__rf-input"
+            placeholder="this event's RainFocus widget id"
+            value=${activeConfig.config.rfWidgetId || ''}
+            onInput=${(e) => updateConfigField('rfWidgetId', e.target.value)}
           />
           <label class="tec-editor__checkbox">
             <input
@@ -326,7 +339,7 @@ export default function ConfigEditor() {
 
         <section class="tec-editor__section">
           <h2>Event pages</h2>
-          <p class="tec-editor__section-hint">Where a session's "Watch now" CTA sends attendees while it's live: the event homepage for livestreamed sessions, the broadcast page for online-only ones. Root-relative paths on this event's own site. Leave blank and the page falls back to MAX's paths.</p>
+          <p class="tec-editor__section-hint">Where a session's "Watch now" CTA sends attendees while it's live: the event homepage for livestreamed sessions, the broadcast page for online-only ones. The broadcast page sends viewers to the session guide once the event is over. Root-relative paths on this event's own site. MAX pages have built-in values; on any other event, those links stay off until you add the paths.</p>
           <label class="tec-editor__field-label" for="tec-homepage-path">Homepage path</label>
           <input
             id="tec-homepage-path"
@@ -345,11 +358,25 @@ export default function ConfigEditor() {
             value=${activeConfig.config.broadcastPath || ''}
             onInput=${(e) => updateConfigField('broadcastPath', e.target.value)}
           />
+          <label class="tec-editor__field-label" for="tec-session-guide-path">Session guide path</label>
+          <input
+            id="tec-session-guide-path"
+            type="text"
+            class="tec-field tec-editor__rf-input"
+            placeholder="/max/2026/sessions.html"
+            value=${activeConfig.config.sessionGuidePath || ''}
+            onInput=${(e) => updateConfigField('sessionGuidePath', e.target.value)}
+          />
         </section>
 
         <section class="tec-editor__section">
           <h2>Config JSON</h2>
           <p class="tec-editor__section-hint">This is what gets saved to the row, and what you'll paste into the page's <strong><code>tier-1-event-config</code></strong> metadata after saving.</p>
+          ${missingSettings.length > 0 && html`
+            <p class="tec-editor__error">
+              Not set yet: ${missingSettings.join(', ')}. The features that need them stay off on this event's pages.
+            </p>
+          `}
           <pre class="tec-editor__config-preview">${configPreview}</pre>
           <button type="button" class="tec-btn tec-btn--outline" onClick=${handleCopy}>Copy config</button>
         </section>

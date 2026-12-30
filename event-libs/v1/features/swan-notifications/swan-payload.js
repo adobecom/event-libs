@@ -1,6 +1,8 @@
 // Pure functions — session/config in, entry objects out. No fetch, no module-level
 // state, so these are trivially unit-testable in isolation from the storage/display layer.
-import { getTrackIcon, getOverrideTrackIcon, getHomepagePath } from '../../utils/tier-1-event-config.js';
+import {
+  getTrackIcon, getOverrideTrackIcon, getHomepagePath, maxDefault,
+} from '../../utils/tier-1-event-config.js';
 import { MAX_EVENT_PAGES } from '../../utils/constances.js';
 import { getWatchDestination } from '../../utils/session-state.js';
 import { safeUrl } from '../../utils/utils.js';
@@ -46,9 +48,11 @@ function resolveSessionUrl(path) {
 // Upcoming (reminder) notifications open the session's Session Guide detail modal on the
 // homepage (MWPW-211606), keeping attendees in the homepage journey. Uses the widget's own
 // `?session=<url-slug>` deep link (DrawerShell.js) and its own sessionParamValue, so the slug
-// written here is always one findSessionByParam resolves.
+// written here is always one findSessionByParam resolves. Without a homepage path, the session's
+// own page is the next best place.
 function buildSessionGuidePath(session) {
-  const homepagePath = getHomepagePath() || MAX_EVENT_PAGES.homepage;
+  const homepagePath = getHomepagePath() || maxDefault('homepagePath', MAX_EVENT_PAGES.homepage);
+  if (!homepagePath) return session.sessionPageUrl;
   const slug = sessionParamValue(session);
   return slug ? `${homepagePath}?session=${encodeURIComponent(slug)}` : homepagePath;
 }

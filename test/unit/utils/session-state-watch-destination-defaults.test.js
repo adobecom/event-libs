@@ -1,8 +1,9 @@
+import '../helpers/max-page.js';
 import { expect } from '@esm-bundle/chai';
 import { getWatchDestination } from '../../../event-libs/v1/utils/session-state.js';
 
-// No tier-1-event-config metadata at all, so nothing authored the event's pages — MAX's
-// paths stand in, keeping "Watch now" working on configs that predate those fields.
+// No tier-1-event-config metadata at all, so nothing authored the event's pages. On MAX pages MAX's
+// paths stand in, keeping "Watch now" working on configs that leave them out.
 function session(overrides = {}) {
   return {
     id: 's1',
@@ -29,6 +30,24 @@ describe('getWatchDestination — unauthored event pages', () => {
 
   it('still returns empty for a live session that is neither livestreamed nor online', () => {
     expect(getWatchDestination(session(), 'live')).to.equal('');
+  });
+});
+
+describe('getWatchDestination — unauthored event pages on another event', () => {
+  const original = `${window.location.pathname}${window.location.search}`;
+  afterEach(() => window.history.replaceState(null, '', original));
+
+  ['/summit/2027/sessions/some-session.html', '/de/summit/', '/events/a-meetup', '/summit/max-your-roi'].forEach((path) => {
+    it(`has nowhere to go on ${path}, instead of a MAX page`, () => {
+      window.history.replaceState(null, '', path);
+      expect(getWatchDestination(session({ isLivestreamed: true }), 'live')).to.equal('');
+      expect(getWatchDestination(session({ isOnline: true }), 'live')).to.equal('');
+    });
+  });
+
+  it('still uses MAX\'s pages on a localized MAX page', () => {
+    window.history.replaceState(null, '', '/de/max/2026/sessions/some-session');
+    expect(getWatchDestination(session({ isLivestreamed: true }), 'live')).to.equal('/max');
   });
 });
 

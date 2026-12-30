@@ -1,3 +1,4 @@
+import '../../helpers/max-page.js';
 import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
 import {

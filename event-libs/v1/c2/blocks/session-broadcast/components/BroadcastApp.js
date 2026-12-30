@@ -6,7 +6,7 @@ import {
   getEventApiConfig, watchSameSessionRequest,
 } from '../../../../utils/session-store.js';
 import { getNowMs, isPostEvent } from '../../../../utils/session-state.js';
-import { getSessionGuidePath } from '../../../../utils/tier-1-event-config.js';
+import { getSessionGuidePath, maxDefault } from '../../../../utils/tier-1-event-config.js';
 import { MAX_EVENT_PAGES } from '../../../../utils/constances.js';
 import { safeUrl } from '../../../../utils/utils.js';
 import { showToast } from '../../../../features/toast/toast.js';
@@ -151,7 +151,8 @@ export function BroadcastBody({ config }) {
     if (schedule.activeSession || schedule.alsoLive.length || schedule.upNext.length) return;
     const eventEndMs = getEventApiConfig()?.eventEndMs;
     if (isPostEvent(sessions.value, liveStreamActiveIds.value, nowMs, eventEndMs)) {
-      window.location.href = getSessionGuidePath() || MAX_EVENT_PAGES.sessionGuide;
+      const guidePath = getSessionGuidePath() || maxDefault('sessionGuidePath', MAX_EVENT_PAGES.sessionGuide);
+      if (guidePath) window.location.href = guidePath;
     }
   });
 

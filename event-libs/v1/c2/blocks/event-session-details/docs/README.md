@@ -245,8 +245,8 @@ the link stays on the no-catalog path:
 | `isOnline` | `Format` attribute includes `online` |
 | `sessionPageUrl` | the page's own `url` metadata |
 
-`BROADCAST_URL` is a **fallback only**, used when the helper yields nothing. The real URL
-is to be sourced from config inside `getWatchDestination` — see known-issues.
+When the helper yields nothing, the button uses the event config's `broadcastPath`. MAX pages then
+fall back to `MAX_BROADCAST_URL`; on any other event there is no button — see known-issues.
 
 ## Action row sizing
 

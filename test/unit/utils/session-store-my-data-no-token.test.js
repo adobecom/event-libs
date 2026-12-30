@@ -86,7 +86,7 @@ describe('session-store: myData is skipped without an rfAuthToken', () => {
     BlockMediator.set('imsProfile', { first_name: 'Test', account_type: 'type1', userId: 'user-3' });
 
     setMetadata('swan-notifications', 'feds');
-    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-no-token', rfApiUrl: 'https://mock.example/api' }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-no-token', rfApiUrl: 'https://mock.example/api', rfProfileId: 'test-profile' }));
     initSessionState();
     await waitForSessionsReady();
     await new Promise((resolve) => setTimeout(resolve, 0));

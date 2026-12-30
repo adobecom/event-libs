@@ -1,6 +1,7 @@
+import '../helpers/max-page.js';
 import { expect } from '@esm-bundle/chai';
 import { setMetadata } from '../../../event-libs/v1/utils/utils.js';
-import { STAGE_RF_API_URL, DEFAULT_RF_PROFILE_ID } from '../../../event-libs/v1/services/sessions/rainfocus.js';
+import { STAGE_RF_API_URL, DEFAULT_RF_PROFILE_ID, RF_WIDGET_ID } from '../../../event-libs/v1/services/sessions/rainfocus.js';
 
 // session-store.js holds module-level singleton state (initialized, eventApiConfig, etc.)
 // that @web/test-runner does not reliably reset between test files sharing a worker session —
@@ -20,16 +21,16 @@ function waitForSessionsReady() {
   });
 }
 
-describe('session-store: RF defaults when tier-1-event-config omits them', () => {
+describe('session-store: RF defaults on a MAX page when tier-1-event-config omits them', () => {
   let originalFetch;
 
   before(async () => {
     // Only eventApiConfig is under test here, not the session catalog — stub the real ESL
-    // fetch (event-id is unset, so it'd otherwise hit the network) with an empty payload.
+    // fetch with an empty payload.
     originalFetch = window.fetch;
     window.fetch = async () => new Response(JSON.stringify({ sessions: [], sessionTimes: [], speakers: [] }));
 
-    setMetadata('tier-1-event-config', JSON.stringify({ allowDoubleBooking: true }));
+    setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event' }));
     initSessionState();
     await waitForSessionsReady();
   });
@@ -47,6 +48,7 @@ describe('session-store: RF defaults when tier-1-event-config omits them', () =>
     const eventApiConfig = getEventApiConfig();
     expect(eventApiConfig.apiUrl).to.equal(STAGE_RF_API_URL);
     expect(eventApiConfig.rfProfileId).to.equal(DEFAULT_RF_PROFILE_ID);
+    expect(eventApiConfig.rfWidgetId).to.equal(RF_WIDGET_ID);
     expect(eventApiConfig.registerUrl).to.equal('/register');
     expect(eventApiConfig.eventStartMs).to.equal(null);
     expect(eventApiConfig.eventEndMs).to.equal(null);

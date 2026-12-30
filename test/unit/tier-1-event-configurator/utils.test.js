@@ -1,7 +1,7 @@
 import { expect } from '@esm-bundle/chai';
 import {
   extractTrackIconSlug, extractProductIconSlug, syncIconConfigWithCatalog, buildSessionAuthorEntry,
-  zonedDateTimeToEpochMs, epochMsToZonedDateTimeLocal, zonedDateTimeExists,
+  zonedDateTimeToEpochMs, epochMsToZonedDateTimeLocal, zonedDateTimeExists, getMissingSettings,
 } from '../../../event-libs/tier-1-event-configurator/utils.js';
 
 describe('tier-1-event-configurator/utils extractTrackIconSlug', () => {
@@ -98,6 +98,21 @@ describe('tier-1-event-configurator/utils extractProductIconSlug', () => {
     expect(extractProductIconSlug('')).to.equal('');
     expect(extractProductIconSlug(null)).to.equal('');
     expect(extractProductIconSlug(undefined)).to.equal('');
+  });
+});
+
+describe('tier-1-event-configurator/utils getMissingSettings', () => {
+  it('names each setting that an event other than MAX still needs', () => {
+    const config = {
+      eventStartDateTime: 1, rfProfileId: 'profile', homepagePath: '/summit.html', broadcastPath: '',
+    };
+    expect(getMissingSettings({ backendEventTitle: 'Adobe Summit 2027', config })).to.deep.equal([
+      'RainFocus widget ID', 'Broadcast page path', 'Session guide path',
+    ]);
+  });
+
+  it('asks for nothing on MAX, whose pages have built-in values', () => {
+    expect(getMissingSettings({ backendEventTitle: 'Adobe Max 2026', config: {} })).to.deep.equal([]);
   });
 });
 

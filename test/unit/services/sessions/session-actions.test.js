@@ -68,7 +68,7 @@ describe('services/sessions/session-actions', () => {
     beforeEach(async () => {
       sandbox = sinon.createSandbox();
       favoriteResponse = { responseCode: '103', responseMessage: 'Required parameter missing: attendeeId or authenticated session' };
-      setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event' }));
+      setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfProfileId: 'test-profile' }));
       sandbox.stub(window, 'fetch').callsFake(async (url) => {
         const href = String(url);
         if (href.includes('session-catalog')) {
@@ -187,7 +187,7 @@ describe('services/sessions/session-actions', () => {
       sandbox = sinon.createSandbox();
       responders = {};
       calls = [];
-      setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event' }));
+      setMetadata('tier-1-event-config', JSON.stringify({ eventId: 'test-event', rfProfileId: 'test-profile' }));
       sandbox.stub(window, 'fetch').callsFake(async (url) => {
         const href = String(url);
         if (href.includes('session-catalog')) {

@@ -6,7 +6,7 @@ import {
 import { getNowMs } from '../../../utils/session-state.js';
 import { extractCustomAttributeSlugs, extractCustomAttributeValue } from '../../../services/sessions/sessions-api.js';
 import { toggleFavoriteWithFeedback } from '../../../services/sessions/action-feedback.js';
-import { initTierOneEventConfig, getEventStartMs } from '../../../utils/tier-1-event-config.js';
+import { initTierOneEventConfig, getEventStartMs, maxDefault } from '../../../utils/tier-1-event-config.js';
 import { readBackgroundConfig } from '../../utils/background-config.js';
 import BlockMediator from '../../../deps/block-mediator.min.js';
 import {
@@ -37,7 +37,7 @@ const BLOCK_CSS_URL = new URL('./session-video-playlist.css', import.meta.url).h
 
 const DEFAULT_MIN_SESSIONS = 4;
 
-const FALLBACK_EVENT_START_MS = new Date('2026-11-08T08:00:00-04:00').getTime();
+const MAX_EVENT_START_MS = new Date('2026-11-08T08:00:00-04:00').getTime();
 const DESKTOP_BREAKPOINT_PX = 1024;
 const VIEWPORT_CAP_GUTTER_PX = 24;
 const DRAWER_GAP_PX = 16;
@@ -653,7 +653,7 @@ function removeBlock(el) {
 
 function resolveEventStartMs() {
   initTierOneEventConfig();
-  return getEventStartMs() ?? FALLBACK_EVENT_START_MS;
+  return getEventStartMs() ?? maxDefault('eventStartDateTime', MAX_EVENT_START_MS);
 }
 
 function readDefaultThumbnail(el) {

@@ -3,7 +3,7 @@ import { logError } from '../../../utils/lana-log.js';
 import {
   getNowMs, getWatchDestination, isDvrPending, dvrAvailableAtMs,
 } from '../../../utils/session-state.js';
-import { getEventStartMs } from '../../../utils/tier-1-event-config.js';
+import { getBroadcastPath, getEventStartMs, maxDefault } from '../../../utils/tier-1-event-config.js';
 import { getAttrText, getAttrValues } from '../../utils/custom-attributes.js';
 import {
   currentSessionHasEnded,
@@ -17,7 +17,7 @@ import { renderSchedule } from './schedule.js';
 
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
-const BROADCAST_URL = 'https://www.adobe.com/max/2026/broadcast.html';
+const MAX_BROADCAST_URL = 'https://www.adobe.com/max/2026/broadcast.html';
 const PLAY_ICON = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.27412 16.204C3.91596 16.204 3.55825 16.1073 3.23613 15.9148C2.61869 15.5457 2.25 14.8953 2.25 14.1764V3.8246C2.25 3.10565 2.6187 2.45527 3.23613 2.08612C3.85313 1.71786 4.59976 1.6994 5.23345 2.0413L14.8645 7.21719C15.5219 7.57051 15.9302 8.25429 15.9302 9.00049C15.9302 9.74669 15.5219 10.4305 14.8645 10.7838L5.23345 15.9597C4.93066 16.1232 4.60195 16.204 4.27412 16.204ZM4.2772 3.14696C4.1168 3.14696 3.99067 3.20849 3.92871 3.24541C3.82983 3.30429 3.6 3.4792 3.6 3.8246V14.1764C3.6 14.5218 3.82983 14.6967 3.92871 14.7555C4.02758 14.8144 4.28994 14.934 4.59448 14.7714L14.2251 9.59549C14.5455 9.42235 14.5802 9.12176 14.5802 9.00047C14.5802 8.87919 14.5455 8.5786 14.2251 8.40546L4.59448 3.22958C4.48067 3.16894 4.373 3.14696 4.2772 3.14696Z" fill="currentColor"/></svg>';
 
 export function getAllSessionTimes(doc = document) {
@@ -164,13 +164,19 @@ function getWatchSession(doc = document) {
   };
 }
 
+function getWatchNowUrl() {
+  return getWatchDestination(getWatchSession(), 'live')
+    || getBroadcastPath() || maxDefault('broadcastPath', MAX_BROADCAST_URL);
+}
+
 function renderWatchNow() {
-  const href = getWatchDestination(getWatchSession(), 'live') || BROADCAST_URL;
+  const href = getWatchNowUrl();
+  if (!href) return null;
   const a = createTag('a', {
     class: 'session-primary-cta-btn session-watch-now', href, 'daa-ll': 'Watch-Now',
   });
   a.addEventListener('click', () => {
-    a.href = getWatchDestination(getWatchSession(), 'live') || BROADCAST_URL;
+    a.href = getWatchNowUrl();
   });
   a.innerHTML = `${PLAY_ICON}<span>Watch now</span>`;
   return a;

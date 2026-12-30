@@ -38,9 +38,9 @@ export function toPagePath(path) {
 }
 
 // MAX 2026's own pages. Paths only — they resolve against whatever domain is serving the
-// page. Used as the fallback for a Tier 1 Event Config that doesn't author its own
-// (getWatchDestination). Any other event authors homepagePath/broadcastPath instead of
-// adding its paths here. Individual session pages are deliberately absent: the session
+// page. MAX pages use them when the Tier 1 Event Config doesn't author its own; always read them
+// through maxDefault(), so no other event links to MAX. Any other event authors homepagePath,
+// broadcastPath and sessionGuidePath. Individual session pages are deliberately absent: the session
 // catalog gives each session's own URL, so nothing needs to build those paths.
 export const MAX_EVENT_PAGES = {
   // The published path; the doc itself is authored at /max-new.

@@ -1,3 +1,4 @@
+import '../../../helpers/max-page.js';
 import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
 import { setMetadata } from '../../../../../event-libs/v1/utils/utils.js';
@@ -742,6 +743,21 @@ describe('session-state-view', () => {
       expect(statusSlot.textContent).to.equal('Live');
       expect(primaryCtaSlot.querySelector('.session-watch-now')).to.not.be.null;
       expect(primaryCtaSlot.querySelector('.session-schedule')).to.be.null;
+    });
+
+    it('shows no Watch now on another event whose config has no broadcast path', async () => {
+      const maxUrl = `${window.location.pathname}${window.location.search}`;
+      window.history.replaceState(null, '', '/summit/2027/sessions/sid');
+      setMetadata('session-id', 'sid');
+      onlineFormat();
+      soonLive();
+      const { statusSlot, primaryCtaSlot } = slots();
+      mountSessionState({ statusSlot, primaryCtaSlot });
+      window.history.replaceState(null, '', maxUrl);
+
+      await new Promise((r) => { setTimeout(r, 800); });
+      expect(statusSlot.textContent).to.equal('Live');
+      expect(primaryCtaSlot.children.length).to.equal(0);
     });
 
     // Watch now is swapped in after Milo's analytics pass has already run, so it is the one

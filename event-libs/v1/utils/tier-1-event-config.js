@@ -1,6 +1,6 @@
 import { getMetadata } from './utils.js';
 import { logError, logWarning } from './lana-log.js';
-import { toPagePath } from './constances.js';
+import { FALLBACK_LOCALES, toPagePath } from './constances.js';
 
 // Reads the `tier-1-event-config` metadata once during decorateEvent, before any block's
 // init(), so every block on the page can read it.
@@ -33,6 +33,25 @@ export function initTierOneEventConfig() {
   }
 }
 
+// MAX pages live under /max, /max-new and so on, with or without a locale before it.
+export function isMaxPage() {
+  const [first = '', second = ''] = window.location.pathname.split('/').filter(Boolean);
+  return /^max(?=[-.]|$)/.test(first in FALLBACK_LOCALES ? second : first);
+}
+
+const loggedMissingSettings = new Set();
+
+// MAX's config leaves out settings whose MAX values are in our code. Other events have no default:
+// the feature that needs the setting stays off, and the log names what to add to their config.
+export function maxDefault(setting, value) {
+  if (isMaxPage()) return value;
+  if (!loggedMissingSettings.has(setting)) {
+    loggedMissingSettings.add(setting);
+    logWarning('tier-1-event-config', `${setting} is missing from the event's config`);
+  }
+  return null;
+}
+
 export function getTrackIcon(trackName) {
   if (!trackName) return null;
   const slug = slugify(trackName);
@@ -59,7 +78,7 @@ export function getAllowDoubleBooking() {
   return !!tierOneEventConfig.allowDoubleBooking;
 }
 
-// Live playback pages, which differ per event. '' when unauthored; caller picks a fallback.
+// Live playback pages, which differ per event. '' when unauthored; callers use maxDefault() then.
 // Authored with or without `.html`; toPagePath matches whichever form the current host serves.
 export function getHomepagePath() {
   return toPagePath(tierOneEventConfig.homepagePath || '');
