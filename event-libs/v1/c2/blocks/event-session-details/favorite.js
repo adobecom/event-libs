@@ -18,13 +18,11 @@ export function renderFavorite() {
     registerUrl: getEventApiConfig()?.registerUrl || '/register',
   };
 
-  let session = sessions.value.find((s) => s.id === sessionId) || { id: sessionId };
-  if (!session.rfSessionId) {
-    const unsubscribe = sessions.subscribe((list) => {
-      const found = list.find((s) => s.id === sessionId);
-      if (found) { session = found; unsubscribe(); }
-    });
-  }
+  // Follows the catalog, which can load later or first list the session without its RainFocus IDs.
+  let session = { id: sessionId };
+  sessions.subscribe((list) => {
+    session = list.find((s) => s.id === sessionId) || session;
+  });
 
   const btn = createTag('button', {
     type: 'button',
