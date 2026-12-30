@@ -2,6 +2,18 @@
 
 @import './tokens.css';
 
+/* Even lines for headlines, no lone last word in body copy. `text-wrap-style`, because `text-wrap`
+   would also undo `white-space: nowrap`. Zero specificity, so a block can still choose its own. */
+/* stylelint-disable property-no-unknown -- Stylelint 14 doesn't know text-wrap-style */
+:where(p, li, dd, blockquote) {
+  text-wrap-style: pretty;
+}
+
+:where(h1, h2, h3, h4, h5, h6, [class*='heading-'], [class*='title']) {
+  text-wrap-style: balance;
+}
+/* stylelint-enable property-no-unknown */
+
 @media (min-width: 768px) {
   :root:has(meta[name="foundation"][content="c2"]) .milo-video {
     border-radius: var(--s2a-border-radius-24, 24px);

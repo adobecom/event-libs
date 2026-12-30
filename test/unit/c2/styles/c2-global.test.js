@@ -49,6 +49,26 @@ describe('C2 page styles', () => {
     expect(video.maxWidth).to.equal('1480px');
   });
 
+  it('wraps headlines evenly and body copy without a lone last word, on any block', () => {
+    document.body.innerHTML = `<main>
+      <h2>Headline</h2>
+      <p class="heading-3">Headline in a paragraph</p>
+      <button class="new-card__title"><span class="new-card__title-text">Card title</span></button>
+      <div class="rich-content heading-1"><h1>Headline</h1><p>Body copy</p><ul><li>Item</li></ul></div>
+    </main>`;
+    const wrapOf = (selector) => getComputedStyle(document.querySelector(selector)).textWrapStyle;
+    ['h2', 'p.heading-3', '.new-card__title-text', 'h1'].forEach((selector) => expect(wrapOf(selector), selector).to.equal('balance'));
+    ['.rich-content p', 'li'].forEach((selector) => expect(wrapOf(selector), selector).to.equal('pretty'));
+  });
+
+  it('keeps one-line titles on one line', () => {
+    const style = document.createElement('style');
+    style.textContent = '.one-line-title { width: 80px; font: 16px/20px sans-serif; white-space: nowrap; }';
+    document.body.append(style);
+    document.body.insertAdjacentHTML('beforeend', '<h2 class="one-line-title"><span class="one-line-title-text">A title much wider than its box</span></h2>');
+    expect(document.querySelector('.one-line-title').getBoundingClientRect().height).to.equal(20);
+  });
+
   it('preserves the MAX session offset and grid gap with both stylesheets', async () => {
     await setViewport({ width: 1024, height: 768 });
     eventStyles = await loadStylesheet('/event-libs/v1/libs-styles.css');
