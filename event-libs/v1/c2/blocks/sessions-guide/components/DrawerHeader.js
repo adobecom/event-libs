@@ -3,7 +3,7 @@ import {
 } from '../../../../deps/htm-preact.js';
 import { useSessionGuide } from '../store/index.js';
 import { auth } from '../../../../utils/session-store.js';
-import { isMaxPage } from '../../../../utils/tier-1-event-config.js';
+import { isMaxPage } from '../../../../utils/max-defaults.js';
 import { isOutsideClick } from '../utils/outside-click.js';
 import { useIsPostEvent } from '../utils/use-post-event.js';
 import { DateTabs } from './DateTabs.js';

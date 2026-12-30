@@ -3,7 +3,8 @@ import { logError } from '../../../utils/lana-log.js';
 import {
   getNowMs, getWatchDestination, isDvrPending, dvrAvailableAtMs,
 } from '../../../utils/session-state.js';
-import { getBroadcastPath, getEventStartMs, maxDefault } from '../../../utils/tier-1-event-config.js';
+import { getBroadcastPath, getEventStartMs } from '../../../utils/tier-1-event-config.js';
+import { maxDefault } from '../../../utils/max-defaults.js';
 import { getAttrText, getAttrValues } from '../../utils/custom-attributes.js';
 import {
   currentSessionHasEnded,

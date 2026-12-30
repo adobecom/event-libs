@@ -6,7 +6,8 @@ import {
 import { getNowMs } from '../../../utils/session-state.js';
 import { extractCustomAttributeSlugs, extractCustomAttributeValue } from '../../../services/sessions/sessions-api.js';
 import { toggleFavoriteWithFeedback } from '../../../services/sessions/action-feedback.js';
-import { initTierOneEventConfig, getEventStartMs, maxDefault } from '../../../utils/tier-1-event-config.js';
+import { initTierOneEventConfig, getEventStartMs } from '../../../utils/tier-1-event-config.js';
+import { maxDefault } from '../../../utils/max-defaults.js';
 import { readBackgroundConfig } from '../../utils/background-config.js';
 import BlockMediator from '../../../deps/block-mediator.min.js';
 import {

@@ -34,7 +34,7 @@ export async function copyTextToClipboard(text) {
   }
 }
 
-// Settings that only MAX pages have a built-in value for (maxDefault() in v1/utils/tier-1-event-config.js).
+// Settings that only MAX pages have a built-in value for (maxDefault() in v1/utils/max-defaults.js).
 const EVENT_SETTING_LABELS = {
   eventStartDateTime: 'Event start',
   rfProfileId: 'RainFocus profile ID',

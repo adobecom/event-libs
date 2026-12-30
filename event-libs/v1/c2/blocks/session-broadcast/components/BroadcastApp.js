@@ -6,7 +6,8 @@ import {
   getEventApiConfig, watchSameSessionRequest,
 } from '../../../../utils/session-store.js';
 import { getNowMs, isPostEvent } from '../../../../utils/session-state.js';
-import { getSessionGuidePath, maxDefault } from '../../../../utils/tier-1-event-config.js';
+import { getSessionGuidePath } from '../../../../utils/tier-1-event-config.js';
+import { maxDefault } from '../../../../utils/max-defaults.js';
 import { MAX_EVENT_PAGES } from '../../../../utils/constances.js';
 import { safeUrl } from '../../../../utils/utils.js';
 import { showToast } from '../../../../features/toast/toast.js';

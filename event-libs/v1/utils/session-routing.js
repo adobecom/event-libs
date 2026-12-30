@@ -3,7 +3,8 @@ import {
   buildWatchUrl, deriveSessionState, getNowMs, getWatchDestination, shouldAvoidStreamEnd,
 } from './session-state.js';
 import { openSessionGuideDetail } from './session-store.js';
-import { getHomepagePath, getBroadcastPath, maxDefault } from './tier-1-event-config.js';
+import { getHomepagePath, getBroadcastPath } from './tier-1-event-config.js';
+import { maxDefault } from './max-defaults.js';
 import { MAX_EVENT_PAGES } from './constances.js';
 import { registerStreamIds, subscribe } from '../services/sessions/poller.js';
 

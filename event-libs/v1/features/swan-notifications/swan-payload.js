@@ -1,8 +1,7 @@
 // Pure functions — session/config in, entry objects out. No fetch, no module-level
 // state, so these are trivially unit-testable in isolation from the storage/display layer.
-import {
-  getTrackIcon, getOverrideTrackIcon, getHomepagePath, maxDefault,
-} from '../../utils/tier-1-event-config.js';
+import { getTrackIcon, getOverrideTrackIcon, getHomepagePath } from '../../utils/tier-1-event-config.js';
+import { maxDefault } from '../../utils/max-defaults.js';
 import { MAX_EVENT_PAGES } from '../../utils/constances.js';
 import { getWatchDestination } from '../../utils/session-state.js';
 import { safeUrl } from '../../utils/utils.js';

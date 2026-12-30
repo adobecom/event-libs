@@ -15,7 +15,7 @@ import {
 } from '../features/swan-notifications/swan-notifications.js';
 import { getSwanMode } from '../features/swan-notifications/swan-config.js';
 import { mountNotificationWidget } from '../features/swan-notifications/notification-widget.js';
-import { maxDefault } from './tier-1-event-config.js';
+import { maxDefault } from './max-defaults.js';
 import { logError, logInfo, logWarning } from './lana-log.js';
 
 // Preact reads `.value` directly; non-Preact code uses `.subscribe()`/`.peek()`.

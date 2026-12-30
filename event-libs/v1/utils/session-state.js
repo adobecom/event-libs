@@ -1,4 +1,5 @@
-import { getHomepagePath, getBroadcastPath, maxDefault } from './tier-1-event-config.js';
+import { getHomepagePath, getBroadcastPath } from './tier-1-event-config.js';
+import { maxDefault } from './max-defaults.js';
 import { MAX_EVENT_PAGES } from './constances.js';
 import { getServerTimeParam, setServerTimeParam } from './server-time-param.js';
 

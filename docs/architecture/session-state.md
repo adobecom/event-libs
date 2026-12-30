@@ -22,7 +22,7 @@ Without a valid config or an event ID, the store requests nothing and sets
 `sessionsStatus` to `error`, so the guide and Broadcast say so instead of staying blank.
 MAX's built-in values (RainFocus IDs, event pages, start date) replace missing settings
 on MAX pages only. Read them through `maxDefault()` in
-[tier-1-event-config.js](../../event-libs/v1/utils/tier-1-event-config.js), which logs
+[max-defaults.js](../../event-libs/v1/utils/max-defaults.js), which logs
 the missing setting on any other event.
 See [configurators](configurators.md) for authoring the Global metadata.
 
