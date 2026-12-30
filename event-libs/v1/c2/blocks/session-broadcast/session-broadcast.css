@@ -430,9 +430,7 @@
   .sb-carousel-section--up-next .sg-section-title {
     color: var(--s2a-color-content-inverse, #fff);
     text-wrap: balance;
-    font-size: var(--s2a-typography-font-size-heading-6);
     font-weight: var(--s2a-font-weight-heading, 900);
-    line-height: var(--s2a-typography-line-height-heading-6, 18px);
     letter-spacing: var(--s2a-typography-letter-spacing-heading-6);
   }
 }
@@ -982,6 +980,7 @@
 
   .sb-carousel-section--also-live .sg-section-title,
   .sb-carousel-section--up-next .sg-section-title {
+    font-size: var(--s2a-typography-font-size-heading-5);
     line-height: var(--s2a-typography-line-height-heading-5); /* 100% */
     letter-spacing: var(--s2a-font-letter-spacing-4xl);
   }
