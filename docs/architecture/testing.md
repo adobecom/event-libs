@@ -7,7 +7,7 @@ npm run event-libs    # AEM development server, port 3868
 npm run da-apps       # Serve the inner event-libs directory, port 3000
 npm test             # Web Test Runner, all unit tests with coverage, port 2000
 npm run test:watch
-npm run lint         # JavaScript and classic block/style CSS
+npm run lint         # JavaScript, plus C1 and C2 block/style CSS
 npm run lint:fix
 ```
 
@@ -17,7 +17,7 @@ For a focused change, select existing tests with WTR:
 npx wtr test/unit/features/timing-framework/worker.test.js test/unit/schedule-maker/utils.test.js --node-resolve --port=2000
 ```
 
-`npm run lint:css` does **not** include C2 CSS. Check changed C2 styles explicitly:
+CI runs `npm test` and `npm run lint` on every PR. To lint one stylesheet:
 
 ```sh
 npx stylelint event-libs/v1/c2/blocks/<name>/<name>.css

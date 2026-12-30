@@ -45,7 +45,6 @@ you're in before proposing any CSS-level fix:
 | Share of repo | 19 blocks — the larger family | ~9 and growing (new work lands here) |
 | Design tokens | Milo/Consonant (`--color-accent`, …). **No `--s2a-*`** | Spectrum-2 `--s2a-*` throughout |
 | Focus ring in use | `outline: 2px solid var(--color-accent, #1473e6)` | `outline: 2px solid var(--s2a-color-gray-1000, #000)` |
-| Covered by `npm run lint:css` | yes | **no** — lint directly (see Step 5) |
 
 Also in scope: `event-libs/v1/features/` (shared widgets — toast, carousel, icons) and
 `event-libs/v1/utils/` (page-level decoration).
@@ -217,9 +216,7 @@ Accessibility fixes in this repo change DOM structure and attributes, which rout
 unit-test assertions. Verify before reporting done:
 
 1. **Lint** — `npm run lint`. The baseline is currently clean, so **any** error is yours.
-   ⚠️ `npm run lint:css` only globs `event-libs/v1/blocks/**/*.css` and
-   `event-libs/v1/styles/*.css` — it does **not** cover `event-libs/v1/c2/blocks/`. When you
-   touch a C2 block's CSS, lint it directly: `npx stylelint <path-to-css>`.
+   It covers JS plus C1 and C2 CSS.
 2. **Tests** — run the affected block's tests:
    `npx wtr test/unit/<path>/<block>.test.js --node-resolve --port=2000`
    (or `npx wtr "test/unit/c2/**/*.test.js" --node-resolve --port=2000` for a C2 sweep).
